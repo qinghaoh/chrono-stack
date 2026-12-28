@@ -5,70 +5,26 @@ import { createChartSvg, renderPng } from '../utils/chartImage';
 import { saveFile } from '../utils/timelineFiles';
 import { useLanguage } from '../i18n/LanguageContext';
 import CategoryPicker from './CategoryPicker';
+import Icon from './Icon';
+import Segmented from './Segmented';
 import TimelineChart from './TimelineChart';
 import TimelineOverview from './TimelineOverview';
 import RulerReadout from './RulerReadout';
+import { THEMES } from './themes';
 import './Timeline.css';
-
-// Old map pigments, light and dark in turn, ordered so that neighbors stay easy to tell
-// apart, including for color-blind readers
-const ATLAS_THEME = {
-  colors: [
-    '#d09a34', // ochre
-    '#a03c28', // brick
-    '#40b096', // verdigris
-    '#7d3669', // plum
-    '#a0a63f', // olive
-    '#33609f', // slate blue
-    '#d98656', // sienna
-    '#484a97', // indigo
-  ],
-  textColors: ['#1a120b', '#fbf6e9'], // ink on the light pigments, ivory on the dark ones
-  outline: '#4a3a28',
-};
-
-const COLORFUL_THEME = {
-  colors: [
-    '#3b82f6', // blue
-    '#ef4444', // red
-    '#10b981', // green
-    '#f59e0b', // amber
-    '#8b5cf6', // purple
-    '#ec4899', // pink
-    '#06b6d4', // cyan
-    '#f97316', // orange
-    '#84cc16', // lime
-    '#6366f1', // indigo
-  ],
-  textColors: ['#fff'],
-};
-
-const CLASSIC_THEME = {
-  colors: [
-    '#dbeafe', // light blue
-    '#fee2e2', // light red
-    '#d1fae5', // light green
-    '#fef3c7', // light amber
-    '#ede9fe', // light purple
-    '#fce7f3', // light pink
-    '#cffafe', // light cyan
-    '#fed7aa', // light orange
-    '#ecfccb', // light lime
-    '#e0e7ff', // light indigo
-  ],
-  textColors: ['#1f2937'],
-  outline: '#9ca3af',
-};
-
-const THEMES = { atlas: ATLAS_THEME, colorful: COLORFUL_THEME, classic: CLASSIC_THEME };
 
 const ZOOM_STEP = 1.5;
 
 // More categories than this are chosen from a searchable menu instead of a row of checkboxes
 const MAX_CATEGORY_CHECKBOXES = 10;
 
+/**
+ * The chart with everything that controls it. `title` names saved images, and `heading` is
+ * shown above the chart if the data has a name of its own.
+ */
 function Timeline({
-  events, title, resolution = 'year', orientation = 'auto', theme = 'atlas', categoryOrder, onCategoryOrderChange,
+  events, title, heading, resolution = 'year', orientation = 'auto', onOrientationChange, theme = 'atlas', onThemeChange,
+  categoryOrder, onCategoryOrderChange,
 }) {
   const { t } = useLanguage();
   const frameRef = useRef(null);
@@ -197,8 +153,8 @@ function Timeline({
 
   if (events.length === 0) {
     return (
-      <div className="timeline-empty">
-        {t('emptyState')}
+      <div className="timeline-wrapper">
+        <p className="timeline-empty">{t('emptyState')}</p>
       </div>
     );
   }
@@ -209,6 +165,7 @@ function Timeline({
 
   return (
     <div className="timeline-wrapper">
+      {heading && <h2 className="timeline-heading">{heading}</h2>}
       {showCategoryControl && (
         <div className="category-control">
           <div className="category-control-header">
@@ -240,7 +197,7 @@ function Timeline({
           {!hasCategoryMenu && (
             <div className="category-control-list">
               {allCategories.map((category) => (
-                <label key={category.id} className="category-checkbox-label">
+                <label key={category.id} className="category-checkbox-label category-chip">
                   <input
                     type="checkbox"
                     checked={visibleCategories.has(category.id)}
@@ -256,19 +213,33 @@ function Timeline({
       )}
 
       {visibleEvents.length === 0 ? (
-        <div className="timeline-empty">
-          {t('noCategoriesSelected')}
-        </div>
+        <p className="timeline-empty">{t('noCategoriesSelected')}</p>
       ) : (
         <div className="timeline-container">
           <div className="tl-toolbar">
-            <button className="small-btn" onClick={() => handleZoom(1 / ZOOM_STEP)} disabled={!isZoomed} aria-label={t('zoomOut')} title={t('zoomOut')}>−</button>
-            <button className="small-btn" onClick={() => handleZoom(ZOOM_STEP)} aria-label={t('zoomIn')} title={t('zoomIn')}>+</button>
-            <button className="small-btn" onClick={() => setZoomedView(null)} disabled={!isZoomed}>{t('fitAll')}</button>
+            <div className="tl-zoom">
+              <button className="small-btn" onClick={() => handleZoom(1 / ZOOM_STEP)} disabled={!isZoomed} aria-label={t('zoomOut')} title={t('zoomOut')}>−</button>
+              <button className="small-btn" onClick={() => handleZoom(ZOOM_STEP)} aria-label={t('zoomIn')} title={t('zoomIn')}>+</button>
+              <button className="small-btn" onClick={() => setZoomedView(null)} disabled={!isZoomed}>{t('fitAll')}</button>
+            </div>
             <span className="tl-range">{rangeText}</span>
-            <span className="tl-hint" role="status">{imageFailed ? t('imageFailed') : t('zoomHint')}</span>
-            <button className="small-btn" onClick={() => handleSaveImage('png')} title={t('saveImageHint')}>{t('savePng')}</button>
-            <button className="small-btn" onClick={() => handleSaveImage('svg')} title={t('saveImageHint')}>{t('saveSvg')}</button>
+            <span className="tl-status" role="status">{imageFailed && t('imageFailed')}</span>
+            <Segmented
+              label={t('orientation')}
+              value={orientation}
+              onChange={onOrientationChange}
+              options={['auto', 'horizontal', 'vertical'].map(value => ({ value, label: t(value) }))}
+            />
+            <Segmented
+              label={t('theme')}
+              value={theme}
+              onChange={onThemeChange}
+              options={Object.keys(THEMES).map(value => ({ value, label: t(value), colors: THEMES[value].colors.slice(0, 4) }))}
+            />
+            <div className="tl-save">
+              <button className="small-btn" onClick={() => handleSaveImage('png')} title={t('saveImageHint')}><Icon name="image" />{t('savePng')}</button>
+              <button className="small-btn" onClick={() => handleSaveImage('svg')} title={t('saveImageHint')}><Icon name="image" />{t('saveSvg')}</button>
+            </div>
           </div>
 
           <div className={`tl-body ${vertical ? 'tl-vertical' : 'tl-horizontal'}`}>

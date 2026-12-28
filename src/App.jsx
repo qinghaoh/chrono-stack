@@ -1,6 +1,11 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import Timeline from './components/Timeline';
 import DataMessages from './components/DataMessages';
+import ExampleCard from './components/ExampleCard';
+import Icon from './components/Icon';
+import Masthead from './components/Masthead';
+import Segmented from './components/Segmented';
+import { THEMES } from './components/themes';
 import { CSV_COLUMNS } from './utils/csv';
 import { parseTimelineData } from './utils/timelineParser';
 import { detectResolution, orderEvents, readTextFile, saveText, toCsv, toText } from './utils/timelineFiles';
@@ -28,8 +33,9 @@ function App() {
 
   // Name the data after its example or file, for as long as it is unchanged
   const example = allExamples.find(({ data: text }) => text === data.text);
-  const title = (example && t(example.labelKey)) ??
-    (uploaded?.text === data.text ? uploaded.name.replace(/\.[^.]+$/, '') : t('appTitle'));
+  const dataName = (example && t(example.labelKey)) ??
+    (uploaded?.text === data.text ? uploaded.name.replace(/\.[^.]+$/, '') : null);
+  const title = dataName ?? t('appTitle');
 
   const handleVisualize = () => {
     setData(readData(input, resolution));
@@ -113,81 +119,33 @@ function App() {
   return (
     <div className="app">
       <header className="app-header">
+        <Masthead />
+        <Segmented
+          label={t('language')}
+          value={language}
+          onChange={setLanguage}
+          options={[
+            { value: 'en', label: t('english'), lang: 'en' },
+            { value: 'zh-TW', label: t('traditionalChinese'), lang: 'zh-TW' },
+            { value: 'zh-CN', label: t('simplifiedChinese'), lang: 'zh-CN' },
+          ]}
+        />
         <h1>{t('appTitle')}</h1>
         <p className="subtitle">{t('appSubtitle')}</p>
       </header>
 
       <main className="app-main">
-        <div className="input-section">
+        <section className="input-section">
+          <h2 className="ornament-heading"><label htmlFor="timeline-input">{t('timelineData')}</label></h2>
           <div className="input-header">
-            <label htmlFor="timeline-input" className="input-label">
-              {t('timelineData')}
-              <span className="input-hint">
-                {t('formatHint')}: {t('formats')[resolution]}
-              </span>
-            </label>
-            <div className="controls-group">
-              <div className="resolution-selector">
-                <label htmlFor="resolution" className="resolution-label">
-                  {t('resolution')}:
-                </label>
-                <select
-                  id="resolution"
-                  className="resolution-select"
-                  value={resolution}
-                  onChange={(e) => handleResolutionChange(e.target.value)}
-                >
-                  <option value="year">{t('year')}</option>
-                  <option value="month">{t('month')}</option>
-                  <option value="day">{t('day')}</option>
-                </select>
-              </div>
-              <div className="orientation-selector">
-                <label htmlFor="orientation" className="orientation-label">
-                  {t('orientation')}:
-                </label>
-                <select
-                  id="orientation"
-                  className="orientation-select"
-                  value={orientation}
-                  onChange={(e) => setOrientation(e.target.value)}
-                >
-                  <option value="auto">{t('auto')}</option>
-                  <option value="horizontal">{t('horizontal')}</option>
-                  <option value="vertical">{t('vertical')}</option>
-                </select>
-              </div>
-              <div className="theme-selector">
-                <label htmlFor="theme" className="theme-label">
-                  {t('theme')}:
-                </label>
-                <select
-                  id="theme"
-                  className="theme-select"
-                  value={theme}
-                  onChange={(e) => setTheme(e.target.value)}
-                >
-                  <option value="atlas">{t('atlas')}</option>
-                  <option value="colorful">{t('colorful')}</option>
-                  <option value="classic">{t('classic')}</option>
-                </select>
-              </div>
-              <div className="language-selector">
-                <label htmlFor="language" className="language-label">
-                  {t('language')}:
-                </label>
-                <select
-                  id="language"
-                  className="language-select"
-                  value={language}
-                  onChange={(e) => setLanguage(e.target.value)}
-                >
-                  <option value="en">{t('english')}</option>
-                  <option value="zh-TW">{t('traditionalChinese')}</option>
-                  <option value="zh-CN">{t('simplifiedChinese')}</option>
-                </select>
-              </div>
-            </div>
+            <p className="input-hint">{t('formatHint')}: <code>{t('formats')[resolution]}</code></p>
+            <Segmented
+              label={t('resolution')}
+              showLabel
+              value={resolution}
+              onChange={handleResolutionChange}
+              options={['year', 'month', 'day'].map(value => ({ value, label: t(value) }))}
+            />
           </div>
           <textarea
             id="timeline-input"
@@ -202,17 +160,20 @@ function App() {
             <button className="btn btn-primary" onClick={handleVisualize}>
               {t('visualizeButton')}
             </button>
-            <button className="btn btn-secondary" onClick={() => loadText('')}>
+            <button className="btn btn-quiet" onClick={() => loadText('')}>
               {t('clearButton')}
             </button>
             <div className="file-buttons">
-              <button className="btn btn-secondary" onClick={() => fileInputRef.current.click()}>
+              <button className="btn btn-quiet" onClick={() => fileInputRef.current.click()}>
+                <Icon name="upload" />
                 {t('uploadButton')}
               </button>
-              <button className="btn btn-secondary" onClick={() => handleDownload('csv')} disabled={!input.trim()}>
+              <button className="btn btn-quiet" onClick={() => handleDownload('csv')} disabled={!input.trim()}>
+                <Icon name="download" />
                 {t('downloadCsv')}
               </button>
-              <button className="btn btn-secondary" onClick={() => handleDownload('text')} disabled={!input.trim()}>
+              <button className="btn btn-quiet" onClick={() => handleDownload('text')} disabled={!input.trim()}>
+                <Icon name="download" />
                 {t('downloadText')}
               </button>
             </div>
@@ -228,43 +189,57 @@ function App() {
             />
           </div>
           <DataMessages messages={messages} problems={data.problems} />
-          <p className="keyboard-hint">
+          <p className="input-tips">
             {t('keyboardHint')} <kbd>Ctrl + Enter</kbd> {t('toVisualize')}
-          </p>
-          <p className="keyboard-hint">
+            <span className="tip-separator" aria-hidden="true">◆</span>
             {t('dropHint')} {t('csvHint')} <code>{CSV_COLUMNS.join(',')}</code>
           </p>
-        </div>
+        </section>
 
-        <div className="visualization-section">
+        <section className="visualization-section">
           <Timeline
             events={data.events}
             title={title}
+            heading={dataName}
             resolution={resolution}
             orientation={orientation}
+            onOrientationChange={setOrientation}
             theme={theme}
+            onThemeChange={setTheme}
             categoryOrder={data.categoryOrder}
             onCategoryOrderChange={categoryOrder => setData(current => ({ ...current, categoryOrder }))}
           />
-        </div>
+        </section>
 
-        <div className="examples-section">
-          <h3>{t('examplesTitle')}</h3>
+        <section className="examples-section">
+          <h2 className="ornament-heading">{t('examplesTitle')}</h2>
           <p className="examples-hint">{t('examplesHint')}</p>
-          <div className="example-buttons">
+          <div className="example-cards">
             {examples[resolution].map(({ labelKey, data: text }) => (
-              <button key={labelKey} className="btn btn-example" onClick={() => loadText(text)}>
-                {t(labelKey)}
-              </button>
+              <ExampleCard
+                key={labelKey}
+                name={t(labelKey)}
+                data={text}
+                resolution={resolution}
+                theme={THEMES[theme]}
+                isCurrent={text === data.text}
+                onClick={() => loadText(text)}
+              />
             ))}
           </div>
-        </div>
+        </section>
       </main>
 
       {isDropping && <div className="drop-overlay">{t('dropHere')}</div>}
 
       <footer className="app-footer">
-        <p>{t('footerText')} | {t('dataFormat')}: {t('formats')[resolution]}</p>
+        <div className="ornament-rule" aria-hidden="true" />
+        <blockquote>
+          <p lang="zh-TW">海上生明月，天涯共此時</p>
+          {language === 'en' && <p>{t('poemTranslation')}</p>}
+          <cite>{t('poemSource')}</cite>
+        </blockquote>
+        <p className="colophon">{t('footerText')}</p>
       </footer>
     </div>
   );
