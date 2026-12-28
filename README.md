@@ -11,7 +11,7 @@ A simple, interactive web application for visualizing historical events on a tim
 - **Fits on One Screen**: The whole timeline is always visible first; labels adapt from name and dates, to name only, to a plain bar
 - **Time Ruler**: Point at any moment to see what every category contains at that time
 - **Zoom and Pan**: Enlarge any range with the overview strip, the mouse wheel or the keyboard
-- **Horizontal or Vertical**: `Auto` picks a vertical time axis for dense data, where names fit much sooner
+- **Horizontal or Vertical**: `Auto` picks a vertical time axis for dense data, where names fit much sooner. Switch it above the chart, next to the colors
 - **Upload and Download**: Load and save data as CSV or text, and save the chart as PNG or SVG, all in the browser
 - **Rich Example Datasets**: Pre-loaded examples for all resolutions
 - **Keyboard Shortcuts**: Press `Ctrl + Enter` to quickly visualize your timeline
@@ -158,6 +158,11 @@ meanwhile/
 │   │   ├── TimelineOverview.jsx  # Overview strip for zooming
 │   │   ├── RulerReadout.jsx      # What each category contains at the ruler
 │   │   ├── CategoryPicker.jsx    # Searchable menu for choosing and arranging categories
+│   │   ├── Masthead.jsx          # The moon, sea and passing moment behind the title
+│   │   ├── ExampleCard.jsx       # Button for an example, with a miniature of its chart
+│   │   ├── Segmented.jsx         # Row of choices, such as Year / Month / Day
+│   │   ├── Icon.jsx              # Line icons for buttons
+│   │   ├── themes.js             # Event colors
 │   │   ├── DataMessages.jsx      # Results of loading data, and entries that were left out
 │   │   ├── useReorderDrag.js     # Hook for dragging items of a list to a new place
 │   │   ├── useElementSize.js     # Hook that tracks an element's size
@@ -180,8 +185,8 @@ meanwhile/
 
 ### Colors
 
-- `ATLAS_THEME`, `COLORFUL_THEME` and `CLASSIC_THEME` in `src/components/Timeline.jsx`: Event colors
-- `:root` in `src/index.css`: Paper, ink and accent colors and the fonts of the whole page
+- `src/components/themes.js`: Event colors
+- `:root` in `src/index.css`: Paper, ink and accent colors, the ornamental frames and the fonts of the whole page. Headings use [IM Fell English](https://www.npmjs.com/package/@fontsource/im-fell-english) (SIL Open Font License)
 
 ### Timeline Appearance
 

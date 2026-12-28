@@ -104,7 +104,7 @@ export const translations = {
     zoomIn: 'Zoom in',
     zoomOut: 'Zoom out',
     fitAll: 'Fit all',
-    zoomHint: 'Drag on the overview strip or Ctrl + scroll to zoom',
+    zoomHint: 'Drag on the overview strip or Ctrl + scroll to zoom.',
     overviewHint: 'Drag to zoom into a range. Double-click to show everything.',
     rulerLabel: 'Time ruler',
     rulerHint: 'Point at the chart to see what every category contains at that moment. Click to pin it, or use the arrow keys to step.',
@@ -140,7 +140,8 @@ export const translations = {
 
     // Footer
     footerText: 'Created with React + Vite',
-    dataFormat: 'Data format',
+    poemTranslation: 'The bright moon rises over the sea; far apart, we share this moment.',
+    poemSource: 'Zhang Jiuling, 8th century',
   },
 
   'zh-TW': {
@@ -248,7 +249,7 @@ export const translations = {
     zoomIn: '放大',
     zoomOut: '縮小',
     fitAll: '顯示全部',
-    zoomHint: '在總覽條上拖曳，或按住 Ctrl 滾動來縮放',
+    zoomHint: '在總覽條上拖曳，或按住 Ctrl 滾動來縮放。',
     overviewHint: '拖曳以放大某個範圍，按兩下顯示全部',
     rulerLabel: '時間標尺',
     rulerHint: '將游標移到圖表上，即可對照各類別在同一時間的內容。點一下可固定，也可用方向鍵逐格移動。',
@@ -284,7 +285,7 @@ export const translations = {
 
     // Footer
     footerText: '使用 React + Vite 創建',
-    dataFormat: '數據格式',
+    poemSource: '張九齡〈望月懷遠〉',
   },
 
   'zh-CN': {
@@ -392,7 +393,7 @@ export const translations = {
     zoomIn: '放大',
     zoomOut: '缩小',
     fitAll: '显示全部',
-    zoomHint: '在总览条上拖动，或按住 Ctrl 滚动来缩放',
+    zoomHint: '在总览条上拖动，或按住 Ctrl 滚动来缩放。',
     overviewHint: '拖动以放大某个范围，双击显示全部',
     rulerLabel: '时间标尺',
     rulerHint: '将鼠标移到图表上，即可对照各类别在同一时间的内容。点击可固定，也可用方向键逐格移动。',
@@ -428,6 +429,6 @@ export const translations = {
 
     // Footer
     footerText: '使用 React + Vite 创建',
-    dataFormat: '数据格式',
+    poemSource: '张九龄《望月怀远》',
   },
 };

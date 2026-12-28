@@ -1,3 +1,6 @@
+@import '@fontsource/im-fell-english/latin-400.css';
+@import '@fontsource/im-fell-english/latin-400-italic.css';
+
 /* The look of a printed historical atlas: ivory paper, brown-black ink, sepia rules */
 :root {
   --paper: #f3ead6;
@@ -9,12 +12,20 @@
   --ink-soft: #6a5840;
   --accent: #8e2a1e; /* the red of a ribbon bookmark: ruler, selections, main button */
   --on-accent: #fbf6e9;
+  --tint: rgba(139, 115, 80, 0.16); /* behind small controls, on any paper color */
+
+  /* Frames with hollow corners, as on old maps and labels. The colors repeat those above,
+     because images can't use variables: rule, line and sheet; accent. */
+  --plate-frame: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Cpath d='M18 0.75H54A17.25 17.25 0 0 0 71.25 18V54A17.25 17.25 0 0 0 54 71.25H18A17.25 17.25 0 0 0 0.75 54V18A17.25 17.25 0 0 0 18 0.75Z' fill='%23faf4e6' stroke='%238b7350' stroke-width='1.5'/%3E%3Cpath d='M22.43 5.75H49.57A22.25 22.25 0 0 0 66.25 22.43V49.57A22.25 22.25 0 0 0 49.57 66.25H22.43A22.25 22.25 0 0 0 5.75 49.57V22.43A22.25 22.25 0 0 0 22.43 5.75Z' fill='none' stroke='%23c9b68f' stroke-width='1'/%3E%3C/svg%3E");
+  --label-frame: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M8 0.5H32A7.5 7.5 0 0 0 39.5 8V32A7.5 7.5 0 0 0 32 39.5H8A7.5 7.5 0 0 0 0.5 32V8A7.5 7.5 0 0 0 8 0.5Z' fill='%238e2a1e' stroke='%238e2a1e' stroke-width='1'/%3E%3Cpath d='M10.56 3.5H29.44A10.5 10.5 0 0 0 36.5 10.56V29.44A10.5 10.5 0 0 0 29.44 36.5H10.56A10.5 10.5 0 0 0 3.5 29.44V10.56A10.5 10.5 0 0 0 10.56 3.5Z' fill='none' stroke='%23d9a58f' stroke-width='1'/%3E%3C/svg%3E");
 
   /* Book faces that ship with the system, then Song/Ming faces for Chinese */
   --font-serif: 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia,
     'Songti TC', 'Noto Serif TC', 'Noto Serif CJK TC', 'Source Han Serif TC',
     'Songti SC', 'Noto Serif SC', 'Noto Serif CJK SC', 'Source Han Serif SC',
     PMingLiU, SimSun, serif;
+  /* Headings: a face cut in the 1670s. Chinese falls back to the serif faces. */
+  --font-display: 'IM Fell English', var(--font-serif);
   /* Names under about 12px lose their thin strokes in a serif face */
   --font-small: 'Segoe UI', 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei',
     'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
@@ -48,12 +59,101 @@ body {
   width: 100%;
 }
 
+body {
+  background: radial-gradient(ellipse 90% 620px at 50% 0, #fbf5e6, transparent) no-repeat;
+}
+
 button {
   font-family: inherit;
 }
 
-button:focus,
-button:focus-visible {
+:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+.icon {
+  flex-shrink: 0;
+  width: 1.2em;
+  height: 1.2em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* A row of choices */
+.segmented-field {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.segmented-label {
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+
+.segmented {
+  display: flex;
+  padding: 3px;
+  background: var(--tint);
+  border-radius: 999px;
+}
+
+.segmented-option {
+  position: relative;
+  cursor: pointer;
+}
+
+.segmented-option input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.segmented-option > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 12px;
+  font-size: 13px;
+  white-space: nowrap;
+  color: var(--ink-soft);
+  border-radius: 999px;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.segmented-option:hover > span {
+  color: var(--ink);
+}
+
+.segmented-option input:checked + span {
+  color: var(--ink);
+  background: #fffaec;
+  box-shadow: 0 1px 3px rgba(74, 52, 24, 0.28);
+}
+
+.segmented-option input:focus-visible + span {
+  outline: 2px solid var(--accent);
+}
+
+/* Windows contrast themes drop backgrounds and shadows */
+@media (forced-colors: active) {
+  .segmented-option input:checked + span {
+    outline: 2px solid;
+  }
+}
+
+.segmented-colors {
+  display: flex;
+  overflow: hidden;
+  border-radius: 3px;
+}
+
+.segmented-colors i {
+  width: 5px;
+  height: 12px;
 }

@@ -18,6 +18,7 @@ function RulerReadout({ events, lanes, ruler, resolution, theme, onUnpin }) {
     return (
       <aside className="tl-readout tl-readout-empty">
         <p>{t('rulerHint')}</p>
+        <p>{t('zoomHint')}</p>
       </aside>
     );
   }
