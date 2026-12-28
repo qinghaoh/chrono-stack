@@ -309,12 +309,14 @@ kbd {
 }
 
 .example-cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 1rem;
 }
 
 .example-card {
+  flex: 0 1 260px;
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
@@ -428,7 +430,10 @@ kbd {
   }
 
   .example-cards {
-    grid-template-columns: 1fr 1fr;
     gap: 0.75rem;
+  }
+
+  .example-card {
+    flex-basis: calc(50% - 0.375rem);
   }
 }

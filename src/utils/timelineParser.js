@@ -1,7 +1,7 @@
 import { readCsv } from './csv';
 
 /**
- * Timeline data is either a CSV table (see csv.js) or text.
+ * Timeline data is either a CSV table (see csv.js) or text, after an optional "# Title".
  * In text, an entry is "Category|Name:Start - End{Note}". Category and note are optional,
  * and dates are "2020", "2020-01" or "2020-01-15".
  */
@@ -114,6 +114,18 @@ function readText(input) {
 }
 
 /**
+ * Take a title such as "# 唐朝藩鎮" off the first line: { title, body }. The line stays blank
+ * in the body, so that line numbers don't change. The space may be missing, unless the line
+ * has dates, as in "#1:2020 - 2021". Excel adds quotes and empty cells to the line.
+ */
+function splitTitle(input) {
+  const [, before, line, after] = input.match(/^(\s*)(.*)([^]*)$/);
+  const [, quote, space, title] = line.match(/^("?)[#＃](\s*)(.*?)\1[\s,;]*$/) ?? [];
+  if (title === undefined || (!space && /[:,;\t]\s*-?\d/.test(title))) return { title: null, body: input };
+  return { title: (quote ? title.replaceAll('""', '"') : title) || null, body: before + after };
+}
+
+/**
  * In a table, a rename such as "邠寧{885:靜難軍}" may be on any row of its category.
  * Give every row of the category all of its renames.
  */
@@ -138,12 +150,14 @@ function normalizeDate(value) {
 }
 
 /**
- * Parse timeline data. Entries that can't be used are returned as problems:
+ * Parse timeline data: { title, events, problems }. The title is null if there is none, and
+ * entries that can't be used are returned as problems:
  * [{ line, text, reason: 'format' | 'name' | 'dates' | 'order' }]
  */
 export function parseTimelineData(input, resolution = 'year') {
-  const table = readCsv(input);
-  const entries = table ? shareTransitions(table) : readText(input);
+  const { title, body } = splitTitle(input);
+  const table = readCsv(body);
+  const entries = table ? shareTransitions(table) : readText(body);
   const events = [];
   const problems = [];
   let noteIndex = 1;
@@ -175,7 +189,7 @@ export function parseTimelineData(input, resolution = 'year') {
     }
   }
 
-  return { events, problems };
+  return { title, events, problems };
 }
 
 /**

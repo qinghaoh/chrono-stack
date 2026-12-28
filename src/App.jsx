@@ -31,11 +31,13 @@ function App() {
   const [isDropping, setIsDropping] = useState(false);
   const fileInputRef = useRef(null);
 
-  // Name the data after its example or file, for as long as it is unchanged
-  const example = allExamples.find(({ data: text }) => text === data.text);
-  const dataName = (example && t(example.labelKey)) ??
-    (uploaded?.text === data.text ? uploaded.name.replace(/\.[^.]+$/, '') : null);
-  const title = dataName ?? t('appTitle');
+  // Data without a title is named after its example or file, for as long as it is unchanged
+  const getName = ({ title, text }) => {
+    if (title) return title;
+    const example = allExamples.find(({ data }) => data === text);
+    if (example) return t(example.labelKey);
+    return uploaded?.text === text ? uploaded.name.replace(/\.[^.]+$/, '') : null;
+  };
 
   const handleVisualize = () => {
     setData(readData(input, resolution));
@@ -88,13 +90,14 @@ function App() {
     setData(current);
     if (current.events.length === 0) return;
     const orderedEvents = orderEvents(current.events, current.categoryOrder);
+    const fileName = getName(current) ?? t('appTitle');
 
     if (format === 'csv') {
-      saveText(`${title}.csv`, toCsv(orderedEvents), 'text/csv');
+      saveText(`${fileName}.csv`, toCsv(orderedEvents), 'text/csv');
       setMessages([]);
     } else {
-      const { text, replacedCount } = toText(orderedEvents);
-      saveText(`${title}.txt`, text, 'text/plain');
+      const { text, replacedCount } = toText(orderedEvents, current.title);
+      saveText(`${fileName}.txt`, text, 'text/plain');
       setMessages(replacedCount > 0 ? [{ key: 'textReplaced', args: [replacedCount] }] : []);
     }
   };
@@ -138,7 +141,11 @@ function App() {
         <section className="input-section">
           <h2 className="ornament-heading"><label htmlFor="timeline-input">{t('timelineData')}</label></h2>
           <div className="input-header">
-            <p className="input-hint">{t('formatHint')}: <code>{t('formats')[resolution]}</code></p>
+            <p className="input-hint">
+              {t('formatHint')}: <code>{t('formats')[resolution]}</code>
+              <span className="tip-separator" aria-hidden="true">◆</span>
+              {t('titleHint')} <code># {t('titleSample')}</code>
+            </p>
             <Segmented
               label={t('resolution')}
               showLabel
@@ -199,8 +206,7 @@ function App() {
         <section className="visualization-section">
           <Timeline
             events={data.events}
-            title={title}
-            heading={dataName}
+            title={getName(data)}
             resolution={resolution}
             orientation={orientation}
             onOrientationChange={setOrientation}
