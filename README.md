@@ -76,6 +76,8 @@ Start the data with `#` to give the chart a title:
 
 It appears above the chart and in saved images, and names the files you download. CSV data can start with the same line. Without it, an example or an uploaded file gives the chart its name until you change the data.
 
+Click the title above the chart to change it for the chart and its images only, for example when you show just a few of the categories. `Enter` saves it, and `Esc` cancels. Data downloads always use the title of the data. Clear the box to go back to that one.
+
 ### Resolution Support
 
 Meanwhile supports three time resolutions:
@@ -168,6 +170,7 @@ meanwhile/
 │   │   ├── TimelineChart.jsx     # SVG chart, time axis and ruler
 │   │   ├── TimelineOverview.jsx  # Overview strip for zooming
 │   │   ├── RulerReadout.jsx      # What each category contains at the ruler
+│   │   ├── EditableTitle.jsx     # Title of the chart, changed by clicking it
 │   │   ├── CategoryPicker.jsx    # Searchable menu for choosing and arranging categories
 │   │   ├── Masthead.jsx          # The moon, sea and passing moment behind the title
 │   │   ├── ExampleCard.jsx       # Button for an example, with a miniature of its chart

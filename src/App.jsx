@@ -26,6 +26,7 @@ function App() {
   const [orientation, setOrientation] = useState('auto');
   const [theme, setTheme] = useState('atlas');
   const [data, setData] = useState(() => readData(defaultData, 'year')); // what the chart shows
+  const [chartTitle, setChartTitle] = useState(null); // typed for the chart, instead of the name of the data
   const [uploaded, setUploaded] = useState(null); // { name, text }
   const [messages, setMessages] = useState([]); // [{ key, args, isError }]
   const [isDropping, setIsDropping] = useState(false);
@@ -39,8 +40,14 @@ function App() {
     return uploaded?.text === text ? uploaded.name.replace(/\.[^.]+$/, '') : null;
   };
 
+  // The title typed for a chart stays while its data is edited, unless the data gets another title
+  const showData = (newData, isOther = false) => {
+    if (isOther || newData.title !== data.title) setChartTitle(null);
+    setData(newData);
+  };
+
   const handleVisualize = () => {
-    setData(readData(input, resolution));
+    showData(readData(input, resolution));
     setMessages([]);
   };
 
@@ -60,7 +67,7 @@ function App() {
 
     setInput(text);
     setResolution(newResolution);
-    setData(newData);
+    showData(newData, true);
     setUploaded({ name: file.name, text });
     setMessages([
       { key: 'fileLoaded', args: [file.name, newData.events.length] },
@@ -87,7 +94,7 @@ function App() {
   // Downloads hold what is in the text box, so bring the chart up to date with it first
   const handleDownload = (format) => {
     const current = data.text === input ? data : readData(input, resolution);
-    setData(current);
+    showData(current);
     if (current.events.length === 0) return;
     const orderedEvents = orderEvents(current.events, current.categoryOrder);
     const fileName = getName(current) ?? t('appTitle');
@@ -104,7 +111,7 @@ function App() {
 
   const handleResolutionChange = (newResolution) => {
     setResolution(newResolution);
-    setData(readData(input, newResolution));
+    showData(readData(input, newResolution));
   };
 
   const handleKeyPress = (e) => {
@@ -115,7 +122,7 @@ function App() {
 
   const loadText = (text) => {
     setInput(text);
-    setData(readData(text, resolution));
+    showData(readData(text, resolution), true);
     setMessages([]);
   };
 
@@ -206,7 +213,9 @@ function App() {
         <section className="visualization-section">
           <Timeline
             events={data.events}
-            title={getName(data)}
+            title={chartTitle ?? getName(data)}
+            defaultTitle={getName(data)}
+            onTitleChange={setChartTitle}
             resolution={resolution}
             orientation={orientation}
             onOrientationChange={setOrientation}

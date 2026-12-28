@@ -39,6 +39,71 @@
   letter-spacing: 0.06em;
 }
 
+/* The same box while reading and typing, so that nothing moves. The space for the pencil is
+   on both sides, to keep the title centered. */
+.timeline-title,
+.timeline-title-input {
+  max-width: 100%;
+  padding: 2px 36px;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: center;
+  color: inherit;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 10px;
+}
+
+.timeline-title {
+  position: relative;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  cursor: text;
+  transition: background-color 0.2s;
+}
+
+.timeline-title:hover {
+  background: var(--tint);
+}
+
+.timeline-title .icon {
+  position: absolute;
+  top: calc(50% - 9px);
+  right: 10px;
+  width: 18px;
+  height: 18px;
+  color: var(--ink-soft);
+  opacity: 0.55;
+  transition: opacity 0.2s;
+}
+
+.timeline-title:hover .icon {
+  opacity: 1;
+}
+
+.timeline-title-empty {
+  font-style: italic;
+  color: color-mix(in srgb, var(--ink-soft) 75%, transparent);
+}
+
+:lang(zh) .timeline-title-empty {
+  font-style: normal;
+}
+
+.timeline-title-input {
+  display: block;
+  width: min(100%, 640px);
+  margin: 0 auto;
+  background: #fffaec;
+  border-color: var(--line);
+}
+
+.timeline-title-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(142, 42, 30, 0.15);
+}
+
 .category-control {
   margin-bottom: 14px;
 }
@@ -826,6 +891,19 @@
   .timeline-wrapper {
     padding: 0;
     border-width: 16px;
+  }
+
+  .timeline-heading {
+    font-size: 1.75rem;
+  }
+
+  .timeline-title,
+  .timeline-title-input {
+    padding: 2px 28px;
+  }
+
+  .timeline-title .icon {
+    right: 6px;
   }
 
   .tl-status {

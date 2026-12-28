@@ -5,6 +5,7 @@ import { createChartSvg, renderPng } from '../utils/chartImage';
 import { saveFile } from '../utils/timelineFiles';
 import { useLanguage } from '../i18n/LanguageContext';
 import CategoryPicker from './CategoryPicker';
+import EditableTitle from './EditableTitle';
 import Icon from './Icon';
 import Segmented from './Segmented';
 import TimelineChart from './TimelineChart';
@@ -19,10 +20,11 @@ const ZOOM_STEP = 1.5;
 const MAX_CATEGORY_CHECKBOXES = 10;
 
 /**
- * The chart with everything that controls it. `title` is null if the data has no name.
+ * The chart with everything that controls it. `title` is null if it has none, and
+ * `defaultTitle` is the name of the data, which the user may have replaced for the chart.
  */
 function Timeline({
-  events, title, resolution = 'year', orientation = 'auto', onOrientationChange, theme = 'atlas', onThemeChange,
+  events, title, defaultTitle, onTitleChange, resolution = 'year', orientation = 'auto', onOrientationChange, theme = 'atlas', onThemeChange,
   categoryOrder, onCategoryOrderChange,
 }) {
   const { t } = useLanguage();
@@ -165,7 +167,7 @@ function Timeline({
 
   return (
     <div className="timeline-wrapper">
-      {title && <h2 className="timeline-heading">{title}</h2>}
+      <EditableTitle title={title} defaultTitle={defaultTitle} onChange={onTitleChange} />
       {showCategoryControl && (
         <div className="category-control">
           <div className="category-control-header">

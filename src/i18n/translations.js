@@ -115,6 +115,9 @@ export const translations = {
     // Chart Image
     savePng: 'Save PNG',
     saveSvg: 'Save SVG',
+    chartTitle: 'Chart title',
+    addTitle: 'Add a title',
+    editTitleHint: 'Click to change the title of the chart and its images. Clear it to go back to the title of the data.',
     saveImageHint: 'Save the chart as shown, with the current zoom and categories',
     imageFailed: 'The image could not be created. Try SVG, or show fewer categories.',
 
@@ -253,6 +256,9 @@ export const translations = {
     // Chart Image
     savePng: '儲存 PNG',
     saveSvg: '儲存 SVG',
+    chartTitle: '圖表標題',
+    addTitle: '加上標題',
+    editTitleHint: '點一下可修改圖表和圖片的標題。清空後會恢復資料原本的標題。',
     saveImageHint: '按目前的縮放和類別儲存圖表',
     imageFailed: '無法產生圖片。請改用 SVG，或減少顯示的類別。',
 
@@ -390,6 +396,9 @@ export const translations = {
     // Chart Image
     savePng: '保存 PNG',
     saveSvg: '保存 SVG',
+    chartTitle: '图表标题',
+    addTitle: '添加标题',
+    editTitleHint: '点击可修改图表和图片的标题。清空后会恢复数据原本的标题。',
     saveImageHint: '按当前的缩放和类别保存图表',
     imageFailed: '无法生成图片。请改用 SVG，或减少显示的类别。',
 
