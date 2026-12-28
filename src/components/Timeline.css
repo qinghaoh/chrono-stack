@@ -208,6 +208,23 @@
   color: #6b7280;
 }
 
+/* Many categories: names run down the column, and renames are left to the tooltip */
+.tl-headers-narrow .tl-header {
+  display: block;
+  max-height: 180px;
+  padding: 4px 0;
+  border: 0;
+  border-radius: 2px;
+  line-height: 1;
+  text-align: start;
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+}
+
+.tl-headers-narrow .tl-header-name {
+  font-size: inherit;
+}
+
 /* Plot */
 .tl-plot {
   position: relative;

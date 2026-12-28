@@ -6,7 +6,7 @@ import {
 } from '../utils/timelineScale';
 import { useElementSize } from './useElementSize';
 
-const LANE_GAP = 6;
+const NARROW_LANE = 40; // below this, column names no longer fit across the column
 const AXIS_HEIGHT = 30; // horizontal layout
 const AXIS_FONT_SIZE = 12;
 const DRAG_THRESHOLD = 4; // pixels before a press counts as a drag instead of a click
@@ -14,9 +14,10 @@ const DRAG_THRESHOLD = 4; // pixels before a press counts as a drag instead of a
 /**
  * Category names along the edge of the chart. They stay put while the time axis moves.
  */
-function LaneHeaders({ lanes, vertical, laneSize, offset }) {
+function LaneHeaders({ lanes, vertical, laneSize, laneGap, offset }) {
+  const narrow = vertical && laneSize < NARROW_LANE;
   return (
-    <div className="tl-headers" style={vertical ? { paddingLeft: offset } : undefined}>
+    <div className={`tl-headers${narrow ? ' tl-headers-narrow' : ''}`} style={vertical ? { paddingLeft: offset } : undefined}>
       {lanes.map(lane => {
         const transitions = lane.transitions.map(t => `→${t.name}(${t.year})`);
         return (
@@ -25,11 +26,11 @@ function LaneHeaders({ lanes, vertical, laneSize, offset }) {
             className="tl-header"
             title={[lane.label, ...transitions].join('\n')}
             style={vertical
-              ? { width: laneSize - LANE_GAP, marginRight: LANE_GAP }
-              : { height: laneSize - LANE_GAP, marginBottom: LANE_GAP }}
+              ? { width: Math.max(0, laneSize - laneGap), marginRight: laneGap, fontSize: narrow ? Math.min(13, laneSize - laneGap) : undefined }
+              : { height: laneSize - laneGap, marginBottom: laneGap }}
           >
             <span className="tl-header-name">{lane.label}</span>
-            {transitions.map(text => (
+            {!narrow && transitions.map(text => (
               <span key={text} className="tl-header-transition">{text}</span>
             ))}
           </div>
@@ -102,6 +103,7 @@ function TimelineChart({
   const laneSize = vertical
     ? Math.min(MAX_LANE_WIDTH, Math.max(0, plot.width - axisSize) / lanes.length)
     : Math.min(64, Math.max(30, 460 / lanes.length));
+  const laneGap = laneSize < 24 ? 2 : 6;
   const lanesSize = laneSize * lanes.length;
   const plotHeight = vertical ? plot.height : lanesSize + axisSize;
   const timeLength = vertical ? plot.height : plot.width;
@@ -118,7 +120,7 @@ function TimelineChart({
 
   const bars = useMemo(() => {
     const scale = timeLength / (view.max - view.min);
-    const breadth = laneSize - LANE_GAP;
+    const breadth = laneSize - laneGap;
     if (scale <= 0 || breadth <= 0) return [];
 
     return events.flatMap((event, index) => {
@@ -149,7 +151,7 @@ function TimelineChart({
             labelX: labelAlong, labelY: labelAcross, lines: fitLabel(event, labelLength, breadth),
           }];
     });
-  }, [events, view.min, view.max, timeLength, laneSize, lanesOffset, vertical]);
+  }, [events, view.min, view.max, timeLength, laneSize, laneGap, lanesOffset, vertical]);
 
   const ticks = getTicks(view, timeLength, resolution, vertical ? 34 : axisLabelWidth + 24);
   const timeToPixel = time => (time - view.min) * pixelsPerUnit;
@@ -285,7 +287,7 @@ function TimelineChart({
 
   return (
     <>
-      <LaneHeaders lanes={lanes} vertical={vertical} laneSize={laneSize} offset={axisSize} />
+      <LaneHeaders lanes={lanes} vertical={vertical} laneSize={laneSize} laneGap={laneGap} offset={axisSize} />
       <div
         ref={plotRef}
         className={`tl-plot${isZoomed ? ' tl-plot-zoomed' : ''}`}
@@ -309,7 +311,7 @@ function TimelineChart({
           {lanes.map((lane, i) => (
             <rect
               key={lane.id}
-              {...toRect(0, lanesOffset + i * laneSize, timeLength, Math.max(0, laneSize - LANE_GAP))}
+              {...toRect(0, lanesOffset + i * laneSize, timeLength, Math.max(0, laneSize - laneGap))}
               className="tl-lane"
             />
           ))}
@@ -351,7 +353,7 @@ function TimelineChart({
             return (
               <line
                 key={`${lane.id}-${transition.year}`}
-                {...toLine(timeToPixel(time), across, across + laneSize - LANE_GAP)}
+                {...toLine(timeToPixel(time), across, across + laneSize - laneGap)}
                 className="tl-transition"
               />
             );
