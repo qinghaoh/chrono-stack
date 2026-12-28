@@ -2,11 +2,12 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import Timeline from './components/Timeline';
 import DataMessages from './components/DataMessages';
 import ExampleCard from './components/ExampleCard';
+import FormatHelp from './components/FormatHelp';
 import Icon from './components/Icon';
 import Masthead from './components/Masthead';
+import ShareMenu from './components/ShareMenu';
 import Segmented from './components/Segmented';
 import { THEMES } from './components/themes';
-import { CSV_COLUMNS } from './utils/csv';
 import { parseTimelineData } from './utils/timelineParser';
 import { detectResolution, orderEvents, readTextFile, saveText, toCsv, toText } from './utils/timelineFiles';
 import { useLanguage } from './i18n/LanguageContext';
@@ -15,6 +16,12 @@ import './App.css';
 
 const defaultData = examples.year[0].data;
 const allExamples = Object.values(examples).flat();
+
+// Larger examples by year, each in a file that is loaded once the page is shown
+const exampleFiles = [
+  { labelKey: 'exampleSpringAutumn', load: () => import('./data/chunqiu-zhanguo.txt?raw') },
+  { labelKey: 'exampleTangCircuits', load: () => import('./data/jiedushi.txt?raw') },
+];
 
 // categoryOrder: ids of the categories as arranged by the user, or null for the order of the data
 const readData = (text, resolution) => ({ text, ...parseTimelineData(text, resolution), categoryOrder: null });
@@ -26,9 +33,11 @@ function App() {
   const [orientation, setOrientation] = useState('auto');
   const [theme, setTheme] = useState('atlas');
   const [data, setData] = useState(() => readData(defaultData, 'year')); // what the chart shows
+  const [chartTitle, setChartTitle] = useState(null); // typed for the chart, instead of the name of the data
   const [uploaded, setUploaded] = useState(null); // { name, text }
   const [messages, setMessages] = useState([]); // [{ key, args, isError }]
   const [isDropping, setIsDropping] = useState(false);
+  const [largeExamples, setLargeExamples] = useState([]);
   const fileInputRef = useRef(null);
 
   // Data without a title is named after its example or file, for as long as it is unchanged
@@ -39,8 +48,14 @@ function App() {
     return uploaded?.text === text ? uploaded.name.replace(/\.[^.]+$/, '') : null;
   };
 
+  // The title typed for a chart stays while its data is edited, unless the data gets another title
+  const showData = (newData, isOther = false) => {
+    if (isOther || newData.title !== data.title) setChartTitle(null);
+    setData(newData);
+  };
+
   const handleVisualize = () => {
-    setData(readData(input, resolution));
+    showData(readData(input, resolution));
     setMessages([]);
   };
 
@@ -60,7 +75,7 @@ function App() {
 
     setInput(text);
     setResolution(newResolution);
-    setData(newData);
+    showData(newData, true);
     setUploaded({ name: file.name, text });
     setMessages([
       { key: 'fileLoaded', args: [file.name, newData.events.length] },
@@ -84,10 +99,16 @@ function App() {
     return () => types.forEach(type => window.removeEventListener(type, listener));
   }, []);
 
+  // The page works without these, so one that can't be loaded is only left out
+  useEffect(() => {
+    Promise.allSettled(exampleFiles.map(async ({ labelKey, load }) => ({ labelKey, data: (await load()).default })))
+      .then(results => setLargeExamples(results.flatMap(({ value }) => value ?? [])));
+  }, []);
+
   // Downloads hold what is in the text box, so bring the chart up to date with it first
   const handleDownload = (format) => {
     const current = data.text === input ? data : readData(input, resolution);
-    setData(current);
+    showData(current);
     if (current.events.length === 0) return;
     const orderedEvents = orderEvents(current.events, current.categoryOrder);
     const fileName = getName(current) ?? t('appTitle');
@@ -104,10 +125,10 @@ function App() {
 
   const handleResolutionChange = (newResolution) => {
     setResolution(newResolution);
-    setData(readData(input, newResolution));
+    showData(readData(input, newResolution));
   };
 
-  const handleKeyPress = (e) => {
+  const handleKeyDown = (e) => {
     if (e.key === 'Enter' && e.ctrlKey) {
       handleVisualize();
     }
@@ -115,24 +136,27 @@ function App() {
 
   const loadText = (text) => {
     setInput(text);
-    setData(readData(text, resolution));
+    showData(readData(text, resolution), true);
     setMessages([]);
   };
 
   return (
     <div className="app">
       <header className="app-header">
-        <Masthead />
-        <Segmented
-          label={t('language')}
-          value={language}
-          onChange={setLanguage}
-          options={[
-            { value: 'en', label: t('english'), lang: 'en' },
-            { value: 'zh-TW', label: t('traditionalChinese'), lang: 'zh-TW' },
-            { value: 'zh-CN', label: t('simplifiedChinese'), lang: 'zh-CN' },
-          ]}
-        />
+        <div className="masthead-frame"><Masthead /></div>
+        <div className="header-tools">
+          <Segmented
+            label={t('language')}
+            value={language}
+            onChange={setLanguage}
+            options={[
+              { value: 'en', label: t('english'), lang: 'en' },
+              { value: 'zh-TW', label: t('traditionalChinese'), lang: 'zh-TW' },
+              { value: 'zh-CN', label: t('simplifiedChinese'), lang: 'zh-CN' },
+            ]}
+          />
+          <ShareMenu />
+        </div>
         <h1>{t('appTitle')}</h1>
         <p className="subtitle">{t('appSubtitle')}</p>
       </header>
@@ -141,11 +165,7 @@ function App() {
         <section className="input-section">
           <h2 className="ornament-heading"><label htmlFor="timeline-input">{t('timelineData')}</label></h2>
           <div className="input-header">
-            <p className="input-hint">
-              {t('formatHint')}: <code>{t('formats')[resolution]}</code>
-              <span className="tip-separator" aria-hidden="true">◆</span>
-              {t('titleHint')} <code># {t('titleSample')}</code>
-            </p>
+            <FormatHelp resolution={resolution} />
             <Segmented
               label={t('resolution')}
               showLabel
@@ -159,19 +179,19 @@ function App() {
             className="timeline-input"
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            onKeyPress={handleKeyPress}
+            onKeyDown={handleKeyDown}
             placeholder={t('placeholders')[resolution]}
             rows={5}
           />
           <div className="button-group">
-            <button className="btn btn-primary" onClick={handleVisualize}>
+            <button className="btn btn-primary" title="Ctrl + Enter" onClick={handleVisualize}>
               {t('visualizeButton')}
             </button>
             <button className="btn btn-quiet" onClick={() => loadText('')}>
               {t('clearButton')}
             </button>
             <div className="file-buttons">
-              <button className="btn btn-quiet" onClick={() => fileInputRef.current.click()}>
+              <button className="btn btn-quiet" title={t('uploadHint')} onClick={() => fileInputRef.current.click()}>
                 <Icon name="upload" />
                 {t('uploadButton')}
               </button>
@@ -196,17 +216,14 @@ function App() {
             />
           </div>
           <DataMessages messages={messages} problems={data.problems} />
-          <p className="input-tips">
-            {t('keyboardHint')} <kbd>Ctrl + Enter</kbd> {t('toVisualize')}
-            <span className="tip-separator" aria-hidden="true">◆</span>
-            {t('dropHint')} {t('csvHint')} <code>{CSV_COLUMNS.join(',')}</code>
-          </p>
         </section>
 
         <section className="visualization-section">
           <Timeline
             events={data.events}
-            title={getName(data)}
+            title={chartTitle ?? getName(data)}
+            defaultTitle={getName(data)}
+            onTitleChange={setChartTitle}
             resolution={resolution}
             orientation={orientation}
             onOrientationChange={setOrientation}
@@ -221,7 +238,7 @@ function App() {
           <h2 className="ornament-heading">{t('examplesTitle')}</h2>
           <p className="examples-hint">{t('examplesHint')}</p>
           <div className="example-cards">
-            {examples[resolution].map(({ labelKey, data: text }) => (
+            {[...examples[resolution], ...(resolution === 'year' ? largeExamples : [])].map(({ labelKey, data: text }) => (
               <ExampleCard
                 key={labelKey}
                 name={t(labelKey)}

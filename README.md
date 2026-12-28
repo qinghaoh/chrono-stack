@@ -13,7 +13,8 @@ A simple, interactive web application for visualizing historical events on a tim
 - **Zoom and Pan**: Enlarge any range with the overview strip, the mouse wheel or the keyboard
 - **Horizontal or Vertical**: `Auto` picks a vertical time axis for dense data, where names fit much sooner. Switch it above the chart, next to the colors
 - **Upload and Download**: Load and save data as CSV or text, and save the chart as PNG or SVG, all in the browser
-- **Examples**: Each resolution has one with categories and one with overlapping events
+- **Examples**: Each resolution has one with categories and one with overlapping events. By year there are also two large ones: the rulers of the Chinese states from 770 to 221 BC, and the military governors of the Tang dynasty
+- **Sharing**: Send the address of the page by email or to social media. It doesn't include your data
 - **Keyboard Shortcuts**: Press `Ctrl + Enter` to quickly visualize your timeline
 
 ## Demo
@@ -42,7 +43,7 @@ npm run preview
 
 ## Usage
 
-Write one category per line, with its events separated by commas:
+The question mark above the text box shows the format at a glance. Write one category per line, with its events separated by commas:
 
 ```
 Category|Name:Start - End,Name:Start - End,...
@@ -75,6 +76,8 @@ Start the data with `#` to give the chart a title:
 ```
 
 It appears above the chart and in saved images, and names the files you download. CSV data can start with the same line. Without it, an example or an uploaded file gives the chart its name until you change the data.
+
+Click the title above the chart to change it for the chart and its images only, for example when you show just a few of the categories. `Enter` saves it, and `Esc` cancels. Data downloads always use the title of the data. Clear the box to go back to that one.
 
 ### Resolution Support
 
@@ -168,16 +171,24 @@ meanwhile/
 │   │   ├── TimelineChart.jsx     # SVG chart, time axis and ruler
 │   │   ├── TimelineOverview.jsx  # Overview strip for zooming
 │   │   ├── RulerReadout.jsx      # What each category contains at the ruler
+│   │   ├── EditableTitle.jsx     # Title of the chart, changed by clicking it
 │   │   ├── CategoryPicker.jsx    # Searchable menu for choosing and arranging categories
 │   │   ├── Masthead.jsx          # The moon, sea and passing moment behind the title
+│   │   ├── ShareMenu.jsx         # Sends the address of the page by email or to social media
+│   │   ├── FormatHelp.jsx        # Question mark that explains how to write the data
 │   │   ├── ExampleCard.jsx       # Button for an example, with a miniature of its chart
 │   │   ├── Segmented.jsx         # Row of choices, such as Year / Month / Day
 │   │   ├── Icon.jsx              # Line icons for buttons
 │   │   ├── themes.js             # Event colors
 │   │   ├── DataMessages.jsx      # Results of loading data, and entries that were left out
+│   │   ├── useDismiss.js         # Hook that closes a pop-up on Esc or a click outside
 │   │   ├── useReorderDrag.js     # Hook for dragging items of a list to a new place
 │   │   ├── useElementSize.js     # Hook that tracks an element's size
 │   │   └── Timeline.css          # Timeline styles
+│   ├── data/
+│   │   ├── examples.json         # Small examples for each resolution
+│   │   ├── chunqiu-zhanguo.txt   # 春秋戰國君主
+│   │   └── jiedushi.txt          # 唐朝藩鎮
 │   ├── utils/
 │   │   ├── timelineParser.js     # Parse timeline data and lay it out by category
 │   │   ├── csv.js                # Read and write CSV
@@ -193,6 +204,12 @@ meanwhile/
 ```
 
 ## Customization
+
+### Examples
+
+Small ones are in `src/data/examples.json`. For a larger one, save its text in `src/data` and add it to `exampleFiles` in `src/App.jsx`, with its name in `src/i18n/translations.js`. These files are loaded after the page is shown.
+
+The two included are compiled from Chinese Wikipedia: [周朝諸侯國君主列表](https://zh.wikipedia.org/wiki/周朝諸侯國君主列表) with the articles on the rulers, and the articles on the Tang circuits. Many early dates are disputed or approximate.
 
 ### Colors
 

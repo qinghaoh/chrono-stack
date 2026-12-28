@@ -13,8 +13,13 @@
   position: relative;
   height: 230px;
   padding: 48px 1rem 0;
-  overflow: hidden;
   text-align: center;
+}
+
+.masthead-frame {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
 }
 
 .masthead {
@@ -57,11 +62,83 @@
   letter-spacing: 0.1em;
 }
 
-.app-header .segmented-field {
+.header-tools {
   position: absolute;
   top: 16px;
   right: 24px;
-  z-index: 1;
+  z-index: 7;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.share {
+  position: relative;
+}
+
+.share-trigger {
+  display: flex;
+  padding: 8px;
+  color: var(--ink-soft);
+  background: var(--tint);
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.share-trigger:hover,
+.share-trigger[aria-expanded='true'] {
+  color: var(--accent);
+}
+
+.share-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  width: 220px;
+  padding: 8px;
+  text-align: start;
+  background: var(--sheet);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 10px 30px rgba(43, 33, 24, 0.28);
+}
+
+.share-menu button,
+.share-menu a {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 6px 10px;
+  font-size: 0.95rem;
+  text-decoration: none;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.share-menu button:hover,
+.share-menu a:hover {
+  background: var(--tint);
+}
+
+.share-menu hr {
+  height: 1px;
+  margin: 6px 0;
+  background: linear-gradient(90deg, transparent, var(--line) 25% 75%, transparent);
+  border: 0;
+}
+
+.share-menu p {
+  margin-top: 6px;
+  padding: 0 10px 4px;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--ink-soft);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -133,11 +210,74 @@
   margin: 0.75rem 0 0.6rem;
 }
 
-.input-hint,
-.input-tips,
-.examples-hint {
-  font-size: 0.9rem;
+/* The rules for writing the data */
+.format-help {
+  position: relative;
+}
+
+.format-help-trigger {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-left: -0.6rem;
+  padding: 0.25rem 0.6rem;
+  font-size: 0.95rem;
   color: var(--ink-soft);
+  background: none;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.format-help-trigger:hover,
+.format-help-trigger[aria-expanded='true'] {
+  color: var(--accent);
+  background: var(--tint);
+}
+
+/* The space above the panel belongs to it, so the mouse can cross it */
+.format-help-popover {
+  position: absolute;
+  top: 100%;
+  left: -0.6rem;
+  z-index: 6;
+  width: 600px;
+  max-width: calc(100vw - 2rem);
+  padding-top: 6px;
+}
+
+.format-help-panel {
+  padding: 1rem 1.2rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  background: var(--sheet);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 10px 30px rgba(43, 33, 24, 0.28);
+}
+
+.format-help-panel pre {
+  margin: 0.5rem 0 0.9rem;
+  padding: 0.6rem 0.8rem;
+  font-family: inherit;
+  white-space: pre-wrap;
+  background: var(--tint);
+  border-radius: 8px;
+}
+
+.format-help-panel dl > div {
+  display: grid;
+  grid-template-columns: 205px 1fr;
+  gap: 0.75rem;
+  align-items: baseline;
+  margin-bottom: 0.4rem;
+}
+
+.format-help-panel dl + p {
+  margin-top: 0.8rem;
+  padding-top: 0.8rem;
+  background: linear-gradient(90deg, transparent, var(--line) 25% 75%, transparent) top / 100% 1px no-repeat;
 }
 
 .timeline-input {
@@ -173,7 +313,7 @@
 .file-buttons {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem;
+  gap: 0.5rem;
   margin-left: auto;
 }
 
@@ -220,28 +360,18 @@
 }
 
 .btn-quiet {
-  padding: 0.5rem 0.95rem;
+  padding: 0.45rem 1.1rem;
+  background: var(--sheet);
+  border: 1px solid var(--line);
   border-radius: 999px;
 }
 
 .btn-quiet:hover:not(:disabled) {
   background: var(--tint);
+  border-color: var(--rule);
 }
 
-.input-tips {
-  margin-top: 0.75rem;
-  font-size: 0.85rem;
-}
-
-.tip-separator {
-  margin: 0 0.6rem;
-  font-size: 0.5rem;
-  vertical-align: 0.2em;
-  color: var(--line);
-}
-
-code,
-kbd {
+code {
   padding: 1px 6px;
   font-family: Consolas, Monaco, monospace;
   font-size: 0.88em;
@@ -304,6 +434,8 @@ kbd {
 /* Examples */
 .examples-hint {
   margin: 0.5rem 0 1.25rem;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
   text-align: center;
   text-wrap: balance;
 }
@@ -316,7 +448,7 @@ kbd {
 }
 
 .example-card {
-  flex: 0 1 260px;
+  flex: 0 1 240px;
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
@@ -397,7 +529,7 @@ kbd {
     font-size: 1.1rem;
   }
 
-  .app-header .segmented-field {
+  .header-tools {
     top: 10px;
     right: 0;
     left: 0;
@@ -419,14 +551,16 @@ kbd {
   }
 
   .file-buttons .btn {
-    padding: 0.5rem 0.4rem;
+    padding: 0.45rem 0.8rem;
     font-size: 0.85rem;
   }
 
-  .tip-separator {
+  .format-help-popover {
+    left: 0;
+  }
+
+  .format-help-panel dl > div {
     display: block;
-    height: 0.4rem;
-    visibility: hidden;
   }
 
   .example-cards {
