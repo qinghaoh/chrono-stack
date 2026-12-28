@@ -182,7 +182,7 @@
 .tl-header {
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: safe center; /* too many renames: cut those, not the name */
   flex-shrink: 0;
   padding: 4px;
   overflow: hidden;

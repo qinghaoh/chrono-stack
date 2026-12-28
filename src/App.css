@@ -149,6 +149,58 @@
   margin-top: 1rem;
 }
 
+.file-buttons {
+  display: flex;
+  gap: 1rem;
+  margin-left: auto;
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* Results of loading data */
+.data-messages {
+  font-size: 0.9rem;
+}
+
+.data-messages p {
+  margin-top: 0.75rem;
+}
+
+.data-message-error {
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.data-problems ul {
+  max-height: 12rem;
+  margin-top: 0.25rem;
+  padding: 0.5rem 1rem;
+  overflow-y: auto;
+  list-style: none;
+  background: var(--sheet);
+  border: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+.drop-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--accent);
+  background: rgba(243, 234, 214, 0.9);
+  outline: 4px double var(--accent);
+  outline-offset: -20px;
+}
+
 .btn {
   padding: 0.75rem 1.5rem;
   font-size: 1rem;
@@ -174,7 +226,7 @@
   color: var(--ink);
 }
 
-.btn-secondary:hover {
+.btn-secondary:hover:not(:disabled) {
   background: var(--lane);
 }
 
@@ -227,7 +279,8 @@ kbd {
   color: var(--ink-soft);
 }
 
-.examples-hint code {
+.examples-hint code,
+.keyboard-hint code {
   background: var(--lane);
   padding: 2px 6px;
   border-radius: 2px;
@@ -290,8 +343,10 @@ kbd {
     flex: 1;
   }
 
-  .button-group {
+  .button-group,
+  .file-buttons {
     flex-direction: column;
+    width: 100%;
   }
 
   .btn {

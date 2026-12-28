@@ -73,7 +73,12 @@ const BarLabels = memo(function BarLabels({ bars, theme }) {
           top += lineHeights[i];
           return (
             <tspan key={i} x={labelX} y={lineY} dominantBaseline="central" fontSize={line.size} className={line.size < 12 ? 'tl-small-text' : undefined}>
-              {line.name && <tspan fontWeight="bold">{line.name}</tspan>}
+              {line.name && (
+                <tspan fontWeight="bold">
+                  {line.name}
+                  {line.noteRef && <tspan className="tl-note-ref">{line.noteRef}</tspan>}
+                </tspan>
+              )}
               {line.date && (
                 <tspan className="tl-small-text" fontSize={line.name ? 10 : line.size} dx={line.name ? 5 : 0}>{line.date}</tspan>
               )}

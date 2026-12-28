@@ -1,11 +1,17 @@
-import { useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import Timeline from './components/Timeline';
+import DataMessages from './components/DataMessages';
+import { CSV_COLUMNS } from './utils/csv';
 import { parseTimelineData } from './utils/timelineParser';
+import { detectResolution, readTextFile, saveText, toCsv, toText } from './utils/timelineFiles';
 import { useLanguage } from './i18n/LanguageContext';
 import examplesData from './data/examples.json';
 import './App.css';
 
 const { defaultData, examples } = examplesData;
+const allExamples = Object.values(examples).flatMap(byResolution => Object.values(byResolution).flat());
+
+const readData = (text, resolution) => ({ text, ...parseTimelineData(text, resolution) });
 
 function App() {
   const { language, setLanguage, t } = useLanguage();
@@ -13,19 +19,81 @@ function App() {
   const [resolution, setResolution] = useState('year');
   const [orientation, setOrientation] = useState('auto');
   const [theme, setTheme] = useState('atlas');
-  const [events, setEvents] = useState(parseTimelineData(defaultData, 'year'));
+  const [data, setData] = useState(() => readData(defaultData, 'year')); // what the chart shows
+  const [uploaded, setUploaded] = useState(null); // { name, text }
+  const [messages, setMessages] = useState([]); // [{ key, args, isError }]
+  const [isDropping, setIsDropping] = useState(false);
+  const fileInputRef = useRef(null);
+
+  // Name the data after its example or file, for as long as it is unchanged
+  const example = allExamples.find(({ data: text }) => text === data.text);
+  const title = (example && t(example.labelKey)) ??
+    (uploaded?.text === data.text ? uploaded.name.replace(/\.[^.]+$/, '') : t('appTitle'));
 
   const handleVisualize = () => {
-    const parsed = parseTimelineData(input, resolution);
-    setEvents(parsed);
+    setData(readData(input, resolution));
+    setMessages([]);
+  };
+
+  const handleFile = async (file) => {
+    const { text, encoding, error } = await readTextFile(file, language);
+    if (error) {
+      setMessages([{ key: error, args: [file.name], isError: true }]);
+      return;
+    }
+
+    const newResolution = detectResolution(parseTimelineData(text, 'year').events);
+    const newData = readData(text, newResolution);
+    if (newData.events.length === 0) {
+      setMessages([{ key: 'fileNoEntries', args: [file.name], isError: true }]);
+      return;
+    }
+
+    setInput(text);
+    setResolution(newResolution);
+    setData(newData);
+    setUploaded({ name: file.name, text });
+    setMessages([
+      { key: 'fileLoaded', args: [file.name, newData.events.length] },
+      ...(encoding.startsWith('utf') ? [] : [{ key: 'fileEncoding', args: [encoding] }]),
+    ]);
+  };
+
+  // A file dropped anywhere is loaded. Without this, the browser would leave the page to
+  // open it.
+  const handleDrag = useEffectEvent((e) => {
+    if (!e.dataTransfer?.types.includes('Files')) return;
+    e.preventDefault();
+    setIsDropping(e.type === 'dragover');
+    if (e.type === 'drop' && e.dataTransfer.files.length > 0) handleFile(e.dataTransfer.files[0]);
+  });
+
+  useEffect(() => {
+    const listener = e => handleDrag(e);
+    const types = ['dragover', 'dragleave', 'drop'];
+    types.forEach(type => window.addEventListener(type, listener));
+    return () => types.forEach(type => window.removeEventListener(type, listener));
+  }, []);
+
+  // Downloads hold what is in the text box, so bring the chart up to date with it first
+  const handleDownload = (format) => {
+    const current = data.text === input ? data : readData(input, resolution);
+    setData(current);
+    if (current.events.length === 0) return;
+
+    if (format === 'csv') {
+      saveText(`${title}.csv`, toCsv(current.events), 'text/csv');
+      setMessages([]);
+    } else {
+      const { text, replacedCount } = toText(current.events);
+      saveText(`${title}.txt`, text, 'text/plain');
+      setMessages(replacedCount > 0 ? [{ key: 'textReplaced', args: [replacedCount] }] : []);
+    }
   };
 
   const handleResolutionChange = (newResolution) => {
     setResolution(newResolution);
-    if (input) {
-      const parsed = parseTimelineData(input, newResolution);
-      setEvents(parsed);
-    }
+    setData(readData(input, newResolution));
   };
 
   const handleKeyPress = (e) => {
@@ -34,9 +102,10 @@ function App() {
     }
   };
 
-  const handleExampleClick = (data) => {
-    setInput(data);
-    setEvents(parseTimelineData(data, resolution));
+  const loadText = (text) => {
+    setInput(text);
+    setData(readData(text, resolution));
+    setMessages([]);
   };
 
   const renderExampleButtons = (exampleList) => (
@@ -45,7 +114,7 @@ function App() {
         <button
           key={index}
           className="btn btn-example"
-          onClick={() => handleExampleClick(example.data)}
+          onClick={() => loadText(example.data)}
         >
           {t(example.labelKey)}
         </button>
@@ -145,23 +214,42 @@ function App() {
             <button className="btn btn-primary" onClick={handleVisualize}>
               {t('visualizeButton')}
             </button>
-            <button
-              className="btn btn-secondary"
-              onClick={() => {
-                setInput('');
-                setEvents([]);
-              }}
-            >
+            <button className="btn btn-secondary" onClick={() => loadText('')}>
               {t('clearButton')}
             </button>
+            <div className="file-buttons">
+              <button className="btn btn-secondary" onClick={() => fileInputRef.current.click()}>
+                {t('uploadButton')}
+              </button>
+              <button className="btn btn-secondary" onClick={() => handleDownload('csv')} disabled={!input.trim()}>
+                {t('downloadCsv')}
+              </button>
+              <button className="btn btn-secondary" onClick={() => handleDownload('text')} disabled={!input.trim()}>
+                {t('downloadText')}
+              </button>
+            </div>
+            <input
+              ref={fileInputRef}
+              type="file"
+              hidden
+              onChange={(e) => {
+                const [file] = e.target.files;
+                e.target.value = ''; // so that choosing the same file again also counts
+                if (file) handleFile(file);
+              }}
+            />
           </div>
+          <DataMessages messages={messages} problems={data.problems} />
           <p className="keyboard-hint">
             {t('keyboardHint')} <kbd>Ctrl + Enter</kbd> {t('toVisualize')}
+          </p>
+          <p className="keyboard-hint">
+            {t('dropHint')} {t('csvHint')} <code>{CSV_COLUMNS.join(',')}</code>
           </p>
         </div>
 
         <div className="visualization-section">
-          <Timeline events={events} resolution={resolution} orientation={orientation} theme={theme} />
+          <Timeline events={data.events} title={title} resolution={resolution} orientation={orientation} theme={theme} />
         </div>
 
         <div className="examples-section">
@@ -180,6 +268,8 @@ function App() {
           {examples.fixed[resolution] && renderExampleButtons(examples.fixed[resolution])}
         </div>
       </main>
+
+      {isDropping && <div className="drop-overlay">{t('dropHere')}</div>}
 
       <footer className="app-footer">
         <p>{t('footerText')} | {t('dataFormat')}: {t('footerFormat')}</p>
