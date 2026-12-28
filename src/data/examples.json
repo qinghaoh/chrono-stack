@@ -1,15 +1,5 @@
 {
   "defaultData": "新:9 - 25,东汉:25 - 220,魏:220 - 266,蜀:221 - 263,吴:222 - 280",
-  "resolutionFormats": {
-    "year": "Name:2020 - 2021",
-    "month": "Name:2020-01 - 2021-12",
-    "day": "Name:2020-01-15 - 2021-03-20"
-  },
-  "resolutionPlaceholders": {
-    "year": "新:9 - 25,东汉:25 - 220,魏:220 - 266",
-    "month": "Project A:2020-01 - 2020-06,Project B:2020-04 - 2020-09",
-    "day": "Sprint 1:2020-01-01 - 2020-01-14,Sprint 2:2020-01-15 - 2020-01-28"
-  },
   "examples": {
     "auto": {
       "year": [

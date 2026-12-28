@@ -69,13 +69,14 @@ function niceStep(minimum) {
 function multiplesInView(view, step, offset = 0) {
   const ticks = [];
   for (let i = Math.ceil((view.min - offset) / step); i * step + offset < view.max; i++) {
-    ticks.push(i * step + offset + 0); // + 0 turns -0 into 0
+    ticks.push({ time: i * step + offset + 0, index: i }); // + 0 turns -0 into 0
   }
   return ticks;
 }
 
 /**
- * Axis ticks on round dates, at least `minGap` pixels apart
+ * Axis ticks on round dates, at least `minGap` pixels apart. Each has a running index
+ * that stays the same while panning, for the alternating scale bar.
  */
 export function getTicks(view, length, resolution, minGap) {
   if (length <= 0) return [];
@@ -97,8 +98,9 @@ export function getTicks(view, length, resolution, minGap) {
     const ticks = [];
     for (let year = firstYear; yearToUnit(year, resolution) < view.max; year += yearStep) {
       for (let month = 0; month < 12; month += months ?? 12) {
-        const tick = yearToUnit(year, resolution, month);
-        if (tick >= view.min && tick < view.max) ticks.push(tick);
+        const time = yearToUnit(year, resolution, month);
+        const index = months ? (year * 12 + month) / months : year / yearStep;
+        if (time >= view.min && time < view.max) ticks.push({ time, index });
       }
     }
     return ticks;

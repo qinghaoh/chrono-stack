@@ -9,6 +9,7 @@ import { useElementSize } from './useElementSize';
 const NARROW_LANE = 40; // below this, column names no longer fit across the column
 const AXIS_HEIGHT = 30; // horizontal layout
 const AXIS_FONT_SIZE = 12;
+const SCALE_BAR = 5; // thickness of the black and white bar between axis and lanes
 const DRAG_THRESHOLD = 4; // pixels before a press counts as a drag instead of a click
 
 /**
@@ -48,7 +49,6 @@ const Bars = memo(function Bars({ bars, theme }) {
       y={y}
       width={width}
       height={height}
-      rx={Math.min(4, width / 3, height / 3)}
       fill={theme.colors[event.colorIndex % theme.colors.length]}
       stroke={theme.outline && Math.min(width, height) >= 6 ? theme.outline : 'none'}
       className="timeline-event"
@@ -67,15 +67,15 @@ const BarLabels = memo(function BarLabels({ bars, theme }) {
     let top = labelY - lineHeights.reduce((sum, h) => sum + h, 0) / 2;
 
     return (
-      <text key={event.key} fill={theme.textColor} textAnchor="middle" className="timeline-text">
+      <text key={event.key} fill={theme.textColors[event.colorIndex % theme.colors.length % theme.textColors.length]} textAnchor="middle" className="timeline-text">
         {lines.map((line, i) => {
           const lineY = top + lineHeights[i] / 2;
           top += lineHeights[i];
           return (
-            <tspan key={i} x={labelX} y={lineY} dominantBaseline="central" fontSize={line.size}>
+            <tspan key={i} x={labelX} y={lineY} dominantBaseline="central" fontSize={line.size} className={line.size < 12 ? 'tl-small-text' : undefined}>
               {line.name && <tspan fontWeight="bold">{line.name}</tspan>}
               {line.date && (
-                <tspan fontSize={line.name ? 10 : line.size} dx={line.name ? 5 : 0}>{line.date}</tspan>
+                <tspan className="tl-small-text" fontSize={line.name ? 10 : line.size} dx={line.name ? 5 : 0}>{line.date}</tspan>
               )}
             </tspan>
           );
@@ -99,7 +99,7 @@ function TimelineChart({
   // Layout: time runs along one side of the plot, lanes (categories) along the other
   const rangeLabels = [view.min, view.max].map(time => formatTimeValue(time, resolution));
   const axisLabelWidth = Math.max(...rangeLabels.map(label => estimateTextWidth(label, AXIS_FONT_SIZE, true)));
-  const axisSize = vertical ? Math.max(48, axisLabelWidth + 18) : AXIS_HEIGHT;
+  const axisSize = vertical ? Math.max(48, axisLabelWidth + 24) : AXIS_HEIGHT;
   const laneSize = vertical
     ? Math.min(MAX_LANE_WIDTH, Math.max(0, plot.width - axisSize) / lanes.length)
     : Math.min(64, Math.max(30, 460 / lanes.length));
@@ -155,6 +155,10 @@ function TimelineChart({
 
   const ticks = getTicks(view, timeLength, resolution, vertical ? 34 : axisLabelWidth + 24);
   const timeToPixel = time => (time - view.min) * pixelsPerUnit;
+  // Centuries stand out, unless every tick is one
+  const markCenturies = resolution === 'year' && ticks.some(tick => tick.time % 100 !== 0);
+  const scaleBarAt = vertical ? axisSize - SCALE_BAR - 3 : lanesSize - 3;
+  const axisCenter = lanesSize + axisSize / 2 + 2; // horizontal layout
 
   const locate = (pointerEvent, inView = view) => {
     const box = plotRef.current.getBoundingClientRect();
@@ -316,31 +320,41 @@ function TimelineChart({
             />
           ))}
 
-          {ticks.map(time => {
+          {ticks.map(({ time, index }) => {
+            const century = markCenturies && time % 100 === 0;
             const along = timeToPixel(time);
             const label = formatTimeValue(time, resolution);
             const half = vertical ? 7 : estimateTextWidth(label, AXIS_FONT_SIZE) / 2;
             const labelAt = Math.min(timeLength - half, Math.max(half, along));
             return (
-              <g key={time}>
+              <g key={index}>
                 <line
-                  {...toLine(along, vertical ? axisSize - 6 : 0, vertical ? axisSize + lanesSize : lanesSize)}
-                  className="tl-gridline"
+                  {...toLine(along, vertical ? scaleBarAt : 0, vertical ? axisSize + lanesSize : scaleBarAt)}
+                  className={`tl-gridline${century ? ' tl-gridline-century' : ''}`}
                 />
                 {!(rulerVisible && Math.abs(labelAt - badgeCenter) < half + badgeHalf) && (
                   <text
-                    x={vertical ? axisSize - 10 : labelAt}
-                    y={vertical ? labelAt : lanesSize + axisSize / 2}
+                    x={vertical ? scaleBarAt - 5 : labelAt}
+                    y={vertical ? labelAt : axisCenter}
                     textAnchor={vertical ? 'end' : 'middle'}
                     dominantBaseline="central"
                     fontSize={AXIS_FONT_SIZE}
-                    className="tl-axis-label"
+                    className={`tl-axis-label${century ? ' tl-axis-label-century' : ''}`}
                   >
                     {label}
                   </text>
                 )}
               </g>
             );
+          })}
+
+          <rect {...toRect(0, scaleBarAt, timeLength, SCALE_BAR)} className="tl-scale-bar" />
+          {[view.min, ...ticks.map(tick => tick.time)].map((from, i) => {
+            const index = i > 0 ? ticks[i - 1].index : (ticks[0]?.index ?? 0) - 1;
+            if (index % 2 === 0) return null;
+            const start = timeToPixel(from);
+            const end = i < ticks.length ? timeToPixel(ticks[i].time) : timeLength;
+            return <rect key={index} {...toRect(start, scaleBarAt, end - start, SCALE_BAR)} className="tl-scale-bar-dark" />;
           })}
 
           <Bars bars={bars} theme={theme} />
@@ -377,21 +391,19 @@ function TimelineChart({
                   y={bar.y}
                   width={Math.max(2, bar.width)}
                   height={Math.max(2, bar.height)}
-                  rx={Math.min(4, bar.width / 3, bar.height / 3)}
                   className="tl-active-bar"
                 />
               ))}
               <rect
-                x={vertical ? axisSize - 4 - badgeWidth : badgeCenter - badgeWidth / 2}
-                y={vertical ? badgeCenter - 10 : lanesSize + axisSize / 2 - 10}
+                x={vertical ? scaleBarAt - 2 - badgeWidth : badgeCenter - badgeWidth / 2}
+                y={vertical ? badgeCenter - 10 : axisCenter - 10}
                 width={badgeWidth}
                 height={20}
-                rx={4}
                 className="tl-ruler-badge"
               />
               <text
-                x={vertical ? axisSize - 4 - badgeWidth / 2 : badgeCenter}
-                y={vertical ? badgeCenter : lanesSize + axisSize / 2}
+                x={vertical ? scaleBarAt - 2 - badgeWidth / 2 : badgeCenter}
+                y={vertical ? badgeCenter : axisCenter}
                 textAnchor="middle"
                 dominantBaseline="central"
                 fontSize={AXIS_FONT_SIZE}

@@ -7,6 +7,23 @@ import TimelineOverview from './TimelineOverview';
 import RulerReadout from './RulerReadout';
 import './Timeline.css';
 
+// Old map pigments, light and dark in turn, ordered so that neighbors stay easy to tell
+// apart, including for color-blind readers
+const ATLAS_THEME = {
+  colors: [
+    '#d09a34', // ochre
+    '#a03c28', // brick
+    '#40b096', // verdigris
+    '#7d3669', // plum
+    '#a0a63f', // olive
+    '#33609f', // slate blue
+    '#d98656', // sienna
+    '#484a97', // indigo
+  ],
+  textColors: ['#1a120b', '#fbf6e9'], // ink on the light pigments, ivory on the dark ones
+  outline: '#4a3a28',
+};
+
 const COLORFUL_THEME = {
   colors: [
     '#3b82f6', // blue
@@ -20,7 +37,7 @@ const COLORFUL_THEME = {
     '#84cc16', // lime
     '#6366f1', // indigo
   ],
-  textColor: '#fff',
+  textColors: ['#fff'],
 };
 
 const CLASSIC_THEME = {
@@ -36,15 +53,17 @@ const CLASSIC_THEME = {
     '#ecfccb', // light lime
     '#e0e7ff', // light indigo
   ],
-  textColor: '#1f2937',
+  textColors: ['#1f2937'],
   outline: '#9ca3af',
 };
 
+const THEMES = { atlas: ATLAS_THEME, colorful: COLORFUL_THEME, classic: CLASSIC_THEME };
+
 const ZOOM_STEP = 1.5;
 
-function Timeline({ events, resolution = 'year', orientation = 'auto', theme = 'colorful' }) {
+function Timeline({ events, resolution = 'year', orientation = 'auto', theme = 'atlas' }) {
   const { t } = useLanguage();
-  const themeConfig = theme === 'classic' ? CLASSIC_THEME : COLORFUL_THEME;
+  const themeConfig = THEMES[theme];
 
   // Colors belong to the event, so hiding a layer or zooming never repaints the others
   const layeredEvents = useMemo(

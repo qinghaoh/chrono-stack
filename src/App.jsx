@@ -5,14 +5,14 @@ import { useLanguage } from './i18n/LanguageContext';
 import examplesData from './data/examples.json';
 import './App.css';
 
-const { defaultData, resolutionFormats, resolutionPlaceholders, examples } = examplesData;
+const { defaultData, examples } = examplesData;
 
 function App() {
   const { language, setLanguage, t } = useLanguage();
   const [input, setInput] = useState(defaultData);
   const [resolution, setResolution] = useState('year');
   const [orientation, setOrientation] = useState('auto');
-  const [theme, setTheme] = useState('colorful');
+  const [theme, setTheme] = useState('atlas');
   const [events, setEvents] = useState(parseTimelineData(defaultData, 'year'));
 
   const handleVisualize = () => {
@@ -66,7 +66,7 @@ function App() {
             <label htmlFor="timeline-input" className="input-label">
               {t('timelineData')}
               <span className="input-hint">
-                {t('formatHint')}: {resolutionFormats[resolution]}
+                {t('formatHint')}: {t('formats')[resolution]}
               </span>
             </label>
             <div className="controls-group">
@@ -110,6 +110,7 @@ function App() {
                   value={theme}
                   onChange={(e) => setTheme(e.target.value)}
                 >
+                  <option value="atlas">{t('atlas')}</option>
                   <option value="colorful">{t('colorful')}</option>
                   <option value="classic">{t('classic')}</option>
                 </select>
@@ -137,7 +138,7 @@ function App() {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyPress={handleKeyPress}
-            placeholder={resolutionPlaceholders[resolution]}
+            placeholder={t('placeholders')[resolution]}
             rows={5}
           />
           <div className="button-group">
@@ -174,14 +175,14 @@ function App() {
         <div className="examples-section">
           <h3>{t('examplesFixedTitle')}</h3>
           <p className="examples-hint">
-            {t('examplesFixedHint')} <code>Category|Name:Start - End</code>
+            {t('examplesFixedHint')} <code>{t('fixedFormat')}</code>
           </p>
           {examples.fixed[resolution] && renderExampleButtons(examples.fixed[resolution])}
         </div>
       </main>
 
       <footer className="app-footer">
-        <p>{t('footerText')} | {t('dataFormat')}: Name:StartYear - EndYear</p>
+        <p>{t('footerText')} | {t('dataFormat')}: {t('footerFormat')}</p>
       </footer>
     </div>
   );

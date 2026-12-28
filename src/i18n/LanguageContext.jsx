@@ -23,6 +23,8 @@ export function LanguageProvider({ children }) {
 
   useEffect(() => {
     localStorage.setItem('language', language);
+    document.documentElement.lang = language;
+    document.title = translations[language].appTitle;
   }, [language]);
 
   const t = (key) => {
