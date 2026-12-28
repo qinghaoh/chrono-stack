@@ -114,6 +114,14 @@ category,name,start,end,note
 
 **Save PNG** and **Save SVG** above the chart save it as shown, with the current zoom, the selected layers and a pinned ruler. The title is the name of the uploaded file or example. Footnotes are not included.
 
+### Choosing Layers
+
+With more than 10 layers, they are chosen from a menu with a search box. It finds a layer by its name, by its renames, or by the names of its events: typing `郭子儀` lists every circuit where he served, and **Show only these** puts them side by side. The menu follows the order of the data, or pinyin and A–Z order if you tick the box. The order in the chart stays the same.
+
+To arrange categories, drag their names in the chart or the tags above it, or use the arrows in the menu. **Order** sorts them by start date or goes back to the order of the data. Downloads keep the arrangement, so uploading the file again restores it.
+
+To hide a single layer, point at its name in the chart and click the `×`.
+
 ### Comparing and Zooming
 
 | Action | Mouse | Keyboard (chart focused) |

@@ -3,7 +3,7 @@ import Timeline from './components/Timeline';
 import DataMessages from './components/DataMessages';
 import { CSV_COLUMNS } from './utils/csv';
 import { parseTimelineData } from './utils/timelineParser';
-import { detectResolution, readTextFile, saveText, toCsv, toText } from './utils/timelineFiles';
+import { detectResolution, orderEvents, readTextFile, saveText, toCsv, toText } from './utils/timelineFiles';
 import { useLanguage } from './i18n/LanguageContext';
 import examplesData from './data/examples.json';
 import './App.css';
@@ -11,7 +11,8 @@ import './App.css';
 const { defaultData, examples } = examplesData;
 const allExamples = Object.values(examples).flatMap(byResolution => Object.values(byResolution).flat());
 
-const readData = (text, resolution) => ({ text, ...parseTimelineData(text, resolution) });
+// layerOrder: ids of the layers as arranged by the user, or null for the order of the data
+const readData = (text, resolution) => ({ text, ...parseTimelineData(text, resolution), layerOrder: null });
 
 function App() {
   const { language, setLanguage, t } = useLanguage();
@@ -80,12 +81,13 @@ function App() {
     const current = data.text === input ? data : readData(input, resolution);
     setData(current);
     if (current.events.length === 0) return;
+    const orderedEvents = orderEvents(current.events, current.layerOrder);
 
     if (format === 'csv') {
-      saveText(`${title}.csv`, toCsv(current.events), 'text/csv');
+      saveText(`${title}.csv`, toCsv(orderedEvents), 'text/csv');
       setMessages([]);
     } else {
-      const { text, replacedCount } = toText(current.events);
+      const { text, replacedCount } = toText(orderedEvents);
       saveText(`${title}.txt`, text, 'text/plain');
       setMessages(replacedCount > 0 ? [{ key: 'textReplaced', args: [replacedCount] }] : []);
     }
@@ -249,7 +251,15 @@ function App() {
         </div>
 
         <div className="visualization-section">
-          <Timeline events={data.events} title={title} resolution={resolution} orientation={orientation} theme={theme} />
+          <Timeline
+            events={data.events}
+            title={title}
+            resolution={resolution}
+            orientation={orientation}
+            theme={theme}
+            layerOrder={data.layerOrder}
+            onLayerOrderChange={layerOrder => setData(current => ({ ...current, layerOrder }))}
+          />
         </div>
 
         <div className="examples-section">

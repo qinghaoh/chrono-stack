@@ -38,7 +38,8 @@
 
 .layer-control-header {
   display: flex;
-  justify-content: space-between;
+  flex-wrap: wrap;
+  row-gap: 8px;
   align-items: center;
   margin-bottom: 10px;
   padding-bottom: 8px;
@@ -102,6 +103,198 @@
 
 .layer-name {
   user-select: none;
+}
+
+/* Drop-down for many layers */
+.layer-picker {
+  position: relative;
+  margin-left: 12px;
+}
+
+.layer-control-actions {
+  margin-left: auto;
+}
+
+.layer-order {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 12px;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.layer-order select {
+  padding: 3px 6px;
+  font: inherit;
+  color: var(--ink);
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+}
+
+/* Dragging names to another place: the line shows where they will go */
+.tl-header[data-reorder-id],
+.layer-tags-movable .layer-tag {
+  cursor: grab;
+  user-select: none;
+}
+
+[data-dragging] {
+  opacity: 0.4;
+}
+
+[data-drop='before'] {
+  box-shadow: inset 4px 0 var(--accent);
+}
+
+[data-drop='after'] {
+  box-shadow: inset -4px 0 var(--accent);
+}
+
+.tl-horizontal [data-drop='before'] {
+  box-shadow: inset 0 4px var(--accent);
+}
+
+.tl-horizontal [data-drop='after'] {
+  box-shadow: inset 0 -4px var(--accent);
+}
+
+.layer-move {
+  padding: 4px 7px;
+}
+
+.layer-move + .layer-move {
+  margin-left: -4px;
+}
+
+.layer-move[aria-disabled='true'] {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.layer-picker-trigger {
+  font-size: 13px;
+}
+
+.layer-picker-trigger::after {
+  content: '▾';
+  margin-left: 6px;
+}
+
+.layer-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 5;
+  width: 400px;
+  max-width: calc(100vw - 130px);
+  padding: 12px;
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  box-shadow: 0 4px 14px rgba(43, 33, 24, 0.25);
+}
+
+.layer-search {
+  width: 100%;
+  padding: 6px 8px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+}
+
+.layer-search:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 0;
+}
+
+.layer-menu-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.layer-sort {
+  margin-left: auto;
+  font-size: 12px;
+}
+
+.layer-options {
+  max-height: min(420px, 50vh);
+  overflow-y: auto;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+
+.layer-options li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 6px;
+}
+
+.layer-options li:hover,
+.layer-options li:focus-within {
+  background: var(--lane);
+}
+
+.layer-option {
+  display: flex;
+  flex: 1;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  padding: 5px 6px;
+  font-size: 14px;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.layer-option .layer-checkbox {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.layer-option-detail {
+  display: block;
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.layer-no-matches {
+  padding: 12px 6px 4px;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.layer-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+/* On its own row, below the title and the buttons */
+.layer-control-header .layer-tags {
+  order: 1;
+  flex-basis: 100%;
+  margin-top: 10px;
+}
+
+.layer-tag {
+  background: var(--lane);
+}
+
+/* With a menu there is nothing below the header */
+.layer-control-header:last-child {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: 0;
 }
 
 /* Zoom toolbar */
@@ -180,6 +373,7 @@
 }
 
 .tl-header {
+  position: relative;
   display: flex;
   flex-direction: column;
   justify-content: safe center; /* too many renames: cut those, not the name */
@@ -204,6 +398,37 @@
   color: var(--ink-soft);
 }
 
+.tl-header-hide {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 20px;
+  height: 20px;
+  font-size: 15px;
+  line-height: 1;
+  color: var(--ink);
+  background: var(--sheet);
+  border: 0;
+  cursor: pointer;
+  opacity: 0;
+}
+
+.tl-header:hover .tl-header-hide {
+  opacity: 1;
+}
+
+.tl-header-hide:hover {
+  color: var(--on-accent);
+  background: var(--accent);
+}
+
+/* Touch screens have no hover to reveal it, and narrow columns are too thin to tap */
+@media (hover: none) {
+  .tl-header-hide {
+    display: none;
+  }
+}
+
 /* Many categories: names run down the column, and renames are left to the tooltip */
 .tl-headers-narrow .tl-header {
   display: block;
@@ -214,6 +439,15 @@
   text-align: start;
   white-space: nowrap;
   writing-mode: vertical-rl;
+}
+
+/* The full width of the column, at its foot */
+.tl-headers-narrow .tl-header-hide {
+  top: auto;
+  bottom: 0;
+  width: 100%;
+  font-size: 13px;
+  writing-mode: horizontal-tb;
 }
 
 .tl-headers-narrow .tl-header-name {

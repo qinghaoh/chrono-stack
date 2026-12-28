@@ -4,6 +4,7 @@ import { MAX_LANE_WIDTH, clampView, suggestOrientation, zoomView } from '../util
 import { createChartSvg, renderPng } from '../utils/chartImage';
 import { saveFile } from '../utils/timelineFiles';
 import { useLanguage } from '../i18n/LanguageContext';
+import LayerPicker from './LayerPicker';
 import TimelineChart from './TimelineChart';
 import TimelineOverview from './TimelineOverview';
 import RulerReadout from './RulerReadout';
@@ -63,7 +64,12 @@ const THEMES = { atlas: ATLAS_THEME, colorful: COLORFUL_THEME, classic: CLASSIC_
 
 const ZOOM_STEP = 1.5;
 
-function Timeline({ events, title, resolution = 'year', orientation = 'auto', theme = 'atlas' }) {
+// More layers than this are chosen from a searchable menu instead of a row of checkboxes
+const MAX_LAYER_CHECKBOXES = 10;
+
+function Timeline({
+  events, title, resolution = 'year', orientation = 'auto', theme = 'atlas', layerOrder, onLayerOrderChange,
+}) {
   const { t } = useLanguage();
   const frameRef = useRef(null);
   const [imageFailed, setImageFailed] = useState(false);
@@ -76,8 +82,8 @@ function Timeline({ events, title, resolution = 'year', orientation = 'auto', th
   );
   const categoryLabels = useMemo(() => getCategoryLabels(layeredEvents), [layeredEvents]);
 
-  // Get all unique layers (for auto-layering, use layer index; for fixed-layering, use category names)
-  const allLayers = useMemo(() => {
+  // Get all unique layers, in the order of the data (for auto-layering, use layer index; for fixed-layering, use category names)
+  const dataLayers = useMemo(() => {
     if (categoryLabels.size > 0) {
       return Array.from(categoryLabels.entries()).map(([id, { label, transitions }]) => ({
         id,
@@ -92,6 +98,21 @@ function Timeline({ events, title, resolution = 'year', orientation = 'auto', th
       transitions: [],
     }));
   }, [layeredEvents, categoryLabels, t]);
+
+  // The layers as arranged by the user. Automatic layers have no meaning of their own, so
+  // only categories can be arranged.
+  const canReorder = categoryLabels.size > 1;
+  const allLayers = useMemo(() => {
+    if (!layerOrder) return dataLayers;
+    const layerById = new Map(dataLayers.map(layer => [layer.id, layer]));
+    return layerOrder.map(id => layerById.get(id));
+  }, [dataLayers, layerOrder]);
+  const startOrder = useMemo(() => {
+    const starts = new Map();
+    layeredEvents.forEach(({ layer, start }) => starts.set(layer, Math.min(start, starts.get(layer) ?? Infinity)));
+    return dataLayers.map(layer => layer.id).sort((a, b) => starts.get(a) - starts.get(b));
+  }, [dataLayers, layeredEvents]);
+  const orderMode = !layerOrder ? 'data' : layerOrder.every((id, i) => id === startOrder[i]) ? 'start' : 'custom';
 
   const [visibleLayers, setVisibleLayers] = useState(() => new Set(allLayers.map(l => l.id)));
   const [zoomedView, setZoomedView] = useState(null); // null = fit everything
@@ -112,7 +133,8 @@ function Timeline({ events, title, resolution = 'year', orientation = 'auto', th
     const laneByLayer = new Map(lanes.map((lane, i) => [lane.id, i]));
     return layeredEvents
       .filter(e => laneByLayer.has(e.layer))
-      .map(e => ({ ...e, lane: laneByLayer.get(e.layer) }));
+      .map(e => ({ ...e, lane: laneByLayer.get(e.layer) }))
+      .sort((a, b) => a.lane - b.lane);
   }, [layeredEvents, lanes]);
 
   const fullRange = useMemo(() => getTimeRange(visibleEvents), [visibleEvents]);
@@ -163,6 +185,18 @@ function Timeline({ events, title, resolution = 'year', orientation = 'auto', th
     });
   };
 
+  const changeOrder = (order) => {
+    onLayerOrderChange(order);
+    setRuler(current => current && { ...current, lane: null });
+  };
+
+  // Put a layer next to another one. Hidden layers keep their places.
+  const handleMoveLayer = (id, targetId, after) => {
+    const order = allLayers.map(layer => layer.id).filter(other => other !== id);
+    order.splice(order.indexOf(targetId) + (after ? 1 : 0), 0, id);
+    changeOrder(order);
+  };
+
   const handleSelectAll = () => {
     setVisibleLayers(new Set(allLayers.map(l => l.id)));
   };
@@ -181,6 +215,7 @@ function Timeline({ events, title, resolution = 'year', orientation = 'auto', th
 
   // Only show layer control if there are multiple layers
   const showLayerControl = allLayers.length > 1;
+  const hasLayerMenu = allLayers.length > MAX_LAYER_CHECKBOXES;
 
   return (
     <div className="timeline-wrapper">
@@ -188,24 +223,49 @@ function Timeline({ events, title, resolution = 'year', orientation = 'auto', th
         <div className="layer-control">
           <div className="layer-control-header">
             <span className="layer-control-title">{t('layers')}</span>
+            {(hasLayerMenu || canReorder) && (
+              <LayerPicker
+                layers={allLayers}
+                events={layeredEvents}
+                visibleLayers={visibleLayers}
+                label={hasLayerMenu ? undefined : t('arrange')}
+                onChange={setVisibleLayers}
+                onMove={canReorder ? handleMoveLayer : undefined}
+              />
+            )}
+            {canReorder && (
+              <label className="layer-order">
+                {t('order')}:
+                <select
+                  value={orderMode}
+                  onChange={e => changeOrder(e.target.value === 'start' ? startOrder : null)}
+                >
+                  <option value="data">{t('orderData')}</option>
+                  <option value="start">{t('orderStart')}</option>
+                  {orderMode === 'custom' && <option value="custom">{t('orderCustom')}</option>}
+                </select>
+              </label>
+            )}
             <div className="layer-control-actions">
               <button className="layer-btn" onClick={handleSelectAll}>{t('all')}</button>
               <button className="layer-btn" onClick={handleSelectNone}>{t('none')}</button>
             </div>
           </div>
-          <div className="layer-control-list">
-            {allLayers.map((layer) => (
-              <label key={layer.id} className="layer-checkbox-label">
-                <input
-                  type="checkbox"
-                  checked={visibleLayers.has(layer.id)}
-                  onChange={() => handleLayerToggle(layer.id)}
-                  className="layer-checkbox"
-                />
-                <span className="layer-name">{layer.label}</span>
-              </label>
-            ))}
-          </div>
+          {!hasLayerMenu && (
+            <div className="layer-control-list">
+              {allLayers.map((layer) => (
+                <label key={layer.id} className="layer-checkbox-label">
+                  <input
+                    type="checkbox"
+                    checked={visibleLayers.has(layer.id)}
+                    onChange={() => handleLayerToggle(layer.id)}
+                    className="layer-checkbox"
+                  />
+                  <span className="layer-name">{layer.label}</span>
+                </label>
+              ))}
+            </div>
+          )}
         </div>
       )}
 
@@ -242,6 +302,8 @@ function Timeline({ events, title, resolution = 'year', orientation = 'auto', th
                 ariaLabel={t('rulerLabel')}
                 onViewChange={handleViewChange}
                 onRulerChange={setRuler}
+                onHideLane={handleLayerToggle}
+                onMoveLane={canReorder ? handleMoveLayer : undefined}
               />
               <TimelineOverview
                 events={visibleEvents}

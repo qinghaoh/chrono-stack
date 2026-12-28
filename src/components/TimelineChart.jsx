@@ -4,7 +4,9 @@ import {
   MAX_LANE_WIDTH, clampUnit, estimateTextWidth, fitLabel, getTicks, getUncoveredSpan, isActiveAt,
   panView, revealUnit, zoomView,
 } from '../utils/timelineScale';
+import { useLanguage } from '../i18n/LanguageContext';
 import { useElementSize } from './useElementSize';
+import { useReorderDrag } from './useReorderDrag';
 
 const NARROW_LANE = 40; // below this, column names no longer fit across the column
 const AXIS_HEIGHT = 30; // horizontal layout
@@ -15,17 +17,24 @@ const DRAG_THRESHOLD = 4; // pixels before a press counts as a drag instead of a
 /**
  * Category names along the edge of the chart. They stay put while the time axis moves.
  */
-function LaneHeaders({ lanes, vertical, laneSize, laneGap, offset }) {
+function LaneHeaders({ lanes, vertical, laneSize, laneGap, offset, onHideLane, onMoveLane }) {
+  const { t } = useLanguage();
+  const { containerProps, getItemProps } = useReorderDrag(!vertical, onMoveLane);
   const narrow = vertical && laneSize < NARROW_LANE;
   return (
-    <div className={`tl-headers${narrow ? ' tl-headers-narrow' : ''}`} style={vertical ? { paddingLeft: offset } : undefined}>
+    <div
+      className={`tl-headers${narrow ? ' tl-headers-narrow' : ''}`}
+      style={vertical ? { paddingLeft: offset } : undefined}
+      {...containerProps}
+    >
       {lanes.map(lane => {
         const transitions = lane.transitions.map(t => `→${t.name}(${t.year})`);
         return (
           <div
             key={lane.id}
             className="tl-header"
-            title={[lane.label, ...transitions].join('\n')}
+            title={[lane.label, ...transitions, ...(onMoveLane ? [t('dragHint')] : [])].join('\n')}
+            {...getItemProps(lane.id)}
             style={vertical
               ? { width: Math.max(0, laneSize - laneGap), marginRight: laneGap, fontSize: narrow ? Math.min(13, laneSize - laneGap) : undefined }
               : { height: laneSize - laneGap, marginBottom: laneGap }}
@@ -34,6 +43,19 @@ function LaneHeaders({ lanes, vertical, laneSize, laneGap, offset }) {
             {!narrow && transitions.map(text => (
               <span key={text} className="tl-header-transition">{text}</span>
             ))}
+            {/* Not a tab stop, because there can be many. The layer controls do the same. */}
+            {lanes.length > 1 && (
+              <button
+                className="tl-header-hide"
+                tabIndex={-1}
+                data-no-drag
+                onClick={() => onHideLane(lane.id)}
+                aria-label={t('hideLayer')(lane.label)}
+                title={t('hideLayer')(lane.label)}
+              >
+                ×
+              </button>
+            )}
           </div>
         );
       })}
@@ -95,7 +117,7 @@ const BarLabels = memo(function BarLabels({ bars, theme }) {
  * the time axis never scroll away.
  */
 function TimelineChart({
-  events, lanes, fullRange, view, ruler, resolution, vertical, theme, ariaLabel, onViewChange, onRulerChange,
+  events, lanes, fullRange, view, ruler, resolution, vertical, theme, ariaLabel, onViewChange, onRulerChange, onHideLane, onMoveLane,
 }) {
   const [plotRef, plot] = useElementSize();
   const dragRef = useRef(null);
@@ -296,7 +318,15 @@ function TimelineChart({
 
   return (
     <>
-      <LaneHeaders lanes={lanes} vertical={vertical} laneSize={laneSize} laneGap={laneGap} offset={axisSize} />
+      <LaneHeaders
+        lanes={lanes}
+        vertical={vertical}
+        laneSize={laneSize}
+        laneGap={laneGap}
+        offset={axisSize}
+        onHideLane={onHideLane}
+        onMoveLane={onMoveLane}
+      />
       <div
         ref={plotRef}
         className={`tl-plot${isZoomed ? ' tl-plot-zoomed' : ''}`}
