@@ -11,6 +11,7 @@ import Segmented from './Segmented';
 import TimelineChart from './TimelineChart';
 import TimelineOverview from './TimelineOverview';
 import RulerReadout from './RulerReadout';
+import SavedSubsets from './SavedSubsets';
 import { THEMES } from './themes';
 import './Timeline.css';
 
@@ -22,6 +23,7 @@ const MAX_CATEGORY_CHECKBOXES = 10;
 /**
  * The chart with everything that controls it. `title` is null if it has none, and
  * `defaultTitle` is the name of the data, which the user may have replaced for the chart.
+ * While only some categories are shown, a title the user types belongs to that selection.
  */
 function Timeline({
   events, title, defaultTitle, onTitleChange, resolution = 'year', orientation = 'auto', onOrientationChange, theme = 'atlas', onThemeChange,
@@ -63,8 +65,13 @@ function Timeline({
   const [visibleCategories, setVisibleCategories] = useState(() => new Set(allCategories.map(category => category.id)));
   const [zoomedView, setZoomedView] = useState(null); // null = fit everything
   const [ruler, setRuler] = useState(null); // { unit, lane, pinned }
+  // Selections saved by the user: [{ id, labels, title }]. They refer to categories by label,
+  // because the ids change when the data is edited.
+  const [subsets, setSubsets] = useState([]);
+  const [selectionTitle, setSelectionTitle] = useState(null); // typed for a selection that isn't saved
+  const [renamingId, setRenamingId] = useState(null); // the subset with a text box for its name
 
-  // Start over when new data is loaded
+  // Start over when the data is edited
   const [loadedEvents, setLoadedEvents] = useState(events);
   if (events !== loadedEvents) {
     setLoadedEvents(events);
@@ -82,6 +89,15 @@ function Timeline({
       .map(e => ({ ...e, lane: laneByCategory.get(e.categoryId) }))
       .sort((a, b) => a.lane - b.lane);
   }, [placedEvents, lanes]);
+
+  const savedSubsets = useMemo(() => subsets
+    .map(subset => ({ ...subset, categories: allCategories.filter(({ id }) => subset.labels.includes(categoryList[id].label)) }))
+    .filter(({ categories }) => categories.length > 0), [subsets, allCategories, categoryList]);
+  const showsAll = lanes.length === allCategories.length;
+  const currentSubset = showsAll ? undefined : savedSubsets.find(({ categories }) => (
+    categories.length === lanes.length && categories.every(({ id }) => visibleCategories.has(id))
+  ));
+  const shownTitle = (showsAll ? null : currentSubset ? currentSubset.title : selectionTitle) ?? title;
 
   const fullRange = useMemo(() => getTimeRange(visibleEvents), [visibleEvents]);
   const footnotes = useMemo(() => getFootnotes(visibleEvents), [visibleEvents]);
@@ -110,8 +126,8 @@ function Timeline({
   const rangeText = `${formatTimeValue(Math.floor(view.min), resolution)} – ${formatTimeValue(Math.ceil(view.max) - 1, resolution)}`;
 
   const handleSaveImage = async (format) => {
-    const image = createChartSvg(frameRef.current, { title, subtitle: rangeText });
-    const fileName = title ?? t('appTitle');
+    const image = createChartSvg(frameRef.current, { title: shownTitle, subtitle: rangeText });
+    const fileName = shownTitle ?? t('appTitle');
     try {
       if (format === 'svg') saveFile(`${fileName}.svg`, image.svg, 'image/svg+xml');
       else saveFile(`${fileName}.png`, await renderPng(image), 'image/png');
@@ -153,6 +169,35 @@ function Timeline({
     setVisibleCategories(new Set());
   };
 
+  // The name of a subset is also the title of the chart while it is shown
+  const handleRenameSubset = (id, newTitle) => {
+    setSubsets(current => current.map(subset => (subset.id === id ? { ...subset, title: newTitle } : subset)));
+  };
+
+  const handleTitleChange = (newTitle) => {
+    if (showsAll) {
+      onTitleChange(newTitle);
+    } else if (currentSubset) {
+      handleRenameSubset(currentSubset.id, newTitle);
+    } else {
+      setSelectionTitle(newTitle);
+    }
+  };
+
+  const handleSaveSubset = () => {
+    const labels = lanes.map(({ id }) => categoryList[id].label);
+    const id = Date.now();
+    setSubsets(current => [...current, { id, labels, title: selectionTitle }]);
+    setSelectionTitle(null);
+    setRenamingId(id);
+  };
+
+  // A pinned ruler stays at its time, to compare the subsets at the same moment
+  const handleShowSubset = (categories) => {
+    setVisibleCategories(new Set(categories.map(category => category.id)));
+    setRuler(current => current && { ...current, lane: null });
+  };
+
   if (events.length === 0) {
     return (
       <div className="timeline-wrapper">
@@ -167,7 +212,7 @@ function Timeline({
 
   return (
     <div className="timeline-wrapper">
-      <EditableTitle title={title} defaultTitle={defaultTitle} onChange={onTitleChange} />
+      <EditableTitle title={shownTitle} defaultTitle={showsAll ? defaultTitle : title} onChange={handleTitleChange} />
       {showCategoryControl && (
         <div className="category-control">
           <div className="category-control-header">
@@ -192,6 +237,12 @@ function Timeline({
               </select>
             </label>
             <div className="category-control-actions">
+              {!showsAll && lanes.length > 0 && !currentSubset && (
+                <button className="small-btn" onClick={handleSaveSubset} title={t('saveSubsetHint')}>
+                  <Icon name="bookmark" />
+                  {t('saveSubset')}
+                </button>
+              )}
               <button className="small-btn" onClick={handleSelectAll}>{t('all')}</button>
               <button className="small-btn" onClick={handleSelectNone}>{t('none')}</button>
             </div>
@@ -210,6 +261,17 @@ function Timeline({
                 </label>
               ))}
             </div>
+          )}
+          {savedSubsets.length > 0 && (
+            <SavedSubsets
+              subsets={savedSubsets}
+              currentId={currentSubset?.id}
+              renamingId={renamingId}
+              onShow={handleShowSubset}
+              onRemove={id => setSubsets(current => current.filter(subset => subset.id !== id))}
+              onRenamingChange={setRenamingId}
+              onRename={handleRenameSubset}
+            />
           )}
         </div>
       )}

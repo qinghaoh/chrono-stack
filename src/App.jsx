@@ -34,6 +34,7 @@ function App() {
   const [theme, setTheme] = useState('atlas');
   const [data, setData] = useState(() => readData(defaultData, 'year')); // what the chart shows
   const [chartTitle, setChartTitle] = useState(null); // typed for the chart, instead of the name of the data
+  const [chartId, setChartId] = useState(0); // changes when the chart should forget everything about the last data
   const [uploaded, setUploaded] = useState(null); // { name, text }
   const [messages, setMessages] = useState([]); // [{ key, args, isError }]
   const [isDropping, setIsDropping] = useState(false);
@@ -51,6 +52,7 @@ function App() {
   // The title typed for a chart stays while its data is edited, unless the data gets another title
   const showData = (newData, isOther = false) => {
     if (isOther || newData.title !== data.title) setChartTitle(null);
+    if (isOther) setChartId(id => id + 1);
     setData(newData);
   };
 
@@ -220,6 +222,7 @@ function App() {
 
         <section className="visualization-section">
           <Timeline
+            key={chartId}
             events={data.events}
             title={chartTitle ?? getName(data)}
             defaultTitle={getName(data)}
