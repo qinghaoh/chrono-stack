@@ -21,6 +21,7 @@ export const translations = {
     day: 'Day',
 
     // Orientation Options
+    auto: 'Auto',
     horizontal: 'Horizontal',
     vertical: 'Vertical',
 
@@ -43,6 +44,16 @@ export const translations = {
     layer: 'Layer',
     all: 'All',
     none: 'None',
+
+    // Zoom and Ruler
+    zoomIn: 'Zoom in',
+    zoomOut: 'Zoom out',
+    fitAll: 'Fit all',
+    zoomHint: 'Drag on the overview strip or Ctrl + scroll to zoom',
+    overviewHint: 'Drag to zoom into a range. Double-click to show everything.',
+    rulerLabel: 'Time ruler',
+    rulerHint: 'Point at the chart to see what every category contains at that moment. Click to pin it, or use the arrow keys to step.',
+    unpin: 'Unpin',
 
     // Examples
     examplesAutoTitle: 'Example Datasets - Auto Layering',
@@ -97,6 +108,7 @@ export const translations = {
     day: '日',
 
     // Orientation Options
+    auto: '自動',
     horizontal: '水平',
     vertical: '垂直',
 
@@ -119,6 +131,16 @@ export const translations = {
     layer: '層',
     all: '全選',
     none: '全不選',
+
+    // Zoom and Ruler
+    zoomIn: '放大',
+    zoomOut: '縮小',
+    fitAll: '顯示全部',
+    zoomHint: '在總覽條上拖曳，或按住 Ctrl 滾動來縮放',
+    overviewHint: '拖曳以放大某個範圍，按兩下顯示全部',
+    rulerLabel: '時間標尺',
+    rulerHint: '將游標移到圖表上，即可對照各類別在同一時間的內容。點一下可固定，也可用方向鍵逐格移動。',
+    unpin: '取消固定',
 
     // Examples
     examplesAutoTitle: '範例數據集 - 自動分層',
@@ -173,6 +195,7 @@ export const translations = {
     day: '日',
 
     // Orientation Options
+    auto: '自动',
     horizontal: '水平',
     vertical: '垂直',
 
@@ -195,6 +218,16 @@ export const translations = {
     layer: '层',
     all: '全选',
     none: '全不选',
+
+    // Zoom and Ruler
+    zoomIn: '放大',
+    zoomOut: '缩小',
+    fitAll: '显示全部',
+    zoomHint: '在总览条上拖动，或按住 Ctrl 滚动来缩放',
+    overviewHint: '拖动以放大某个范围，双击显示全部',
+    rulerLabel: '时间标尺',
+    rulerHint: '将鼠标移到图表上，即可对照各类别在同一时间的内容。点击可固定，也可用方向键逐格移动。',
+    unpin: '取消固定',
 
     // Examples
     examplesAutoTitle: '示例数据集 - 自动分层',

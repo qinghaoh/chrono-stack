@@ -9,17 +9,20 @@ A simple, interactive web application for visualizing historical events on a tim
   - **Fixed-Layering**: Category-based layers with labels (e.g., states, teams, departments)
 - **Multiple Time Resolutions**: Support for year, month, and day granularities
 - **Simple Input Format**: Text-based input with intuitive syntax
-- **Interactive SVG**: Scalable, responsive timeline visualization
+- **Fits on One Screen**: The whole timeline is always visible first; labels adapt from name and dates, to name only, to a plain bar
+- **Time Ruler**: Point at any moment to see what every category contains at that time
+- **Zoom and Pan**: Enlarge any range with the overview strip, the mouse wheel or the keyboard
+- **Horizontal or Vertical**: `Auto` picks a vertical time axis for dense data, where names fit much sooner
 - **Rich Example Datasets**: Pre-loaded examples for both layering modes and all resolutions
 - **Keyboard Shortcuts**: Press `Ctrl + Enter` to quickly visualize your timeline
 
 ## Demo
 
 The application displays historical events as colored blocks on a timeline, with:
-- A horizontal time axis at the bottom
-- Events displayed as rectangular blocks above the axis
-- Multiple layers when events overlap in time
-- Each event showing its name and time period
+- A time axis that stays in view, along the bottom or the left side
+- One lane per category, or multiple layers when events overlap in time
+- Each event showing its name and time period when there is room for them
+- An overview strip and a readout of the time under the ruler
 
 ## Installation
 
@@ -83,6 +86,19 @@ ChronoStack supports three time resolutions:
 - **Month**: `Name:2020-01 - 2021-12`
 - **Day**: `Name:2020-01-15 - 2021-03-20`
 
+Events that end before they start are skipped. Write BC years as negative numbers: `Bronze Age:-3300 - -1200`.
+
+### Comparing and Zooming
+
+| Action | Mouse | Keyboard (chart focused) |
+|---|---|---|
+| Compare all categories at one time | Point at the chart | Arrow keys, `Page Up` / `Page Down` for 10 steps |
+| Pin or release the ruler | Click | `Esc` to clear |
+| Zoom into a range | Drag across the overview strip | |
+| Zoom in or out | `Ctrl` + wheel, or the `+` / `−` buttons | `+` / `-` |
+| Move along the time axis | Drag the chart, scroll, or drag the overview window | |
+| Show everything | Double-click the overview strip, or `Fit all` | `0` |
+
 ### More Examples
 
 **Auto-Layering - European Historical Periods:**
@@ -117,10 +133,15 @@ DevOps|CI/CD Setup:2020-01 - 2020-06,DevOps|Cloud Migration:2021-01 - 2021-12
 chrono-timeline/
 ├── src/
 │   ├── components/
-│   │   ├── Timeline.jsx       # SVG timeline visualization component
-│   │   └── Timeline.css       # Timeline styles
+│   │   ├── Timeline.jsx          # Layer control, toolbar and shared zoom/ruler state
+│   │   ├── TimelineChart.jsx     # SVG chart, time axis and ruler
+│   │   ├── TimelineOverview.jsx  # Overview strip for zooming
+│   │   ├── RulerReadout.jsx      # What each category contains at the ruler
+│   │   ├── useElementSize.js     # Hook that tracks an element's size
+│   │   └── Timeline.css          # Timeline styles
 │   ├── utils/
-│   │   └── timelineParser.js  # Parse and process timeline data
+│   │   ├── timelineParser.js     # Parse and process timeline data
+│   │   └── timelineScale.js      # Zoom math, axis ticks and label fitting
 │   ├── App.jsx                # Main application component
 │   ├── App.css                # Application styles
 │   ├── index.css              # Global styles
@@ -133,24 +154,13 @@ chrono-timeline/
 
 ### Colors
 
-Edit the `COLORS` array in `src/components/Timeline.jsx` to customize event colors:
-
-```javascript
-const COLORS = [
-  '#3b82f6', // blue
-  '#ef4444', // red
-  '#10b981', // green
-  // Add more colors...
-];
-```
+Edit `COLORFUL_THEME` and `CLASSIC_THEME` in `src/components/Timeline.jsx` to customize event colors.
 
 ### Timeline Appearance
 
-Modify constants in `src/components/Timeline.jsx`:
-
-- `layerHeight`: Height of each layer (default: 60)
-- `padding`: Padding around the SVG (default: 60)
-- `width`: Total SVG width (default: 1200)
+- `LANE_GAP` in `src/components/TimelineChart.jsx`: Space between categories
+- `MAX_LANE_WIDTH` in `src/utils/timelineScale.js`: Widest category in the vertical layout
+- `.tl-vertical .tl-frame` in `src/components/Timeline.css`: Height of the vertical chart
 
 ## Browser Support
 
@@ -171,8 +181,5 @@ Contributions are welcome! Feel free to open issues or submit pull requests.
 
 - Export timeline as PNG/SVG image
 - Dark mode support
-- Zoom and pan functionality
-- Tooltips with detailed event information
 - Custom color picker for events
 - Import/export timeline data as JSON
-- Multiple timeline views (horizontal/vertical)

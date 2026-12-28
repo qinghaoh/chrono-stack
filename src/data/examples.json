@@ -23,7 +23,7 @@
         },
         {
           "labelKey": "exampleHistoricalAges",
-          "data": "Stone Age:3000000 - 3000,Bronze Age:3300 - 1200,Iron Age:1200 - 500,Classical Antiquity:800 - 500,Middle Ages:500 - 1500"
+          "data": "Stone Age:-3000000 - -3000,Bronze Age:-3300 - -1200,Iron Age:-1200 - -500,Classical Antiquity:-800 - 500,Middle Ages:500 - 1500"
         }
       ],
       "month": [
