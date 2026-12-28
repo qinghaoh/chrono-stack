@@ -41,14 +41,14 @@ export const translations = {
 
     // Data formats and sample input, by resolution
     formats: {
-      year: 'Name:2020 - 2021',
-      month: 'Name:2020-01 - 2021-12',
-      day: 'Name:2020-01-15 - 2021-03-20',
+      year: 'Category|Name:2020 - 2021',
+      month: 'Category|Name:2020-01 - 2021-12',
+      day: 'Category|Name:2020-01-15 - 2021-03-20',
     },
     placeholders: {
-      year: '新:9 - 25,东汉:25 - 220,魏:220 - 266',
-      month: 'Project A:2020-01 - 2020-06,Project B:2020-04 - 2020-09',
-      day: 'Sprint 1:2020-01-01 - 2020-01-14,Sprint 2:2020-01-15 - 2020-01-28',
+      year: '秦|孝公:-361 - -338,惠文王:-337 - -311\n楚|威王:-339 - -329,怀王:-328 - -299',
+      month: 'Team A|Design:2020-01 - 2020-03,Build:2020-04 - 2020-09\nTeam B|Research:2020-02 - 2020-06',
+      day: 'Team A|Sprint 1:2020-01-01 - 2020-01-14,Sprint 2:2020-01-15 - 2020-01-28\nTeam B|Testing:2020-01-08 - 2020-01-20',
     },
 
     // Resolution Options
@@ -74,23 +74,22 @@ export const translations = {
 
     // Empty State
     emptyState: 'Enter timeline data to visualize',
-    noLayersSelected: 'No layers selected. Check at least one layer to display.',
+    noCategoriesSelected: 'No categories selected. Check at least one to display.',
 
-    // Layer Control
-    layers: 'Layers',
-    layer: 'Layer',
+    // Category Control
+    categories: 'Categories',
     all: 'All',
     none: 'None',
     uncategorized: 'Uncategorized',
-    layersAll: (total) => `All ${total}`,
-    layersSome: (count, total) => `${count} of ${total}`,
-    layerSearch: 'Find a layer, or a name inside it',
+    categoriesAll: (total) => `All ${total}`,
+    categoriesSome: (count, total) => `${count} of ${total}`,
+    categorySearch: 'Find a category, or a name inside it',
     showOnlyMatches: (count) => (count === 1 ? 'Show only this one' : `Show only these ${count}`),
     addMatches: 'Select all',
     removeMatches: 'Clear',
-    sortLayers: 'Sort A–Z (pinyin)',
+    sortCategories: 'Sort A–Z (pinyin)',
     showOnly: 'Only',
-    hideLayer: (name) => `Hide ${name}`,
+    hideCategory: (name) => `Hide ${name}`,
     noMatches: 'Nothing found',
     arrange: 'Arrange',
     order: 'Order',
@@ -114,17 +113,14 @@ export const translations = {
     // Chart Image
     savePng: 'Save PNG',
     saveSvg: 'Save SVG',
-    saveImageHint: 'Save the chart as shown, with the current zoom and layers',
-    imageFailed: 'The image could not be created. Try SVG, or show fewer layers.',
+    saveImageHint: 'Save the chart as shown, with the current zoom and categories',
+    imageFailed: 'The image could not be created. Try SVG, or show fewer categories.',
 
     // Examples
-    examplesAutoTitle: 'Example Datasets - Auto Layering',
-    examplesAutoHint: 'Events automatically distributed across layers based on time overlaps',
-    examplesFixedTitle: 'Example Datasets - Fixed Layering',
-    examplesFixedHint: 'Each category gets a dedicated layer. Format:',
-    fixedFormat: 'Category|Name:Start - End',
+    examplesTitle: 'Examples',
+    examplesHint: 'The part before | is the category, and each one gets its own column. Without it, everything goes on one timeline. Entries that overlap are shown side by side.',
 
-    // Example Buttons - Auto Layering
+    // Example Buttons
     exampleChineseDynasties: 'Chinese Dynasties',
     exampleEuropeanPeriods: 'European Periods',
     exampleHistoricalAges: 'Historical Ages',
@@ -134,8 +130,6 @@ export const translations = {
     exampleSprints: 'Sprints',
     exampleDevCycle: 'Development Cycle',
     exampleWeeklySchedule: 'Weekly Schedule',
-
-    // Example Buttons - Fixed Layering
     exampleWarringStates: 'Warring States Rulers',
     exampleWorldLeaders: 'World Leaders 1760-1840',
     exampleProjectTeams: 'Project Teams 2020-2023',
@@ -147,7 +141,6 @@ export const translations = {
     // Footer
     footerText: 'Created with React + Vite',
     dataFormat: 'Data format',
-    footerFormat: 'Name:StartYear - EndYear',
   },
 
   'zh-TW': {
@@ -192,14 +185,14 @@ export const translations = {
 
     // Data formats and sample input, by resolution
     formats: {
-      year: '名稱:2020 - 2021',
-      month: '名稱:2020-01 - 2021-12',
-      day: '名稱:2020-01-15 - 2021-03-20',
+      year: '類別|名稱:2020 - 2021',
+      month: '類別|名稱:2020-01 - 2021-12',
+      day: '類別|名稱:2020-01-15 - 2021-03-20',
     },
     placeholders: {
-      year: '新:9 - 25,東漢:25 - 220,魏:220 - 266',
-      month: '專案 A:2020-01 - 2020-06,專案 B:2020-04 - 2020-09',
-      day: '衝刺 1:2020-01-01 - 2020-01-14,衝刺 2:2020-01-15 - 2020-01-28',
+      year: '秦|孝公:-361 - -338,惠文王:-337 - -311\n楚|威王:-339 - -329,懷王:-328 - -299',
+      month: 'A 組|設計:2020-01 - 2020-03,製作:2020-04 - 2020-09\nB 組|研究:2020-02 - 2020-06',
+      day: 'A 組|衝刺 1:2020-01-01 - 2020-01-14,衝刺 2:2020-01-15 - 2020-01-28\nB 組|測試:2020-01-08 - 2020-01-20',
     },
 
     // Resolution Options
@@ -225,23 +218,22 @@ export const translations = {
 
     // Empty State
     emptyState: '輸入時間線數據以進行可視化',
-    noLayersSelected: '未選擇任何層。請勾選至少一個層來顯示。',
+    noCategoriesSelected: '未選擇任何類別。請至少勾選一個。',
 
-    // Layer Control
-    layers: '圖層',
-    layer: '層',
+    // Category Control
+    categories: '類別',
     all: '全選',
     none: '全不選',
     uncategorized: '未分類',
-    layersAll: (total) => `全部 ${total} 個`,
-    layersSome: (count, total) => `已選 ${count} / ${total}`,
-    layerSearch: '搜尋圖層，或其中的名稱',
+    categoriesAll: (total) => `全部 ${total} 個`,
+    categoriesSome: (count, total) => `已選 ${count} / ${total}`,
+    categorySearch: '搜尋類別，或其中的名稱',
     showOnlyMatches: (count) => `只顯示這 ${count} 個`,
     addMatches: '全選',
     removeMatches: '取消選取',
-    sortLayers: '按拼音排序',
+    sortCategories: '按拼音排序',
     showOnly: '只看',
-    hideLayer: (name) => `隱藏${name}`,
+    hideCategory: (name) => `隱藏${name}`,
     noMatches: '找不到符合的項目',
     arrange: '排列',
     order: '順序',
@@ -265,17 +257,14 @@ export const translations = {
     // Chart Image
     savePng: '儲存 PNG',
     saveSvg: '儲存 SVG',
-    saveImageHint: '按目前的縮放和圖層儲存圖表',
-    imageFailed: '無法產生圖片。請改用 SVG，或減少顯示的圖層。',
+    saveImageHint: '按目前的縮放和類別儲存圖表',
+    imageFailed: '無法產生圖片。請改用 SVG，或減少顯示的類別。',
 
     // Examples
-    examplesAutoTitle: '範例數據集 - 自動分層',
-    examplesAutoHint: '事件根據時間重疊自動分佈到不同層',
-    examplesFixedTitle: '範例數據集 - 固定分層',
-    examplesFixedHint: '每個類別佔據專用層。格式：',
-    fixedFormat: '類別|名稱:開始 - 結束',
+    examplesTitle: '範例',
+    examplesHint: '| 之前是類別，每個類別各佔一欄。省略類別時，所有內容放在同一條時間線上。時間重疊的內容會並排顯示。',
 
-    // Example Buttons - Auto Layering
+    // Example Buttons
     exampleChineseDynasties: '中國朝代',
     exampleEuropeanPeriods: '歐洲歷史時期',
     exampleHistoricalAges: '歷史時代',
@@ -285,8 +274,6 @@ export const translations = {
     exampleSprints: '衝刺',
     exampleDevCycle: '開發週期',
     exampleWeeklySchedule: '每週時程',
-
-    // Example Buttons - Fixed Layering
     exampleWarringStates: '戰國時期君主（秦楚齊）',
     exampleWorldLeaders: '世界領袖 1760-1840',
     exampleProjectTeams: '專案團隊 2020-2023',
@@ -298,7 +285,6 @@ export const translations = {
     // Footer
     footerText: '使用 React + Vite 創建',
     dataFormat: '數據格式',
-    footerFormat: '名稱:起始年 - 結束年',
   },
 
   'zh-CN': {
@@ -343,14 +329,14 @@ export const translations = {
 
     // Data formats and sample input, by resolution
     formats: {
-      year: '名称:2020 - 2021',
-      month: '名称:2020-01 - 2021-12',
-      day: '名称:2020-01-15 - 2021-03-20',
+      year: '类别|名称:2020 - 2021',
+      month: '类别|名称:2020-01 - 2021-12',
+      day: '类别|名称:2020-01-15 - 2021-03-20',
     },
     placeholders: {
-      year: '新:9 - 25,东汉:25 - 220,魏:220 - 266',
-      month: '项目 A:2020-01 - 2020-06,项目 B:2020-04 - 2020-09',
-      day: '冲刺 1:2020-01-01 - 2020-01-14,冲刺 2:2020-01-15 - 2020-01-28',
+      year: '秦|孝公:-361 - -338,惠文王:-337 - -311\n楚|威王:-339 - -329,怀王:-328 - -299',
+      month: 'A 组|设计:2020-01 - 2020-03,制作:2020-04 - 2020-09\nB 组|研究:2020-02 - 2020-06',
+      day: 'A 组|冲刺 1:2020-01-01 - 2020-01-14,冲刺 2:2020-01-15 - 2020-01-28\nB 组|测试:2020-01-08 - 2020-01-20',
     },
 
     // Resolution Options
@@ -376,23 +362,22 @@ export const translations = {
 
     // Empty State
     emptyState: '输入时间线数据以进行可视化',
-    noLayersSelected: '未选择任何层。请勾选至少一个层来显示。',
+    noCategoriesSelected: '未选择任何类别。请至少勾选一个。',
 
-    // Layer Control
-    layers: '图层',
-    layer: '层',
+    // Category Control
+    categories: '类别',
     all: '全选',
     none: '全不选',
     uncategorized: '未分类',
-    layersAll: (total) => `全部 ${total} 个`,
-    layersSome: (count, total) => `已选 ${count} / ${total}`,
-    layerSearch: '搜索图层，或其中的名称',
+    categoriesAll: (total) => `全部 ${total} 个`,
+    categoriesSome: (count, total) => `已选 ${count} / ${total}`,
+    categorySearch: '搜索类别，或其中的名称',
     showOnlyMatches: (count) => `只显示这 ${count} 个`,
     addMatches: '全选',
     removeMatches: '取消选择',
-    sortLayers: '按拼音排序',
+    sortCategories: '按拼音排序',
     showOnly: '只看',
-    hideLayer: (name) => `隐藏${name}`,
+    hideCategory: (name) => `隐藏${name}`,
     noMatches: '找不到符合的项目',
     arrange: '排列',
     order: '顺序',
@@ -416,17 +401,14 @@ export const translations = {
     // Chart Image
     savePng: '保存 PNG',
     saveSvg: '保存 SVG',
-    saveImageHint: '按当前的缩放和图层保存图表',
-    imageFailed: '无法生成图片。请改用 SVG，或减少显示的图层。',
+    saveImageHint: '按当前的缩放和类别保存图表',
+    imageFailed: '无法生成图片。请改用 SVG，或减少显示的类别。',
 
     // Examples
-    examplesAutoTitle: '示例数据集 - 自动分层',
-    examplesAutoHint: '事件根据时间重叠自动分布到不同层',
-    examplesFixedTitle: '示例数据集 - 固定分层',
-    examplesFixedHint: '每个类别占据专用层。格式：',
-    fixedFormat: '类别|名称:开始 - 结束',
+    examplesTitle: '示例',
+    examplesHint: '| 之前是类别，每个类别各占一栏。省略类别时，所有内容放在同一条时间线上。时间重叠的内容会并排显示。',
 
-    // Example Buttons - Auto Layering
+    // Example Buttons
     exampleChineseDynasties: '中国朝代',
     exampleEuropeanPeriods: '欧洲历史时期',
     exampleHistoricalAges: '历史时代',
@@ -436,8 +418,6 @@ export const translations = {
     exampleSprints: '冲刺',
     exampleDevCycle: '开发周期',
     exampleWeeklySchedule: '每周时程',
-
-    // Example Buttons - Fixed Layering
     exampleWarringStates: '战国时期君主（秦楚齐）',
     exampleWorldLeaders: '世界领袖 1760-1840',
     exampleProjectTeams: '项目团队 2020-2023',
@@ -449,6 +429,5 @@ export const translations = {
     // Footer
     footerText: '使用 React + Vite 创建',
     dataFormat: '数据格式',
-    footerFormat: '名称:起始年 - 结束年',
   },
 };

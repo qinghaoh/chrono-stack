@@ -5,14 +5,14 @@ import { CSV_COLUMNS } from './utils/csv';
 import { parseTimelineData } from './utils/timelineParser';
 import { detectResolution, orderEvents, readTextFile, saveText, toCsv, toText } from './utils/timelineFiles';
 import { useLanguage } from './i18n/LanguageContext';
-import examplesData from './data/examples.json';
+import examples from './data/examples.json';
 import './App.css';
 
-const { defaultData, examples } = examplesData;
-const allExamples = Object.values(examples).flatMap(byResolution => Object.values(byResolution).flat());
+const defaultData = examples.year[0].data;
+const allExamples = Object.values(examples).flat();
 
-// layerOrder: ids of the layers as arranged by the user, or null for the order of the data
-const readData = (text, resolution) => ({ text, ...parseTimelineData(text, resolution), layerOrder: null });
+// categoryOrder: ids of the categories as arranged by the user, or null for the order of the data
+const readData = (text, resolution) => ({ text, ...parseTimelineData(text, resolution), categoryOrder: null });
 
 function App() {
   const { language, setLanguage, t } = useLanguage();
@@ -81,7 +81,7 @@ function App() {
     const current = data.text === input ? data : readData(input, resolution);
     setData(current);
     if (current.events.length === 0) return;
-    const orderedEvents = orderEvents(current.events, current.layerOrder);
+    const orderedEvents = orderEvents(current.events, current.categoryOrder);
 
     if (format === 'csv') {
       saveText(`${title}.csv`, toCsv(orderedEvents), 'text/csv');
@@ -109,20 +109,6 @@ function App() {
     setData(readData(text, resolution));
     setMessages([]);
   };
-
-  const renderExampleButtons = (exampleList) => (
-    <div className="example-buttons">
-      {exampleList.map((example, index) => (
-        <button
-          key={index}
-          className="btn btn-example"
-          onClick={() => loadText(example.data)}
-        >
-          {t(example.labelKey)}
-        </button>
-      ))}
-    </div>
-  );
 
   return (
     <div className="app">
@@ -257,32 +243,28 @@ function App() {
             resolution={resolution}
             orientation={orientation}
             theme={theme}
-            layerOrder={data.layerOrder}
-            onLayerOrderChange={layerOrder => setData(current => ({ ...current, layerOrder }))}
+            categoryOrder={data.categoryOrder}
+            onCategoryOrderChange={categoryOrder => setData(current => ({ ...current, categoryOrder }))}
           />
         </div>
 
         <div className="examples-section">
-          <h3>{t('examplesAutoTitle')}</h3>
-          <p className="examples-hint">
-            {t('examplesAutoHint')}
-          </p>
-          {examples.auto[resolution] && renderExampleButtons(examples.auto[resolution])}
-        </div>
-
-        <div className="examples-section">
-          <h3>{t('examplesFixedTitle')}</h3>
-          <p className="examples-hint">
-            {t('examplesFixedHint')} <code>{t('fixedFormat')}</code>
-          </p>
-          {examples.fixed[resolution] && renderExampleButtons(examples.fixed[resolution])}
+          <h3>{t('examplesTitle')}</h3>
+          <p className="examples-hint">{t('examplesHint')}</p>
+          <div className="example-buttons">
+            {examples[resolution].map(({ labelKey, data: text }) => (
+              <button key={labelKey} className="btn btn-example" onClick={() => loadText(text)}>
+                {t(labelKey)}
+              </button>
+            ))}
+          </div>
         </div>
       </main>
 
       {isDropping && <div className="drop-overlay">{t('dropHere')}</div>}
 
       <footer className="app-footer">
-        <p>{t('footerText')} | {t('dataFormat')}: {t('footerFormat')}</p>
+        <p>{t('footerText')} | {t('dataFormat')}: {t('formats')[resolution]}</p>
       </footer>
     </div>
   );

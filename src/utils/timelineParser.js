@@ -2,23 +2,11 @@ import { readCsv } from './csv';
 
 /**
  * Timeline data is either a CSV table (see csv.js) or text.
- * The text format depends on resolution and layering mode:
- *
- * Auto-layering (overlaps determine layers):
- * - Year: "Name:2020 - 2021"
- * - Month: "Name:2020-01 - 2021-12"
- * - Day: "Name:2020-01-15 - 2021-03-20"
- *
- * Fixed-layering (categories determine layers):
- * - Year: "Category|Name:2020 - 2021"
- * - Month: "Category|Name:2020-01 - 2021-12"
- * - Day: "Category|Name:2020-01-15 - 2021-03-20"
+ * In text, an entry is "Category|Name:Start - End{Note}". Category and note are optional,
+ * and dates are "2020", "2020-01" or "2020-01-15".
  */
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
-
-// Label of the lane for entries without a category, when others have one
-export const UNCATEGORIZED = 'Uncategorized';
 
 /**
  * Days since 1970-01-01. Uses UTC so the local time zone can't shift a date.
@@ -191,103 +179,128 @@ export function parseTimelineData(input, resolution = 'year') {
 }
 
 /**
- * Calculate layers for events
- * - If events have categories, use fixed layering by category
- * - Otherwise, use auto-layering based on time overlaps
+ * Decide which part of its first and last time unit each event gets, as visualStart and
+ * visualEnd. When one event ends in the unit where another starts, they share that unit
+ * instead of overlapping: 房琯(758-759), 李傀(760-760), 桑如珪(760-760), 郭子儀(760-761)
+ * divide the year 760 into three.
  */
-export function calculateLayers(events) {
-  if (events.length === 0) return [];
-
-  // Check if events have categories
-  const hasCategories = events.some(e => e.category !== null);
-
-  if (hasCategories) {
-    return calculateFixedLayers(events);
-  } else {
-    return calculateAutoLayers(events);
-  }
-}
-
-/**
- * Auto-layering: Events that overlap in time go on different layers
- */
-function calculateAutoLayers(events) {
-  // Sort events by start time, then by end time
-  const sortedEvents = [...events].sort((a, b) => {
-    if (a.start !== b.start) return a.start - b.start;
-    return a.end - b.end;
-  });
-
-  const layers = [];
-
-  for (const event of sortedEvents) {
-    // Find the first layer where this event can fit
-    let placed = false;
-    for (let i = 0; i < layers.length; i++) {
-      const layer = layers[i];
-      const lastEvent = layer[layer.length - 1];
-
-      // Check if there's no overlap with the last event in this layer
-      if (lastEvent.end <= event.start) {
-        layer.push({ ...event, layer: i });
-        placed = true;
-        break;
-      }
-    }
-
-    // If no suitable layer found, create a new one
-    if (!placed) {
-      layers.push([{ ...event, layer: layers.length }]);
-    }
-  }
-
-  // Flatten the layers array
-  return layers.flat();
-}
-
-/**
- * Fixed-layering: Each category gets its own dedicated layer
- */
-function calculateFixedLayers(events) {
-  // Group events by category (raw category string with transitions)
-  const categoryMap = new Map();
-  const categoryOrder = [];
-  const categoryParsed = new Map(); // Store parsed category info
-
+function shareUnits(events) {
+  const units = new Map(); // unit -> { endings, singles, startings }
+  const getUnit = (unit) => {
+    if (!units.has(unit)) units.set(unit, { endings: 0, singles: [], startings: 0 });
+    return units.get(unit);
+  };
   for (const event of events) {
-    const cat = event.category || UNCATEGORIZED;
-    if (!categoryMap.has(cat)) {
-      categoryMap.set(cat, []);
-      categoryOrder.push(cat);
-      // Parse category name and transitions
-      categoryParsed.set(cat, parseCategoryWithTransitions(cat));
+    if (event.start === event.end) {
+      getUnit(event.start).singles.push(event);
+    } else {
+      getUnit(event.start).startings = 1;
+      getUnit(event.end).endings = 1;
     }
-    categoryMap.get(cat).push(event);
   }
 
-  // Assign layer index to each category and sort events within each layer
-  const result = [];
-  categoryOrder.forEach((category, layerIndex) => {
-    const categoryEvents = categoryMap.get(category);
-    const parsed = categoryParsed.get(category);
+  return events.map(event => {
+    const first = getUnit(event.start);
+    const last = getUnit(event.end);
+    const firstParts = first.endings + first.singles.length + first.startings;
+    const lastParts = last.endings + last.singles.length + last.startings;
+    const isSingle = event.start === event.end;
+    const startPart = isSingle ? first.endings + first.singles.indexOf(event) : firstParts - 1;
+    const endPart = isSingle ? startPart + 1 : 1;
+    return {
+      ...event,
+      visualStart: event.start + startPart / firstParts,
+      visualEnd: event.end + endPart / lastParts,
+    };
+  });
+}
 
-    // Sort events by start time within the category
-    categoryEvents.sort((a, b) => {
-      if (a.start !== b.start) return a.start - b.start;
-      return a.end - b.end;
-    });
+/**
+ * Place events that overlap side by side on tracks, and give each event its `segments`:
+ * [{ from, to, left, right }], where left and right are fractions of the category's width.
+ * An event fills the whole width, except where others run next to it.
+ * Expects events sorted by start time, all from one group of overlapping events.
+ */
+function placeSideBySide(group) {
+  const trackEnds = [];
+  const placed = group.map(event => {
+    const free = trackEnds.findIndex(end => end <= event.start);
+    const track = free < 0 ? trackEnds.length : free;
+    trackEnds[track] = event.end;
+    return { ...event, track };
+  });
+  const trackCount = trackEnds.length;
 
-    categoryEvents.forEach(event => {
-      result.push({
-        ...event,
-        layer: layerIndex,
-        layerLabel: parsed.baseName,
-        layerTransitions: parsed.transitions,
-      });
-    });
+  const events = placed.map(({ track, ...event }) => {
+    const { visualStart, visualEnd } = event;
+    const others = placed.filter(other =>
+      other.track !== track && other.visualStart < visualEnd && other.visualEnd > visualStart
+    );
+    const times = [...new Set([
+      visualStart,
+      ...others.flatMap(other => [other.visualStart, other.visualEnd]),
+      visualEnd,
+    ])].filter(time => time >= visualStart && time <= visualEnd).sort((a, b) => a - b);
+
+    const segments = [];
+    for (let i = 0; i < times.length - 1; i++) {
+      const [from, to] = [times[i], times[i + 1]];
+      const tracks = others
+        .filter(other => other.visualStart < to && other.visualEnd > from)
+        .map(other => other.track);
+      const left = tracks.some(other => other < track) ? track / trackCount : 0;
+      const right = Math.min(trackCount, ...tracks.filter(other => other > track)) / trackCount;
+      const last = segments.at(-1);
+      if (last?.left === left && last.right === right) last.to = to;
+      else segments.push({ from, to, left, right });
+    }
+    return { ...event, segments };
   });
 
-  return result;
+  return { events, trackCount };
+}
+
+/**
+ * Lay out the events of one category
+ */
+function layOutCategory(categoryEvents) {
+  const sorted = shareUnits([...categoryEvents].sort((a, b) => a.start - b.start || a.end - b.end));
+
+  const groups = []; // events that overlap, directly or through others
+  let groupEnd = -Infinity;
+  for (const event of sorted) {
+    if (event.start >= groupEnd) groups.push([]);
+    groups.at(-1).push(event);
+    groupEnd = Math.max(groupEnd, event.end);
+  }
+
+  const placed = groups.map(placeSideBySide);
+  return {
+    events: placed.flatMap(({ events }) => events),
+    trackCount: Math.max(...placed.map(group => group.trackCount)),
+  };
+}
+
+/**
+ * Lay out all events by category: { events, categories }. Events get a categoryId and
+ * their place in the category. Categories are [{ id, label, transitions, trackCount }],
+ * numbered by first appearance. The label is null for events without a category.
+ */
+export function processEvents(events) {
+  const eventsByCategory = new Map();
+  for (const event of events) {
+    if (!eventsByCategory.has(event.category)) eventsByCategory.set(event.category, []);
+    eventsByCategory.get(event.category).push(event);
+  }
+
+  const laidOut = Array.from(eventsByCategory.values(), layOutCategory);
+  return {
+    events: laidOut.flatMap(({ events: placed }, categoryId) => placed.map(event => ({ ...event, categoryId }))),
+    categories: Array.from(eventsByCategory.keys(), (category, id) => {
+      const { baseName, transitions } = parseCategoryWithTransitions(category);
+      return { id, label: baseName, transitions, trackCount: laidOut[id].trackCount };
+    }),
+  };
 }
 
 /**
@@ -336,86 +349,6 @@ function parseCategoryWithTransitions(categoryStr) {
 }
 
 /**
- * Get category labels for fixed-layering mode
- * Returns a Map of layer -> { label: string, transitions: [{year: number, name: string}] }
- */
-export function getCategoryLabels(events) {
-  const labels = new Map();
-  for (const event of events) {
-    if (event.layerLabel && !labels.has(event.layer)) {
-      labels.set(event.layer, {
-        label: event.layerLabel,
-        transitions: event.layerTransitions || [],
-      });
-    }
-  }
-  return labels;
-}
-
-/**
- * Adjust overlapping events within the same layer
- * For each time unit, if N events include it, divide that unit into N parts
- *
- * Example: 李傀(760-760), 桑如珪(760-760), 郭子儀(760-761), 臧希讓(761-762)
- * - Year 760: shared by 3 events → each gets 1/3
- * - Year 761: shared by 2 events (郭子儀, 臧希讓) → each gets 1/2
- * - 郭子儀's visual duration = 1/3 (for 760) + 1/2 (for 761) = 5/6
- */
-function adjustOverlappingEvents(events) {
-  if (events.length === 0) return events;
-
-  // Group events by layer
-  const layerGroups = {};
-  events.forEach(event => {
-    const layer = event.layer;
-    if (!layerGroups[layer]) {
-      layerGroups[layer] = [];
-    }
-    layerGroups[layer].push(event);
-  });
-
-  const adjustedEvents = [];
-
-  // Process each layer
-  Object.values(layerGroups).forEach(layerEvents => {
-    // Events that include a time unit, sorted by start time, then by duration (shorter first)
-    const unitCache = new Map();
-    const getEventsInUnit = (unit) => {
-      if (!unitCache.has(unit)) {
-        unitCache.set(unit, layerEvents
-          .filter(e => Math.floor(e.start) <= unit && Math.floor(e.end) >= unit)
-          .sort((a, b) => {
-            if (a.start !== b.start) return a.start - b.start;
-            return (a.end - a.start) - (b.end - b.start);
-          }));
-      }
-      return unitCache.get(unit);
-    };
-
-    // Calculate visual positions: each event takes its share of its first and last unit
-    const layerAdjusted = layerEvents.map(event => {
-      const startUnit = Math.floor(event.start);
-      const eventsInStartUnit = getEventsInUnit(startUnit);
-      const visualStart = startUnit + eventsInStartUnit.indexOf(event) / eventsInStartUnit.length;
-
-      const endUnit = Math.floor(event.end);
-      const eventsInEndUnit = getEventsInUnit(endUnit);
-      const visualEnd = endUnit + (eventsInEndUnit.indexOf(event) + 1) / eventsInEndUnit.length;
-
-      return {
-        ...event,
-        visualStart,
-        visualEnd,
-      };
-    });
-
-    adjustedEvents.push(...layerAdjusted);
-  });
-
-  return adjustedEvents;
-}
-
-/**
  * Get the time range for all events (using visual positions if available)
  */
 export function getTimeRange(events) {
@@ -430,12 +363,4 @@ export function getTimeRange(events) {
     min: Math.min(...starts),
     max: Math.max(...ends),
   };
-}
-
-/**
- * Process events: calculate layers and adjust overlapping events
- */
-export function processEvents(events) {
-  const layeredEvents = calculateLayers(events);
-  return adjustOverlappingEvents(layeredEvents);
 }

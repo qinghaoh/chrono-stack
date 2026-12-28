@@ -8,8 +8,33 @@ import { yearToUnit, unitToYear } from './timelineParser';
 // Zooming stops once this few time units fill the chart
 const MIN_VIEW_UNITS = 2;
 
-// Vertical layout: keeps two or three categories from becoming huge
-export const MAX_LANE_WIDTH = 240;
+// The most that a lane needs across the time axis, and how much more for each further
+// event that runs next to the first
+const MAX_LANE_WIDTH = 240;
+const EXTRA_LANE_WIDTH = 140;
+const MAX_LANE_HEIGHT = 64;
+const EXTRA_LANE_HEIGHT = 44;
+const MIN_BAR_HEIGHT = 30;
+
+const getTrackCount = lanes => Math.max(...lanes.map(lane => lane.trackCount));
+
+/**
+ * Vertical layout: keeps two or three categories from becoming huge
+ */
+export function getLaneWidthLimit(lanes) {
+  return MAX_LANE_WIDTH + EXTRA_LANE_WIDTH * (getTrackCount(lanes) - 1);
+}
+
+/**
+ * Horizontal layout: lanes share a comfortable height, and make the chart taller where
+ * events overlap a lot
+ */
+export function getLaneHeight(lanes) {
+  const trackCount = getTrackCount(lanes);
+  const roomForTracks = Math.min(MIN_BAR_HEIGHT * trackCount, 920 / lanes.length);
+  const limit = MAX_LANE_HEIGHT + EXTRA_LANE_HEIGHT * (trackCount - 1);
+  return Math.min(limit, Math.max(MIN_BAR_HEIGHT, roomForTracks, 460 / lanes.length));
+}
 
 /**
  * Keep a view inside the full range. A null view means "fit everything".
@@ -114,26 +139,6 @@ export function getTicks(view, length, resolution, minGap) {
  */
 export function isActiveAt(event, unit) {
   return Math.floor(event.start) <= unit && unit <= Math.floor(event.end);
-}
-
-/**
- * Events in one lane can overlap, and later ones are drawn on top. Find the longest
- * stretch of events[index] between `from` and `to` that stays uncovered, for its label.
- * Expects events sorted by lane, then by start time.
- */
-export function getUncoveredSpan(events, index, from, to) {
-  const event = events[index];
-  let best = [from, from];
-  let cursor = from;
-  for (let i = index + 1; i < events.length && cursor < to; i++) {
-    const other = events[i];
-    if (other.lane !== event.lane || other.start > event.visualEnd) break;
-    if (Math.min(other.visualStart, to) - cursor > best[1] - best[0]) {
-      best = [cursor, Math.min(other.visualStart, to)];
-    }
-    cursor = Math.max(cursor, other.visualEnd);
-  }
-  return to - cursor > best[1] - best[0] ? [cursor, to] : best;
 }
 
 const WIDE_CHARACTER = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\u3000-\u303f\uff00-\uffef]/u;

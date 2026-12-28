@@ -1,7 +1,7 @@
 import { memo, useEffect, useEffectEvent, useMemo, useRef } from 'react';
 import { formatTimeValue, yearToUnit } from '../utils/timelineParser';
 import {
-  MAX_LANE_WIDTH, clampUnit, estimateTextWidth, fitLabel, getTicks, getUncoveredSpan, isActiveAt,
+  clampUnit, estimateTextWidth, fitLabel, getLaneHeight, getLaneWidthLimit, getTicks, isActiveAt,
   panView, revealUnit, zoomView,
 } from '../utils/timelineScale';
 import { useLanguage } from '../i18n/LanguageContext';
@@ -12,6 +12,7 @@ const NARROW_LANE = 40; // below this, column names no longer fit across the col
 const AXIS_HEIGHT = 30; // horizontal layout
 const AXIS_FONT_SIZE = 12;
 const SCALE_BAR = 5; // thickness of the black and white bar between axis and lanes
+const MIN_WIDENING = 6; // pixels for which a bar has to stay wider to be drawn that way
 const DRAG_THRESHOLD = 4; // pixels before a press counts as a drag instead of a click
 
 /**
@@ -43,15 +44,15 @@ function LaneHeaders({ lanes, vertical, laneSize, laneGap, offset, onHideLane, o
             {!narrow && transitions.map(text => (
               <span key={text} className="tl-header-transition">{text}</span>
             ))}
-            {/* Not a tab stop, because there can be many. The layer controls do the same. */}
+            {/* Not a tab stop, because there can be many. The category controls do the same. */}
             {lanes.length > 1 && (
               <button
                 className="tl-header-hide"
                 tabIndex={-1}
                 data-no-drag
                 onClick={() => onHideLane(lane.id)}
-                aria-label={t('hideLayer')(lane.label)}
-                title={t('hideLayer')(lane.label)}
+                aria-label={t('hideCategory')(lane.label)}
+                title={t('hideCategory')(lane.label)}
               >
                 ×
               </button>
@@ -63,22 +64,103 @@ function LaneHeaders({ lanes, vertical, laneSize, laneGap, offset, onHideLane, o
   );
 }
 
+function toBox(along, across, length, breadth, vertical) {
+  return vertical
+    ? { x: across, y: along, width: breadth, height: length }
+    : { x: along, y: across, width: length, height: breadth };
+}
+
+/**
+ * Leave out stretches where a bar would widen for only a few pixels. `segments` are in
+ * pixels, along the time axis and across it.
+ */
+function dropSlivers(segments) {
+  const simplified = [];
+  segments.forEach((segment, i) => {
+    const narrower = segment.to - segment.from < MIN_WIDENING && [segments[i - 1], segments[i + 1]].find(neighbor =>
+      neighbor && neighbor.left >= segment.left && neighbor.right <= segment.right
+    );
+    const { left, right } = narrower || segment;
+    const last = simplified.at(-1);
+    if (last?.left === left && last.right === right) last.to = segment.to;
+    else simplified.push({ ...segment, left, right });
+  });
+  return simplified;
+}
+
+/**
+ * Put the label where it can say the most: in one segment of the bar, or in the part that
+ * several segments in a row have in common
+ */
+function placeLabel(event, segments, vertical) {
+  let best = { lines: [], score: 0, area: 0 };
+  for (let i = 0; i < segments.length; i++) {
+    let { left, right } = segments[i];
+    for (let j = i; j < segments.length; j++) {
+      left = Math.max(left, segments[j].left);
+      right = Math.min(right, segments[j].right);
+      if (right <= left) break;
+
+      const { from } = segments[i];
+      const { to } = segments[j];
+      const { x, y, width, height } = toBox(from, left, to - from, right - left, vertical);
+      const lines = fitLabel(event, width, height);
+      const score = lines.reduce((sum, { name = '', noteRef = '', date = '', size }) =>
+        sum + (name.length + noteRef.length + date.length) * size, 0);
+      const area = width * height;
+      if (score > best.score || (score === best.score && area > best.area)) {
+        best = { lines, score, area, labelX: x + width / 2, labelY: y + height / 2 };
+      }
+    }
+  }
+  return best;
+}
+
+/**
+ * The outline of a bar that is narrower where others run next to it. `segments` are in
+ * pixels, along the time axis and across it.
+ */
+function getOutline(segments, vertical) {
+  // The gap before a neighbor belongs to this bar, so step aside that much earlier
+  const getStep = (i, side, isNarrower) => {
+    const { from, to } = segments[i];
+    return isNarrower(segments[i + 1][side], segments[i][side]) ? Math.max(from, to - 1) : to;
+  };
+  const right = [];
+  const left = [];
+  segments.forEach((segment, i) => {
+    const isLast = i === segments.length - 1;
+    right.push([segment.right, i === 0 ? segment.from : right.at(-1)[1]]);
+    right.push([segment.right, isLast ? segment.to : getStep(i, 'right', (next, now) => next < now)]);
+    left.push([segment.left, i === 0 ? segment.from : left.at(-1)[1]]);
+    left.push([segment.left, isLast ? segment.to : getStep(i, 'left', (next, now) => next > now)]);
+  });
+  const points = [...right, ...left.reverse()].map(([across, along]) => (vertical ? [across, along] : [along, across]));
+  return `M${points.map(point => point.map(value => Math.round(value * 100) / 100).join(' ')).join('L')}Z`;
+}
+
+function BarShape({ bar, minSize = 0, children, ...props }) {
+  if (bar.outline) return <path d={bar.outline} {...props}>{children}</path>;
+  return (
+    <rect x={bar.x} y={bar.y} width={Math.max(minSize, bar.width)} height={Math.max(minSize, bar.height)} {...props}>
+      {children}
+    </rect>
+  );
+}
+
 const Bars = memo(function Bars({ bars, theme }) {
-  return bars.map(({ event, x, y, width, height }) => (
-    <rect
-      key={event.key}
-      x={x}
-      y={y}
-      width={width}
-      height={height}
-      fill={theme.colors[event.colorIndex % theme.colors.length]}
-      stroke={theme.outline && Math.min(width, height) >= 6 ? theme.outline : 'none'}
+  return bars.map(bar => (
+    <BarShape
+      key={bar.event.key}
+      bar={bar}
+      fill={theme.colors[bar.event.colorIndex % theme.colors.length]}
+      stroke={theme.outline && Math.min(bar.width, bar.height) >= 6 ? theme.outline : 'none'}
       className="timeline-event"
     >
       <title>
-        {`${event.name}\n(${event.startStr} - ${event.endStr})${event.note ? `\n[${event.noteIndex}] ${event.note}` : ''}`}
+        {`${bar.event.name}\n(${bar.event.startStr} - ${bar.event.endStr})${bar.event.note ? `\n[${bar.event.noteIndex}] ${bar.event.note}` : ''}`}
       </title>
-    </rect>
+    </BarShape>
   ));
 });
 
@@ -128,8 +210,8 @@ function TimelineChart({
   const axisLabelWidth = Math.max(...rangeLabels.map(label => estimateTextWidth(label, AXIS_FONT_SIZE, true)));
   const axisSize = vertical ? Math.max(48, axisLabelWidth + 24) : AXIS_HEIGHT;
   const laneSize = vertical
-    ? Math.min(MAX_LANE_WIDTH, Math.max(0, plot.width - axisSize) / lanes.length)
-    : Math.min(64, Math.max(30, 460 / lanes.length));
+    ? Math.min(getLaneWidthLimit(lanes), Math.max(0, plot.width - axisSize) / lanes.length)
+    : getLaneHeight(lanes);
   const laneGap = laneSize < 24 ? 2 : 6;
   const lanesSize = laneSize * lanes.length;
   const plotHeight = vertical ? plot.height : lanesSize + axisSize;
@@ -138,9 +220,7 @@ function TimelineChart({
   const lanesOffset = vertical ? axisSize : 0;
 
   // Turn "along the time axis / across the lanes" into x and y
-  const toRect = (along, across, length, breadth) => vertical
-    ? { x: across, y: along, width: breadth, height: length }
-    : { x: along, y: across, width: length, height: breadth };
+  const toRect = (along, across, length, breadth) => toBox(along, across, length, breadth, vertical);
   const toLine = (along, from, to) => vertical
     ? { x1: from, x2: to, y1: along, y2: along }
     : { x1: along, x2: along, y1: from, y2: to };
@@ -150,33 +230,30 @@ function TimelineChart({
     const breadth = laneSize - laneGap;
     if (scale <= 0 || breadth <= 0) return [];
 
-    return events.flatMap((event, index) => {
-      const from = Math.max(event.visualStart, view.min);
-      const to = Math.min(event.visualEnd, view.max);
-      if (from >= to) return [];
+    return events.flatMap((event) => {
+      const segments = dropSlivers(event.segments
+        .filter(({ from, to }) => from < view.max && to > view.min)
+        .map(({ from, to, left, right }) => ({
+          from: (Math.max(from, view.min) - view.min) * scale,
+          to: (Math.min(to, view.max) - view.min) * scale,
+          left: lanesOffset + event.lane * laneSize + left * breadth,
+          right: lanesOffset + event.lane * laneSize + right * breadth - (right < 1 && breadth > 8 ? 1 : 0),
+        })));
+      if (segments.length === 0) return [];
 
-      const start = (from - view.min) * scale;
-      const length = (to - from) * scale;
+      const start = segments[0].from;
+      const length = segments.at(-1).to - start;
       const drawnLength = Math.max(1, length > 4 ? length - 1 : length); // 1px gap between neighbors
-      const across = lanesOffset + event.lane * laneSize;
+      segments.at(-1).to = Math.max(segments.at(-1).from, start + drawnLength);
+      const left = Math.min(...segments.map(segment => segment.left));
+      const right = Math.max(...segments.map(segment => segment.right));
 
-      // The label goes in the middle of the part that can actually be seen
-      const [labelFrom, labelTo] = getUncoveredSpan(events, index, from, to);
-      const labelLength = (labelTo - labelFrom) * scale - 1;
-      const labelAlong = ((labelFrom + labelTo) / 2 - view.min) * scale - 0.5;
-      const labelAcross = across + breadth / 2;
-
-      return [vertical
-        ? {
-            event,
-            x: across, y: start, width: breadth, height: drawnLength,
-            labelX: labelAcross, labelY: labelAlong, lines: fitLabel(event, breadth, labelLength),
-          }
-        : {
-            event,
-            x: start, y: across, width: drawnLength, height: breadth,
-            labelX: labelAlong, labelY: labelAcross, lines: fitLabel(event, labelLength, breadth),
-          }];
+      return [{
+        event,
+        ...toBox(start, left, drawnLength, right - left, vertical),
+        outline: segments.length > 1 ? getOutline(segments, vertical) : null,
+        ...placeLabel(event, segments, vertical),
+      }];
     });
   }, [events, view.min, view.max, timeLength, laneSize, laneGap, lanesOffset, vertical]);
 
@@ -313,20 +390,22 @@ function TimelineChart({
   const badgeCenter = Math.min(timeLength - badgeHalf, Math.max(badgeHalf, (rulerStart + rulerEnd) / 2));
 
   const activeNames = ruler
-    ? events.filter(event => isActiveAt(event, ruler.unit)).map(event => `${lanes[event.lane].label} ${event.name}`)
+    ? events.filter(event => isActiveAt(event, ruler.unit)).map(event => `${lanes[event.lane].label ?? ''} ${event.name}`.trim())
     : [];
 
   return (
     <>
-      <LaneHeaders
-        lanes={lanes}
-        vertical={vertical}
-        laneSize={laneSize}
-        laneGap={laneGap}
-        offset={axisSize}
-        onHideLane={onHideLane}
-        onMoveLane={onMoveLane}
-      />
+      {lanes.some(lane => lane.label !== null) && (
+        <LaneHeaders
+          lanes={lanes}
+          vertical={vertical}
+          laneSize={laneSize}
+          laneGap={laneGap}
+          offset={axisSize}
+          onHideLane={onHideLane}
+          onMoveLane={onMoveLane}
+        />
+      )}
       <div
         ref={plotRef}
         className={`tl-plot${isZoomed ? ' tl-plot-zoomed' : ''}`}
@@ -420,14 +499,7 @@ function TimelineChart({
           {rulerVisible && (
             <g className="tl-ruler">
               {bars.filter(bar => isActiveAt(bar.event, ruler.unit)).map(bar => (
-                <rect
-                  key={bar.event.key}
-                  x={bar.x}
-                  y={bar.y}
-                  width={Math.max(2, bar.width)}
-                  height={Math.max(2, bar.height)}
-                  className="tl-active-bar"
-                />
+                <BarShape key={bar.event.key} bar={bar} minSize={2} className="tl-active-bar" />
               ))}
               <rect
                 x={vertical ? scaleBarAt - 2 - badgeWidth : badgeCenter - badgeWidth / 2}
