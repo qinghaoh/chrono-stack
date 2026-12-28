@@ -29,7 +29,7 @@ function RulerReadout({ events, lanes, ruler, resolution, theme, onUnpin }) {
       <div className="tl-readout-header">
         <span className="tl-readout-time">{formatTimeValue(ruler.unit, resolution)}</span>
         {ruler.pinned && (
-          <button className="layer-btn" onClick={onUnpin}>{t('unpin')}</button>
+          <button className="small-btn" onClick={onUnpin}>{t('unpin')}</button>
         )}
       </div>
       <dl className="tl-readout-list">
@@ -37,7 +37,7 @@ function RulerReadout({ events, lanes, ruler, resolution, theme, onUnpin }) {
           const laneEvents = active.filter(event => event.lane === i);
           return (
             <div key={lane.id} className={`tl-readout-lane${ruler.lane === i ? ' tl-readout-lane-hovered' : ''}`}>
-              <dt>{getLabelAt(lane, ruler.unit, resolution)}</dt>
+              {lane.label !== null && <dt>{getLabelAt(lane, ruler.unit, resolution)}</dt>}
               {laneEvents.length === 0 && <dd className="tl-readout-none">—</dd>}
               {laneEvents.map(event => (
                 <dd key={event.key}>

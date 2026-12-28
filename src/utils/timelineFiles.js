@@ -1,5 +1,4 @@
 import { CSV_COLUMNS, writeCsv } from './csv';
-import { UNCATEGORIZED } from './timelineParser';
 
 /**
  * Reading uploaded data files and writing downloads. Everything stays in the browser.
@@ -56,15 +55,14 @@ export function detectResolution(events) {
 }
 
 /**
- * Group events by category in the given order of layer ids. Layers of categories are
- * numbered by first appearance.
+ * Group events by category in the given order of category ids, which number the categories
+ * by first appearance
  */
-export function orderEvents(events, layerOrder) {
-  if (!layerOrder) return events;
-  const getCategory = event => event.category || UNCATEGORIZED;
-  const categories = [...new Set(events.map(getCategory))];
-  const places = new Map(layerOrder.map((id, place) => [categories[id], place]));
-  return [...events].sort((a, b) => places.get(getCategory(a)) - places.get(getCategory(b)));
+export function orderEvents(events, categoryOrder) {
+  if (!categoryOrder) return events;
+  const categories = [...new Set(events.map(event => event.category))];
+  const places = new Map(categoryOrder.map((id, place) => [categories[id], place]));
+  return [...events].sort((a, b) => places.get(a.category) - places.get(b.category));
 }
 
 export function toCsv(events) {

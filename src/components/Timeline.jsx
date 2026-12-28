@@ -1,10 +1,10 @@
 import { useMemo, useRef, useState } from 'react';
-import { UNCATEGORIZED, processEvents, getTimeRange, formatTimeValue, getCategoryLabels, getFootnotes } from '../utils/timelineParser';
-import { MAX_LANE_WIDTH, clampView, suggestOrientation, zoomView } from '../utils/timelineScale';
+import { processEvents, getTimeRange, formatTimeValue, getFootnotes } from '../utils/timelineParser';
+import { clampView, getLaneWidthLimit, suggestOrientation, zoomView } from '../utils/timelineScale';
 import { createChartSvg, renderPng } from '../utils/chartImage';
 import { saveFile } from '../utils/timelineFiles';
 import { useLanguage } from '../i18n/LanguageContext';
-import LayerPicker from './LayerPicker';
+import CategoryPicker from './CategoryPicker';
 import TimelineChart from './TimelineChart';
 import TimelineOverview from './TimelineOverview';
 import RulerReadout from './RulerReadout';
@@ -64,57 +64,46 @@ const THEMES = { atlas: ATLAS_THEME, colorful: COLORFUL_THEME, classic: CLASSIC_
 
 const ZOOM_STEP = 1.5;
 
-// More layers than this are chosen from a searchable menu instead of a row of checkboxes
-const MAX_LAYER_CHECKBOXES = 10;
+// More categories than this are chosen from a searchable menu instead of a row of checkboxes
+const MAX_CATEGORY_CHECKBOXES = 10;
 
 function Timeline({
-  events, title, resolution = 'year', orientation = 'auto', theme = 'atlas', layerOrder, onLayerOrderChange,
+  events, title, resolution = 'year', orientation = 'auto', theme = 'atlas', categoryOrder, onCategoryOrderChange,
 }) {
   const { t } = useLanguage();
   const frameRef = useRef(null);
   const [imageFailed, setImageFailed] = useState(false);
   const themeConfig = THEMES[theme];
 
-  // Colors belong to the event, so hiding a layer or zooming never repaints the others
-  const layeredEvents = useMemo(
-    () => processEvents(events).map((event, index) => ({ ...event, key: index, colorIndex: index })),
-    [events]
-  );
-  const categoryLabels = useMemo(() => getCategoryLabels(layeredEvents), [layeredEvents]);
+  // Colors belong to the event, so hiding a category or zooming never repaints the others
+  const { placedEvents, categoryList } = useMemo(() => {
+    const { events: placed, categories } = processEvents(events);
+    return {
+      placedEvents: placed.map((event, index) => ({ ...event, key: index, colorIndex: index })),
+      categoryList: categories,
+    };
+  }, [events]);
 
-  // Get all unique layers, in the order of the data (for auto-layering, use layer index; for fixed-layering, use category names)
-  const dataLayers = useMemo(() => {
-    if (categoryLabels.size > 0) {
-      return Array.from(categoryLabels.entries()).map(([id, { label, transitions }]) => ({
-        id,
-        label: label === UNCATEGORIZED ? t('uncategorized') : label,
-        transitions,
-      }));
-    }
-    const maxLayer = Math.max(...layeredEvents.map(e => e.layer), -1);
-    return Array.from({ length: maxLayer + 1 }, (_, i) => ({
-      id: i,
-      label: `${t('layer')} ${i + 1}`,
-      transitions: [],
-    }));
-  }, [layeredEvents, categoryLabels, t]);
+  // Data without any categories is a single one that needs no name
+  const dataCategories = useMemo(() => categoryList.map(category => ({
+    ...category,
+    label: category.label ?? (categoryList.length > 1 ? t('uncategorized') : null),
+  })), [categoryList, t]);
 
-  // The layers as arranged by the user. Automatic layers have no meaning of their own, so
-  // only categories can be arranged.
-  const canReorder = categoryLabels.size > 1;
-  const allLayers = useMemo(() => {
-    if (!layerOrder) return dataLayers;
-    const layerById = new Map(dataLayers.map(layer => [layer.id, layer]));
-    return layerOrder.map(id => layerById.get(id));
-  }, [dataLayers, layerOrder]);
+  // The categories as arranged by the user
+  const allCategories = useMemo(() => {
+    if (!categoryOrder) return dataCategories;
+    const categoryById = new Map(dataCategories.map(category => [category.id, category]));
+    return categoryOrder.map(id => categoryById.get(id));
+  }, [dataCategories, categoryOrder]);
   const startOrder = useMemo(() => {
     const starts = new Map();
-    layeredEvents.forEach(({ layer, start }) => starts.set(layer, Math.min(start, starts.get(layer) ?? Infinity)));
-    return dataLayers.map(layer => layer.id).sort((a, b) => starts.get(a) - starts.get(b));
-  }, [dataLayers, layeredEvents]);
-  const orderMode = !layerOrder ? 'data' : layerOrder.every((id, i) => id === startOrder[i]) ? 'start' : 'custom';
+    placedEvents.forEach(({ categoryId, start }) => starts.set(categoryId, Math.min(start, starts.get(categoryId) ?? Infinity)));
+    return dataCategories.map(category => category.id).sort((a, b) => starts.get(a) - starts.get(b));
+  }, [dataCategories, placedEvents]);
+  const orderMode = !categoryOrder ? 'data' : categoryOrder.every((id, i) => id === startOrder[i]) ? 'start' : 'custom';
 
-  const [visibleLayers, setVisibleLayers] = useState(() => new Set(allLayers.map(l => l.id)));
+  const [visibleCategories, setVisibleCategories] = useState(() => new Set(allCategories.map(category => category.id)));
   const [zoomedView, setZoomedView] = useState(null); // null = fit everything
   const [ruler, setRuler] = useState(null); // { unit, lane, pinned }
 
@@ -122,27 +111,28 @@ function Timeline({
   const [loadedEvents, setLoadedEvents] = useState(events);
   if (events !== loadedEvents) {
     setLoadedEvents(events);
-    setVisibleLayers(new Set(allLayers.map(l => l.id)));
+    setVisibleCategories(new Set(allCategories.map(category => category.id)));
     setZoomedView(null);
     setRuler(null);
   }
 
-  // Visible layers move up next to each other, so any two can be compared side by side
-  const lanes = useMemo(() => allLayers.filter(l => visibleLayers.has(l.id)), [allLayers, visibleLayers]);
+  // Visible categories move up next to each other, so any two can be compared side by side
+  const lanes = useMemo(() => allCategories.filter(category => visibleCategories.has(category.id)), [allCategories, visibleCategories]);
   const visibleEvents = useMemo(() => {
-    const laneByLayer = new Map(lanes.map((lane, i) => [lane.id, i]));
-    return layeredEvents
-      .filter(e => laneByLayer.has(e.layer))
-      .map(e => ({ ...e, lane: laneByLayer.get(e.layer) }))
+    const laneByCategory = new Map(lanes.map((lane, i) => [lane.id, i]));
+    return placedEvents
+      .filter(e => laneByCategory.has(e.categoryId))
+      .map(e => ({ ...e, lane: laneByCategory.get(e.categoryId) }))
       .sort((a, b) => a.lane - b.lane);
-  }, [layeredEvents, lanes]);
+  }, [placedEvents, lanes]);
 
   const fullRange = useMemo(() => getTimeRange(visibleEvents), [visibleEvents]);
   const footnotes = useMemo(() => getFootnotes(visibleEvents), [visibleEvents]);
   const suggestedOrientation = useMemo(
-    () => suggestOrientation(layeredEvents, getTimeRange(layeredEvents)),
-    [layeredEvents]
+    () => suggestOrientation(placedEvents, getTimeRange(placedEvents)),
+    [placedEvents]
   );
+  const isUnnamed = lanes.length === 1 && lanes[0].label === null;
   const vertical = (orientation === 'auto' ? suggestedOrientation : orientation) === 'vertical';
 
   const view = useMemo(() => clampView(zoomedView, fullRange), [zoomedView, fullRange]);
@@ -173,36 +163,36 @@ function Timeline({
     }
   };
 
-  const handleLayerToggle = (layerId) => {
-    setVisibleLayers(prev => {
+  const handleCategoryToggle = (categoryId) => {
+    setVisibleCategories(prev => {
       const newSet = new Set(prev);
-      if (newSet.has(layerId)) {
-        newSet.delete(layerId);
+      if (newSet.has(categoryId)) {
+        newSet.delete(categoryId);
       } else {
-        newSet.add(layerId);
+        newSet.add(categoryId);
       }
       return newSet;
     });
   };
 
   const changeOrder = (order) => {
-    onLayerOrderChange(order);
+    onCategoryOrderChange(order);
     setRuler(current => current && { ...current, lane: null });
   };
 
-  // Put a layer next to another one. Hidden layers keep their places.
-  const handleMoveLayer = (id, targetId, after) => {
-    const order = allLayers.map(layer => layer.id).filter(other => other !== id);
+  // Put a category next to another one. Hidden categories keep their places.
+  const handleMoveCategory = (id, targetId, after) => {
+    const order = allCategories.map(category => category.id).filter(other => other !== id);
     order.splice(order.indexOf(targetId) + (after ? 1 : 0), 0, id);
     changeOrder(order);
   };
 
   const handleSelectAll = () => {
-    setVisibleLayers(new Set(allLayers.map(l => l.id)));
+    setVisibleCategories(new Set(allCategories.map(category => category.id)));
   };
 
   const handleSelectNone = () => {
-    setVisibleLayers(new Set());
+    setVisibleCategories(new Set());
   };
 
   if (events.length === 0) {
@@ -213,55 +203,51 @@ function Timeline({
     );
   }
 
-  // Only show layer control if there are multiple layers
-  const showLayerControl = allLayers.length > 1;
-  const hasLayerMenu = allLayers.length > MAX_LAYER_CHECKBOXES;
+  // Only show category control if there are multiple categories
+  const showCategoryControl = allCategories.length > 1;
+  const hasCategoryMenu = allCategories.length > MAX_CATEGORY_CHECKBOXES;
 
   return (
     <div className="timeline-wrapper">
-      {showLayerControl && (
-        <div className="layer-control">
-          <div className="layer-control-header">
-            <span className="layer-control-title">{t('layers')}</span>
-            {(hasLayerMenu || canReorder) && (
-              <LayerPicker
-                layers={allLayers}
-                events={layeredEvents}
-                visibleLayers={visibleLayers}
-                label={hasLayerMenu ? undefined : t('arrange')}
-                onChange={setVisibleLayers}
-                onMove={canReorder ? handleMoveLayer : undefined}
-              />
-            )}
-            {canReorder && (
-              <label className="layer-order">
-                {t('order')}:
-                <select
-                  value={orderMode}
-                  onChange={e => changeOrder(e.target.value === 'start' ? startOrder : null)}
-                >
-                  <option value="data">{t('orderData')}</option>
-                  <option value="start">{t('orderStart')}</option>
-                  {orderMode === 'custom' && <option value="custom">{t('orderCustom')}</option>}
-                </select>
-              </label>
-            )}
-            <div className="layer-control-actions">
-              <button className="layer-btn" onClick={handleSelectAll}>{t('all')}</button>
-              <button className="layer-btn" onClick={handleSelectNone}>{t('none')}</button>
+      {showCategoryControl && (
+        <div className="category-control">
+          <div className="category-control-header">
+            <span className="category-control-title">{t('categories')}</span>
+            <CategoryPicker
+              categories={allCategories}
+              events={placedEvents}
+              visibleCategories={visibleCategories}
+              label={hasCategoryMenu ? undefined : t('arrange')}
+              onChange={setVisibleCategories}
+              onMove={handleMoveCategory}
+            />
+            <label className="category-order">
+              {t('order')}:
+              <select
+                value={orderMode}
+                onChange={e => changeOrder(e.target.value === 'start' ? startOrder : null)}
+              >
+                <option value="data">{t('orderData')}</option>
+                <option value="start">{t('orderStart')}</option>
+                {orderMode === 'custom' && <option value="custom">{t('orderCustom')}</option>}
+              </select>
+            </label>
+            <div className="category-control-actions">
+              <button className="small-btn" onClick={handleSelectAll}>{t('all')}</button>
+              <button className="small-btn" onClick={handleSelectNone}>{t('none')}</button>
             </div>
           </div>
-          {!hasLayerMenu && (
-            <div className="layer-control-list">
-              {allLayers.map((layer) => (
-                <label key={layer.id} className="layer-checkbox-label">
+          {!hasCategoryMenu && (
+            <div className="category-control-list">
+              {allCategories.map((category) => (
+                <label key={category.id} className="category-checkbox-label">
                   <input
                     type="checkbox"
-                    checked={visibleLayers.has(layer.id)}
-                    onChange={() => handleLayerToggle(layer.id)}
-                    className="layer-checkbox"
+                    checked={visibleCategories.has(category.id)}
+                    onChange={() => handleCategoryToggle(category.id)}
+                    className="category-checkbox"
                   />
-                  <span className="layer-name">{layer.label}</span>
+                  <span className="category-name">{category.label}</span>
                 </label>
               ))}
             </div>
@@ -271,23 +257,27 @@ function Timeline({
 
       {visibleEvents.length === 0 ? (
         <div className="timeline-empty">
-          {t('noLayersSelected')}
+          {t('noCategoriesSelected')}
         </div>
       ) : (
         <div className="timeline-container">
           <div className="tl-toolbar">
-            <button className="layer-btn" onClick={() => handleZoom(1 / ZOOM_STEP)} disabled={!isZoomed} aria-label={t('zoomOut')} title={t('zoomOut')}>−</button>
-            <button className="layer-btn" onClick={() => handleZoom(ZOOM_STEP)} aria-label={t('zoomIn')} title={t('zoomIn')}>+</button>
-            <button className="layer-btn" onClick={() => setZoomedView(null)} disabled={!isZoomed}>{t('fitAll')}</button>
+            <button className="small-btn" onClick={() => handleZoom(1 / ZOOM_STEP)} disabled={!isZoomed} aria-label={t('zoomOut')} title={t('zoomOut')}>−</button>
+            <button className="small-btn" onClick={() => handleZoom(ZOOM_STEP)} aria-label={t('zoomIn')} title={t('zoomIn')}>+</button>
+            <button className="small-btn" onClick={() => setZoomedView(null)} disabled={!isZoomed}>{t('fitAll')}</button>
             <span className="tl-range">{rangeText}</span>
             <span className="tl-hint" role="status">{imageFailed ? t('imageFailed') : t('zoomHint')}</span>
-            <button className="layer-btn" onClick={() => handleSaveImage('png')} title={t('saveImageHint')}>{t('savePng')}</button>
-            <button className="layer-btn" onClick={() => handleSaveImage('svg')} title={t('saveImageHint')}>{t('saveSvg')}</button>
+            <button className="small-btn" onClick={() => handleSaveImage('png')} title={t('saveImageHint')}>{t('savePng')}</button>
+            <button className="small-btn" onClick={() => handleSaveImage('svg')} title={t('saveImageHint')}>{t('saveSvg')}</button>
           </div>
 
           <div className={`tl-body ${vertical ? 'tl-vertical' : 'tl-horizontal'}`}>
             {/* With few categories, keep the readout next to the chart (150 = overview strip and axis) */}
-            <div className="tl-frame" ref={frameRef} style={vertical ? { maxWidth: lanes.length * MAX_LANE_WIDTH + 150 } : undefined}>
+            <div
+              className={`tl-frame${isUnnamed ? ' tl-unnamed' : ''}`}
+              ref={frameRef}
+              style={vertical ? { maxWidth: lanes.length * getLaneWidthLimit(lanes) + 150 } : undefined}
+            >
               {/* Remount on orientation change, so sizes measured for one are never used for the other */}
               <TimelineChart
                 key={vertical ? 'vertical' : 'horizontal'}
@@ -302,8 +292,8 @@ function Timeline({
                 ariaLabel={t('rulerLabel')}
                 onViewChange={handleViewChange}
                 onRulerChange={setRuler}
-                onHideLane={handleLayerToggle}
-                onMoveLane={canReorder ? handleMoveLayer : undefined}
+                onHideLane={handleCategoryToggle}
+                onMoveLane={handleMoveCategory}
               />
               <TimelineOverview
                 events={visibleEvents}

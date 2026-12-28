@@ -8,14 +8,14 @@ const DRAG_THRESHOLD = 3;
 const OverviewBars = memo(function OverviewBars({ events, laneCount, fullRange, vertical, length, breadth }) {
   const scale = length / (fullRange.max - fullRange.min);
   const laneSize = breadth / laneCount;
-  return events.map(event => {
-    const along = (event.visualStart - fullRange.min) * scale;
-    const size = Math.max(0.5, (event.visualEnd - event.visualStart) * scale);
-    const across = event.lane * laneSize + 0.5;
-    const thickness = Math.max(1, laneSize - 1);
+  return events.flatMap(event => event.segments.map(({ from, to, left, right }) => {
+    const along = (from - fullRange.min) * scale;
+    const size = Math.max(0.5, (to - from) * scale);
+    const across = event.lane * laneSize + 0.5 + left * (laneSize - 1);
+    const thickness = Math.max(1, (right - left) * (laneSize - 1));
     return (
       <rect
-        key={event.key}
+        key={`${event.key}-${from}`}
         x={vertical ? across : along}
         y={vertical ? along : across}
         width={vertical ? thickness : size}
@@ -23,7 +23,7 @@ const OverviewBars = memo(function OverviewBars({ events, laneCount, fullRange, 
         className={event.colorIndex % 2 ? 'tl-overview-bar-alt' : 'tl-overview-bar'}
       />
     );
-  });
+  }));
 });
 
 /**
