@@ -132,7 +132,7 @@ function copyHeader(header, origin) {
       fill: style.backgroundColor,
       ...(border > 0 && { stroke: style.borderTopColor, 'stroke-width': border }),
     }),
-    ...Array.from(header.children).flatMap(text => copyText(text, origin)),
+    ...Array.from(header.querySelectorAll('.tl-header-name, .tl-header-transition')).flatMap(text => copyText(text, origin)),
   ];
 }
 

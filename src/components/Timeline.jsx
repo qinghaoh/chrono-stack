@@ -4,6 +4,7 @@ import { MAX_LANE_WIDTH, clampView, suggestOrientation, zoomView } from '../util
 import { createChartSvg, renderPng } from '../utils/chartImage';
 import { saveFile } from '../utils/timelineFiles';
 import { useLanguage } from '../i18n/LanguageContext';
+import LayerPicker from './LayerPicker';
 import TimelineChart from './TimelineChart';
 import TimelineOverview from './TimelineOverview';
 import RulerReadout from './RulerReadout';
@@ -62,6 +63,9 @@ const CLASSIC_THEME = {
 const THEMES = { atlas: ATLAS_THEME, colorful: COLORFUL_THEME, classic: CLASSIC_THEME };
 
 const ZOOM_STEP = 1.5;
+
+// More layers than this are chosen from a searchable menu instead of a row of checkboxes
+const MAX_LAYER_CHECKBOXES = 10;
 
 function Timeline({ events, title, resolution = 'year', orientation = 'auto', theme = 'atlas' }) {
   const { t } = useLanguage();
@@ -181,6 +185,7 @@ function Timeline({ events, title, resolution = 'year', orientation = 'auto', th
 
   // Only show layer control if there are multiple layers
   const showLayerControl = allLayers.length > 1;
+  const hasLayerMenu = allLayers.length > MAX_LAYER_CHECKBOXES;
 
   return (
     <div className="timeline-wrapper">
@@ -188,24 +193,34 @@ function Timeline({ events, title, resolution = 'year', orientation = 'auto', th
         <div className="layer-control">
           <div className="layer-control-header">
             <span className="layer-control-title">{t('layers')}</span>
+            {hasLayerMenu && (
+              <LayerPicker
+                layers={allLayers}
+                events={layeredEvents}
+                visibleLayers={visibleLayers}
+                onChange={setVisibleLayers}
+              />
+            )}
             <div className="layer-control-actions">
               <button className="layer-btn" onClick={handleSelectAll}>{t('all')}</button>
               <button className="layer-btn" onClick={handleSelectNone}>{t('none')}</button>
             </div>
           </div>
-          <div className="layer-control-list">
-            {allLayers.map((layer) => (
-              <label key={layer.id} className="layer-checkbox-label">
-                <input
-                  type="checkbox"
-                  checked={visibleLayers.has(layer.id)}
-                  onChange={() => handleLayerToggle(layer.id)}
-                  className="layer-checkbox"
-                />
-                <span className="layer-name">{layer.label}</span>
-              </label>
-            ))}
-          </div>
+          {!hasLayerMenu && (
+            <div className="layer-control-list">
+              {allLayers.map((layer) => (
+                <label key={layer.id} className="layer-checkbox-label">
+                  <input
+                    type="checkbox"
+                    checked={visibleLayers.has(layer.id)}
+                    onChange={() => handleLayerToggle(layer.id)}
+                    className="layer-checkbox"
+                  />
+                  <span className="layer-name">{layer.label}</span>
+                </label>
+              ))}
+            </div>
+          )}
         </div>
       )}
 
@@ -242,6 +257,7 @@ function Timeline({ events, title, resolution = 'year', orientation = 'auto', th
                 ariaLabel={t('rulerLabel')}
                 onViewChange={handleViewChange}
                 onRulerChange={setRuler}
+                onHideLane={handleLayerToggle}
               />
               <TimelineOverview
                 events={visibleEvents}
