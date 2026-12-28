@@ -15,6 +15,30 @@ export const translations = {
     keyboardHint: 'Tip: Press',
     toVisualize: 'to visualize',
 
+    // Upload and Download
+    uploadButton: 'Upload File',
+    downloadCsv: 'Download CSV',
+    downloadText: 'Download Text',
+    dropHint: 'You can also drop a CSV or text file anywhere on this page. Files stay on your computer.',
+    dropHere: 'Drop the file to load it',
+    fileLoaded: (name, count) => `Loaded ${count.toLocaleString('en')} ${count === 1 ? 'entry' : 'entries'} from ${name}.`,
+    fileEncoding: (encoding) => `The file is not in UTF-8, so it was read as ${encoding.toUpperCase()}. If the names look wrong, save it again as “CSV UTF-8”.`,
+    fileNoEntries: (name) => `No entries could be read from ${name}, so nothing was changed.`,
+    fileIsExcel: (name) => `${name} is an Excel workbook. In Excel, use Save As and choose “CSV UTF-8”, then upload that file.`,
+    fileTooLarge: (name) => `${name} is larger than 10 MB.`,
+    fileUnreadable: (name) => `${name} is not a text file that can be read.`,
+    textReplaced: (count) => `Commas and | separate entries in the text format, so they were changed to ， and ｜ in ${count.toLocaleString('en')} ${count === 1 ? 'place' : 'places'}. The CSV download keeps them.`,
+    problemsTitle: (count) => `${count.toLocaleString('en')} ${count === 1 ? 'entry was' : 'entries were'} left out`,
+    problemLine: (line) => `Line ${line}`,
+    problemReasons: {
+      format: 'not in a known format',
+      name: 'has no name',
+      dates: 'start or end is not a date',
+      order: 'ends before it starts',
+    },
+    problemsMore: (count) => `and ${count.toLocaleString('en')} more`,
+    csvHint: 'CSV columns:',
+
     // Data formats and sample input, by resolution
     formats: {
       year: 'Name:2020 - 2021',
@@ -57,6 +81,7 @@ export const translations = {
     layer: 'Layer',
     all: 'All',
     none: 'None',
+    uncategorized: 'Uncategorized',
 
     // Zoom and Ruler
     zoomIn: 'Zoom in',
@@ -67,6 +92,12 @@ export const translations = {
     rulerLabel: 'Time ruler',
     rulerHint: 'Point at the chart to see what every category contains at that moment. Click to pin it, or use the arrow keys to step.',
     unpin: 'Unpin',
+
+    // Chart Image
+    savePng: 'Save PNG',
+    saveSvg: 'Save SVG',
+    saveImageHint: 'Save the chart as shown, with the current zoom and layers',
+    imageFailed: 'The image could not be created. Try SVG, or show fewer layers.',
 
     // Examples
     examplesAutoTitle: 'Example Datasets - Auto Layering',
@@ -117,6 +148,30 @@ export const translations = {
     keyboardHint: '提示：按',
     toVisualize: '來產生',
 
+    // Upload and Download
+    uploadButton: '上傳檔案',
+    downloadCsv: '下載 CSV',
+    downloadText: '下載文字檔',
+    dropHint: '也可以把 CSV 或文字檔拖放到頁面任何地方。檔案只留在您的電腦上。',
+    dropHere: '放開以載入檔案',
+    fileLoaded: (name, count) => `已從 ${name} 載入 ${count.toLocaleString('en')} 筆。`,
+    fileEncoding: (encoding) => `檔案不是 UTF-8 編碼，已按 ${encoding.toUpperCase()} 讀取。如果名稱顯示不正確，請另存為「CSV UTF-8」。`,
+    fileNoEntries: (name) => `無法從 ${name} 讀取任何資料，因此沒有變更。`,
+    fileIsExcel: (name) => `${name} 是 Excel 活頁簿。請在 Excel 中另存新檔，選擇「CSV UTF-8」，再上傳該檔案。`,
+    fileTooLarge: (name) => `${name} 超過 10 MB。`,
+    fileUnreadable: (name) => `${name} 不是可以讀取的文字檔。`,
+    textReplaced: (count) => `文字格式以逗號和 | 分隔資料，因此有 ${count.toLocaleString('en')} 處改成了「，」和「｜」。下載 CSV 可保留原樣。`,
+    problemsTitle: (count) => `有 ${count.toLocaleString('en')} 筆未能使用`,
+    problemLine: (line) => `第 ${line} 行`,
+    problemReasons: {
+      format: '格式無法辨認',
+      name: '沒有名稱',
+      dates: '開始或結束不是日期',
+      order: '結束早於開始',
+    },
+    problemsMore: (count) => `另有 ${count.toLocaleString('en')} 筆`,
+    csvHint: 'CSV 欄位：',
+
     // Data formats and sample input, by resolution
     formats: {
       year: '名稱:2020 - 2021',
@@ -159,6 +214,7 @@ export const translations = {
     layer: '層',
     all: '全選',
     none: '全不選',
+    uncategorized: '未分類',
 
     // Zoom and Ruler
     zoomIn: '放大',
@@ -169,6 +225,12 @@ export const translations = {
     rulerLabel: '時間標尺',
     rulerHint: '將游標移到圖表上，即可對照各類別在同一時間的內容。點一下可固定，也可用方向鍵逐格移動。',
     unpin: '取消固定',
+
+    // Chart Image
+    savePng: '儲存 PNG',
+    saveSvg: '儲存 SVG',
+    saveImageHint: '按目前的縮放和圖層儲存圖表',
+    imageFailed: '無法產生圖片。請改用 SVG，或減少顯示的圖層。',
 
     // Examples
     examplesAutoTitle: '範例數據集 - 自動分層',
@@ -219,6 +281,30 @@ export const translations = {
     keyboardHint: '提示：按',
     toVisualize: '来生成',
 
+    // Upload and Download
+    uploadButton: '上传文件',
+    downloadCsv: '下载 CSV',
+    downloadText: '下载文本',
+    dropHint: '也可以把 CSV 或文本文件拖放到页面任何地方。文件只留在您的电脑上。',
+    dropHere: '松开以载入文件',
+    fileLoaded: (name, count) => `已从 ${name} 载入 ${count.toLocaleString('en')} 条。`,
+    fileEncoding: (encoding) => `文件不是 UTF-8 编码，已按 ${encoding.toUpperCase()} 读取。如果名称显示不正确，请另存为“CSV UTF-8”。`,
+    fileNoEntries: (name) => `无法从 ${name} 读取任何数据，因此没有更改。`,
+    fileIsExcel: (name) => `${name} 是 Excel 工作簿。请在 Excel 中另存为“CSV UTF-8”，再上传该文件。`,
+    fileTooLarge: (name) => `${name} 超过 10 MB。`,
+    fileUnreadable: (name) => `${name} 不是可以读取的文本文件。`,
+    textReplaced: (count) => `文本格式以逗号和 | 分隔数据，因此有 ${count.toLocaleString('en')} 处改成了“，”和“｜”。下载 CSV 可保留原样。`,
+    problemsTitle: (count) => `有 ${count.toLocaleString('en')} 条未能使用`,
+    problemLine: (line) => `第 ${line} 行`,
+    problemReasons: {
+      format: '格式无法识别',
+      name: '没有名称',
+      dates: '开始或结束不是日期',
+      order: '结束早于开始',
+    },
+    problemsMore: (count) => `另有 ${count.toLocaleString('en')} 条`,
+    csvHint: 'CSV 列：',
+
     // Data formats and sample input, by resolution
     formats: {
       year: '名称:2020 - 2021',
@@ -261,6 +347,7 @@ export const translations = {
     layer: '层',
     all: '全选',
     none: '全不选',
+    uncategorized: '未分类',
 
     // Zoom and Ruler
     zoomIn: '放大',
@@ -271,6 +358,12 @@ export const translations = {
     rulerLabel: '时间标尺',
     rulerHint: '将鼠标移到图表上，即可对照各类别在同一时间的内容。点击可固定，也可用方向键逐格移动。',
     unpin: '取消固定',
+
+    // Chart Image
+    savePng: '保存 PNG',
+    saveSvg: '保存 SVG',
+    saveImageHint: '按当前的缩放和图层保存图表',
+    imageFailed: '无法生成图片。请改用 SVG，或减少显示的图层。',
 
     // Examples
     examplesAutoTitle: '示例数据集 - 自动分层',

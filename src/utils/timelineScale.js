@@ -181,14 +181,18 @@ function fitName(name, { startStr, endStr }, room, height) {
 }
 
 /**
- * Pick the most detailed label that fits a bar, as lines of { name?, date?, size }.
+ * Pick the most detailed label that fits a bar, as lines of { name?, noteRef?, date?, size }.
  * Falls back from name and dates, to the name only, to nothing.
  */
 export function fitLabel(event, width, height) {
   const room = width - 8;
-  const nameWithNote = event.noteIndex ? `${event.name} [${event.noteIndex}]` : event.name;
+  if (event.noteIndex) {
+    const noteRef = ` [${event.noteIndex}]`;
+    const lines = fitName(event.name + noteRef, event, room, height);
+    if (lines) return [{ ...lines[0], name: event.name, noteRef }, ...lines.slice(1)];
+  }
 
-  const lines = fitName(nameWithNote, event, room, height) || fitName(event.name, event, room, height);
+  const lines = fitName(event.name, event, room, height);
   if (lines) return lines;
   if (height >= 14 && room >= 40) return [{ name: truncateToWidth(event.name, 12, room), size: 12 }];
   return [];

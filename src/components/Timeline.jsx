@@ -1,6 +1,8 @@
-import { useMemo, useState } from 'react';
-import { processEvents, getTimeRange, formatTimeValue, getCategoryLabels, getFootnotes } from '../utils/timelineParser';
+import { useMemo, useRef, useState } from 'react';
+import { UNCATEGORIZED, processEvents, getTimeRange, formatTimeValue, getCategoryLabels, getFootnotes } from '../utils/timelineParser';
 import { MAX_LANE_WIDTH, clampView, suggestOrientation, zoomView } from '../utils/timelineScale';
+import { createChartSvg, renderPng } from '../utils/chartImage';
+import { saveFile } from '../utils/timelineFiles';
 import { useLanguage } from '../i18n/LanguageContext';
 import TimelineChart from './TimelineChart';
 import TimelineOverview from './TimelineOverview';
@@ -61,8 +63,10 @@ const THEMES = { atlas: ATLAS_THEME, colorful: COLORFUL_THEME, classic: CLASSIC_
 
 const ZOOM_STEP = 1.5;
 
-function Timeline({ events, resolution = 'year', orientation = 'auto', theme = 'atlas' }) {
+function Timeline({ events, title, resolution = 'year', orientation = 'auto', theme = 'atlas' }) {
   const { t } = useLanguage();
+  const frameRef = useRef(null);
+  const [imageFailed, setImageFailed] = useState(false);
   const themeConfig = THEMES[theme];
 
   // Colors belong to the event, so hiding a layer or zooming never repaints the others
@@ -75,7 +79,11 @@ function Timeline({ events, resolution = 'year', orientation = 'auto', theme = '
   // Get all unique layers (for auto-layering, use layer index; for fixed-layering, use category names)
   const allLayers = useMemo(() => {
     if (categoryLabels.size > 0) {
-      return Array.from(categoryLabels.entries()).map(([id, { label, transitions }]) => ({ id, label, transitions }));
+      return Array.from(categoryLabels.entries()).map(([id, { label, transitions }]) => ({
+        id,
+        label: label === UNCATEGORIZED ? t('uncategorized') : label,
+        transitions,
+      }));
     }
     const maxLayer = Math.max(...layeredEvents.map(e => e.layer), -1);
     return Array.from({ length: maxLayer + 1 }, (_, i) => ({
@@ -128,6 +136,19 @@ function Timeline({ events, resolution = 'year', orientation = 'auto', theme = '
   const handleZoom = (factor) => {
     const anchor = ruler?.pinned ? ruler.unit + 0.5 : undefined;
     handleViewChange(current => zoomView(current, fullRange, factor, anchor));
+  };
+
+  const rangeText = `${formatTimeValue(Math.floor(view.min), resolution)} – ${formatTimeValue(Math.ceil(view.max) - 1, resolution)}`;
+
+  const handleSaveImage = async (format) => {
+    const image = createChartSvg(frameRef.current, { title, subtitle: rangeText });
+    try {
+      if (format === 'svg') saveFile(`${title}.svg`, image.svg, 'image/svg+xml');
+      else saveFile(`${title}.png`, await renderPng(image), 'image/png');
+      setImageFailed(false);
+    } catch {
+      setImageFailed(true);
+    }
   };
 
   const handleLayerToggle = (layerId) => {
@@ -198,15 +219,15 @@ function Timeline({ events, resolution = 'year', orientation = 'auto', theme = '
             <button className="layer-btn" onClick={() => handleZoom(1 / ZOOM_STEP)} disabled={!isZoomed} aria-label={t('zoomOut')} title={t('zoomOut')}>−</button>
             <button className="layer-btn" onClick={() => handleZoom(ZOOM_STEP)} aria-label={t('zoomIn')} title={t('zoomIn')}>+</button>
             <button className="layer-btn" onClick={() => setZoomedView(null)} disabled={!isZoomed}>{t('fitAll')}</button>
-            <span className="tl-range">
-              {formatTimeValue(Math.floor(view.min), resolution)} – {formatTimeValue(Math.ceil(view.max) - 1, resolution)}
-            </span>
-            <span className="tl-hint">{t('zoomHint')}</span>
+            <span className="tl-range">{rangeText}</span>
+            <span className="tl-hint" role="status">{imageFailed ? t('imageFailed') : t('zoomHint')}</span>
+            <button className="layer-btn" onClick={() => handleSaveImage('png')} title={t('saveImageHint')}>{t('savePng')}</button>
+            <button className="layer-btn" onClick={() => handleSaveImage('svg')} title={t('saveImageHint')}>{t('saveSvg')}</button>
           </div>
 
           <div className={`tl-body ${vertical ? 'tl-vertical' : 'tl-horizontal'}`}>
             {/* With few categories, keep the readout next to the chart (150 = overview strip and axis) */}
-            <div className="tl-frame" style={vertical ? { maxWidth: lanes.length * MAX_LANE_WIDTH + 150 } : undefined}>
+            <div className="tl-frame" ref={frameRef} style={vertical ? { maxWidth: lanes.length * MAX_LANE_WIDTH + 150 } : undefined}>
               {/* Remount on orientation change, so sizes measured for one are never used for the other */}
               <TimelineChart
                 key={vertical ? 'vertical' : 'horizontal'}

@@ -13,6 +13,7 @@ A simple, interactive web application for visualizing historical events on a tim
 - **Time Ruler**: Point at any moment to see what every category contains at that time
 - **Zoom and Pan**: Enlarge any range with the overview strip, the mouse wheel or the keyboard
 - **Horizontal or Vertical**: `Auto` picks a vertical time axis for dense data, where names fit much sooner
+- **Upload and Download**: Load and save data as CSV or text, and save the chart as PNG or SVG, all in the browser
 - **Rich Example Datasets**: Pre-loaded examples for both layering modes and all resolutions
 - **Keyboard Shortcuts**: Press `Ctrl + Enter` to quickly visualize your timeline
 
@@ -87,6 +88,31 @@ Meanwhile supports three time resolutions:
 - **Day**: `Name:2020-01-15 - 2021-03-20`
 
 Events that end before they start are skipped. Write BC years as negative numbers: `Bronze Age:-3300 - -1200`.
+
+### Uploading and Downloading Data
+
+Use **Upload File**, or drop a file anywhere on the page. Text files in the formats above and CSV files both work, and CSV can also be typed or pasted into the text box. Files are read in the browser and never sent anywhere.
+
+A CSV file has one entry per row:
+
+```csv
+category,name,start,end,note
+邠寧節度使{885:靜難軍節度使},李傀,760,760,遙領
+邠寧節度使,桑如珪,760,760,
+成德節度使,李寶臣,762,781,
+```
+
+- `category` and `note` are optional. The heading can also be in Chinese (`類別,名稱,開始,結束,備註`).
+- To rename a category at some year, write `{year:New name}` after it on any one of its rows.
+- Dates are `2020`, `2020-01` or `2020-01-15` (`2020/1/15` also works). The resolution is set from the dates in the file.
+- Entries that can't be used are listed under the text box with their line numbers.
+- Excel workbooks (`.xlsx`) can't be read. Save them as "CSV UTF-8" first. Note that Excel turns months such as `2020-01` into `Jan-20` unless the cells are formatted as text.
+
+**Download CSV** opens directly in Excel. **Download Text** writes the compact format, one category per line. Commas and `|` separate entries there, so inside names and notes they are replaced by `，` and `｜`.
+
+### Saving the Chart
+
+**Save PNG** and **Save SVG** above the chart save it as shown, with the current zoom, the selected layers and a pinned ruler. The title is the name of the uploaded file or example. Footnotes are not included.
 
 ### Comparing and Zooming
 

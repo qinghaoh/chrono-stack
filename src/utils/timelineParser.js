@@ -1,6 +1,8 @@
+import { readCsv } from './csv';
+
 /**
- * Parse timeline data from text format
- * Format depends on resolution and layering mode:
+ * Timeline data is either a CSV table (see csv.js) or text.
+ * The text format depends on resolution and layering mode:
  *
  * Auto-layering (overlaps determine layers):
  * - Year: "Name:2020 - 2021"
@@ -15,6 +17,9 @@
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
+// Label of the lane for entries without a category, when others have one
+export const UNCATEGORIZED = 'Uncategorized';
+
 /**
  * Days since 1970-01-01. Uses UTC so the local time zone can't shift a date.
  */
@@ -25,44 +30,21 @@ function toDayNumber(year, monthIndex, day) {
 }
 
 /**
- * Convert time value to numeric representation based on resolution
+ * Convert "YYYY", "YYYY-MM" or "YYYY-MM-DD" to a number of time units, or NaN if it is
+ * not a real date. Parts finer than the resolution are dropped, missing ones are the first.
  */
 function parseTimeValue(value, resolution) {
-  value = value.trim();
+  const match = value.match(/^(-?\d+)(?:-(\d{1,2}))?(?:-(\d{1,2}))?$/);
+  if (!match) return NaN;
 
-  switch (resolution) {
-    case 'year':
-      // Year: just the integer value
-      return parseInt(value, 10);
+  const [year, month, day] = [match[1], match[2] ?? 1, match[3] ?? 1].map(Number);
+  if (month < 1 || month > 12) return NaN;
+  const daysInMonth = toDayNumber(year, month, 1) - toDayNumber(year, month - 1, 1);
+  if (day < 1 || day > daysInMonth) return NaN;
 
-    case 'month': {
-      // Month: "YYYY-MM" -> convert to months since year 0
-      const monthMatch = value.match(/^(\d+)-(\d{1,2})$/);
-      if (monthMatch) {
-        const year = parseInt(monthMatch[1], 10);
-        const month = parseInt(monthMatch[2], 10);
-        return year * 12 + (month - 1);
-      }
-      // Fallback: January of the given year
-      return parseInt(value, 10) * 12;
-    }
-
-    case 'day': {
-      // Day: "YYYY-MM-DD" -> convert to days since epoch
-      const dayMatch = value.match(/^(\d+)-(\d{1,2})-(\d{1,2})$/);
-      if (dayMatch) {
-        const year = parseInt(dayMatch[1], 10);
-        const month = parseInt(dayMatch[2], 10) - 1; // JS months are 0-indexed
-        const day = parseInt(dayMatch[3], 10);
-        return toDayNumber(year, month, day);
-      }
-      // Fallback: January 1st of the given year
-      return toDayNumber(parseInt(value, 10), 0, 1);
-    }
-
-    default:
-      return parseInt(value, 10);
-  }
+  if (resolution === 'month') return year * 12 + (month - 1);
+  if (resolution === 'day') return toDayNumber(year, month - 1, day);
+  return year;
 }
 
 /**
@@ -108,105 +90,104 @@ export function unitToYear(unit, resolution) {
   return Math.floor(unit);
 }
 
-// "Name:Start - End" with an optional "{note}". The spaced separator is tried first,
-// because months and days contain hyphens themselves (2024-01 - 2024-03).
-const ENTRY_PATTERNS = [
-  /^(.+?):([^{]+?)\s+-\s+([^{]+?)(?:\{(.+?)\})?$/,
-  /^(.+?):(.+?)\s*-\s*([^{]+?)(?:\{(.+?)\})?$/,
-];
+// "Name:Start - End" with an optional "{note}"
+const DATE = String.raw`-?\d+(?:[-/]\d{1,2}){0,2}`;
+const ENTRY_PATTERN = new RegExp(String.raw`^(.+):\s*(${DATE})\s*-\s*(${DATE})\s*(?:\{(.*)\})?$`);
 
 /**
- * Parse one entry into an event, or null if it is malformed or ends before it starts
+ * Split text into entries: [{ line, text, category, name, start, end, note }].
+ * Fields are missing from entries that are malformed.
  */
-function parseEntry(entry, category, resolution) {
-  const match = entry.match(ENTRY_PATTERNS[0]) || entry.match(ENTRY_PATTERNS[1]);
-  if (!match) return null;
-
-  const [, name, startStr, endStr, note] = match;
-  const start = parseTimeValue(startStr, resolution);
-  const end = parseTimeValue(endStr, resolution);
-  if (isNaN(start) || isNaN(end) || end < start) return null;
-
-  return {
-    name: name.trim(),
-    category,
-    start,
-    end,
-    startStr: startStr.trim(),
-    endStr: endStr.trim(),
-    note: note ? note.trim() : null,
+function readText(input) {
+  const splitCategory = (text) => {
+    const pipeIndex = text.indexOf('|');
+    return pipeIndex < 0
+      ? ['', text.trim()]
+      : [text.substring(0, pipeIndex).trim(), text.substring(pipeIndex + 1).trim()];
   };
-}
 
-export function parseTimelineData(input, resolution = 'year') {
-  if (!input || typeof input !== 'string') {
-    return [];
-  }
+  const lines = input.split('\n').map((text, i) => ({ text, line: i + 1 }));
 
-  const events = [];
-
-  // Check if input uses the new compact format (lines with Category|entries)
-  // New format: each line is "Category|Name1:Start-End,Name2:Start-End,..."
-  const lines = input.split('\n').map(l => l.trim()).filter(l => l);
-
-  // Detect format: if a line starts with "Category|" followed by entries without "|" in them
-  const isCompactFormat = lines.some(line => {
-    if (!line.includes('|')) return false;
-    const pipeIndex = line.indexOf('|');
-    const afterPipe = line.substring(pipeIndex + 1);
-    // In compact format, entries after | don't contain |
-    // In old format, each comma-separated entry might have its own |
-    const entries = afterPipe.split(',');
-    return entries.length > 1 && entries.slice(1).every(e => !e.includes('|'));
+  // Compact format: "Category|Entry1,Entry2,..." with one category per line.
+  // Otherwise each entry has its own category: "Category|Entry1,Category|Entry2,..."
+  const isCompactFormat = lines.some(({ text }) => {
+    const parts = text.split('|');
+    return parts.length === 2 && parts[1].includes(',');
   });
 
-  if (isCompactFormat) {
-    // New compact format: Category|Entry1,Entry2,Entry3 (one category per line)
-    for (const line of lines) {
-      let category = null;
-      let entriesStr = line;
+  return lines.flatMap(({ text, line }) => {
+    const [lineCategory, content] = isCompactFormat ? splitCategory(text) : ['', text];
+    return content.split(',').map(entry => entry.trim()).filter(entry => entry).map(entry => {
+      const [category, body] = isCompactFormat ? [lineCategory, entry] : splitCategory(entry);
+      const [, name, start, end, note] = body.match(ENTRY_PATTERN) ?? [];
+      return { line, text: entry, category, name, start, end, note };
+    });
+  });
+}
 
-      if (line.includes('|')) {
-        const pipeIndex = line.indexOf('|');
-        category = line.substring(0, pipeIndex).trim();
-        entriesStr = line.substring(pipeIndex + 1).trim();
-      }
-
-      const entries = entriesStr.split(',').map(e => e.trim()).filter(e => e);
-
-      for (const entry of entries) {
-        const event = parseEntry(entry, category, resolution);
-        if (event) events.push(event);
-      }
-    }
-  } else {
-    // Old format: Category|Name:Start - End,Category|Name:Start - End,...
-    const allEntries = input.split(',').map(e => e.trim()).filter(e => e);
-
-    for (const entry of allEntries) {
-      let category = null;
-      let entryWithoutCategory = entry;
-
-      if (entry.includes('|')) {
-        const pipeIndex = entry.indexOf('|');
-        category = entry.substring(0, pipeIndex).trim();
-        entryWithoutCategory = entry.substring(pipeIndex + 1).trim();
-      }
-
-      const event = parseEntry(entryWithoutCategory, category, resolution);
-      if (event) events.push(event);
-    }
+/**
+ * In a table, a rename such as "邠寧{885:靜難軍}" may be on any row of its category.
+ * Give every row of the category all of its renames.
+ */
+function shareTransitions(entries) {
+  const transitionsByName = new Map();
+  for (const { category } of entries) {
+    const { baseName, transitions } = parseCategoryWithTransitions(category);
+    if (!transitionsByName.has(baseName)) transitionsByName.set(baseName, new Set());
+    transitions.forEach(({ year, name }) => transitionsByName.get(baseName).add(`{${year}:${name}}`));
   }
+  return entries.map(entry => {
+    const { baseName } = parseCategoryWithTransitions(entry.category);
+    return { ...entry, category: baseName && baseName + [...transitionsByName.get(baseName)].join('') };
+  });
+}
 
-  // Assign note indices to events that have notes
+/**
+ * Write dates one way: "2024/1/5" becomes "2024-01-05"
+ */
+function normalizeDate(value) {
+  return value.replaceAll('/', '-').replace(/(?<=\d)-(?=\d(-|$))/g, '-0');
+}
+
+/**
+ * Parse timeline data. Entries that can't be used are returned as problems:
+ * [{ line, text, reason: 'format' | 'name' | 'dates' | 'order' }]
+ */
+export function parseTimelineData(input, resolution = 'year') {
+  const table = readCsv(input);
+  const entries = table ? shareTransitions(table) : readText(input);
+  const events = [];
+  const problems = [];
   let noteIndex = 1;
-  for (const event of events) {
-    if (event.note) {
-      event.noteIndex = noteIndex++;
+
+  for (const { line, text, category, name, start, end, note } of entries) {
+    if (!name) {
+      problems.push({ line, text, reason: table ? 'name' : 'format' });
+      continue;
+    }
+
+    const [startStr, endStr] = [start, end].map(normalizeDate);
+    const startTime = parseTimeValue(startStr, resolution);
+    const endTime = parseTimeValue(endStr, resolution);
+    if (isNaN(startTime) || isNaN(endTime)) {
+      problems.push({ line, text, reason: 'dates' });
+    } else if (endTime < startTime) {
+      problems.push({ line, text, reason: 'order' });
+    } else {
+      events.push({
+        name: name.trim(),
+        category: category || null,
+        start: startTime,
+        end: endTime,
+        startStr,
+        endStr,
+        note: note?.trim() || null,
+        ...(note?.trim() && { noteIndex: noteIndex++ }),
+      });
     }
   }
 
-  return events;
+  return { events, problems };
 }
 
 /**
@@ -274,7 +255,7 @@ function calculateFixedLayers(events) {
   const categoryParsed = new Map(); // Store parsed category info
 
   for (const event of events) {
-    const cat = event.category || 'Uncategorized';
+    const cat = event.category || UNCATEGORIZED;
     if (!categoryMap.has(cat)) {
       categoryMap.set(cat, []);
       categoryOrder.push(cat);
@@ -335,7 +316,7 @@ function parseCategoryWithTransitions(categoryStr) {
   let baseName = categoryStr;
 
   // Extract all {year:name} patterns
-  const transitionPattern = /\{(\d+):([^}]+)\}/g;
+  const transitionPattern = /\{(-?\d+):([^}]+)\}/g;
   let match;
 
   while ((match = transitionPattern.exec(categoryStr)) !== null) {
