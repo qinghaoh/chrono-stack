@@ -17,6 +17,12 @@ import './App.css';
 const defaultData = examples.year[0].data;
 const allExamples = Object.values(examples).flat();
 
+// Larger examples by year, each in a file that is loaded once the page is shown
+const exampleFiles = [
+  { labelKey: 'exampleSpringAutumn', load: () => import('./data/chunqiu-zhanguo.txt?raw') },
+  { labelKey: 'exampleTangCircuits', load: () => import('./data/jiedushi.txt?raw') },
+];
+
 // categoryOrder: ids of the categories as arranged by the user, or null for the order of the data
 const readData = (text, resolution) => ({ text, ...parseTimelineData(text, resolution), categoryOrder: null });
 
@@ -31,6 +37,7 @@ function App() {
   const [uploaded, setUploaded] = useState(null); // { name, text }
   const [messages, setMessages] = useState([]); // [{ key, args, isError }]
   const [isDropping, setIsDropping] = useState(false);
+  const [largeExamples, setLargeExamples] = useState([]);
   const fileInputRef = useRef(null);
 
   // Data without a title is named after its example or file, for as long as it is unchanged
@@ -90,6 +97,12 @@ function App() {
     const types = ['dragover', 'dragleave', 'drop'];
     types.forEach(type => window.addEventListener(type, listener));
     return () => types.forEach(type => window.removeEventListener(type, listener));
+  }, []);
+
+  // The page works without these, so one that can't be loaded is only left out
+  useEffect(() => {
+    Promise.allSettled(exampleFiles.map(async ({ labelKey, load }) => ({ labelKey, data: (await load()).default })))
+      .then(results => setLargeExamples(results.flatMap(({ value }) => value ?? [])));
   }, []);
 
   // Downloads hold what is in the text box, so bring the chart up to date with it first
@@ -225,7 +238,7 @@ function App() {
           <h2 className="ornament-heading">{t('examplesTitle')}</h2>
           <p className="examples-hint">{t('examplesHint')}</p>
           <div className="example-cards">
-            {examples[resolution].map(({ labelKey, data: text }) => (
+            {[...examples[resolution], ...(resolution === 'year' ? largeExamples : [])].map(({ labelKey, data: text }) => (
               <ExampleCard
                 key={labelKey}
                 name={t(labelKey)}

@@ -448,7 +448,7 @@ code {
 }
 
 .example-card {
-  flex: 0 1 260px;
+  flex: 0 1 240px;
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
