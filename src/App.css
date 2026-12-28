@@ -322,10 +322,12 @@
   align-items: center;
   justify-content: center;
   gap: 0.45rem;
+  padding: 0.45rem 1.1rem;
   font-size: 1rem;
   color: var(--ink);
-  background: none;
-  border: 0;
+  background: var(--sheet);
+  border: 1px solid var(--line);
+  border-radius: 999px;
   cursor: pointer;
   transition: background-color 0.2s, color 0.2s, filter 0.2s, transform 0.2s;
 }
@@ -335,20 +337,17 @@
   cursor: default;
 }
 
-/* The one main action, as a printed label */
-.btn-primary {
-  padding: 0.1rem 1rem;
-  font-family: var(--font-display);
-  font-size: 1.25rem;
-  color: var(--on-accent);
-  border: 13px solid transparent;
-  border-image: var(--label-frame) 13 fill;
+.btn:hover:not(:disabled) {
+  background: var(--tint);
+  border-color: var(--rule);
 }
 
-:lang(zh) .btn-primary {
-  font-size: 1.05rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
+/* The one main action differs only in color */
+.btn-primary,
+.btn-primary:hover:not(:disabled) {
+  color: var(--on-accent);
+  background: var(--accent);
+  border-color: var(--accent);
 }
 
 .btn-primary:hover {
@@ -357,18 +356,6 @@
 
 .btn-primary:active {
   transform: translateY(1px);
-}
-
-.btn-quiet {
-  padding: 0.45rem 1.1rem;
-  background: var(--sheet);
-  border: 1px solid var(--line);
-  border-radius: 999px;
-}
-
-.btn-quiet:hover:not(:disabled) {
-  background: var(--tint);
-  border-color: var(--rule);
 }
 
 code {
@@ -540,8 +527,8 @@ code {
     padding: 1.25rem 1rem 2rem;
   }
 
-  .button-group .btn-primary {
-    flex: 1;
+  .button-group {
+    justify-content: center;
   }
 
   .file-buttons {

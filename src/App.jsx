@@ -187,19 +187,19 @@ function App() {
             <button className="btn btn-primary" title="Ctrl + Enter" onClick={handleVisualize}>
               {t('visualizeButton')}
             </button>
-            <button className="btn btn-quiet" onClick={() => loadText('')}>
+            <button className="btn" onClick={() => loadText('')}>
               {t('clearButton')}
             </button>
             <div className="file-buttons">
-              <button className="btn btn-quiet" title={t('uploadHint')} onClick={() => fileInputRef.current.click()}>
+              <button className="btn" title={t('uploadHint')} onClick={() => fileInputRef.current.click()}>
                 <Icon name="upload" />
                 {t('uploadButton')}
               </button>
-              <button className="btn btn-quiet" onClick={() => handleDownload('csv')} disabled={!input.trim()}>
+              <button className="btn" onClick={() => handleDownload('csv')} disabled={!input.trim()}>
                 <Icon name="download" />
                 {t('downloadCsv')}
               </button>
-              <button className="btn btn-quiet" onClick={() => handleDownload('text')} disabled={!input.trim()}>
+              <button className="btn" onClick={() => handleDownload('text')} disabled={!input.trim()}>
                 <Icon name="download" />
                 {t('downloadText')}
               </button>
