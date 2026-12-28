@@ -92,6 +92,14 @@ export const translations = {
     showOnly: 'Only',
     hideLayer: (name) => `Hide ${name}`,
     noMatches: 'Nothing found',
+    arrange: 'Arrange',
+    order: 'Order',
+    orderData: 'As in the data',
+    orderStart: 'By start date',
+    orderCustom: 'Custom',
+    moveEarlier: (name) => `Move ${name} earlier`,
+    moveLater: (name) => `Move ${name} later`,
+    dragHint: 'Drag to move',
 
     // Zoom and Ruler
     zoomIn: 'Zoom in',
@@ -235,6 +243,14 @@ export const translations = {
     showOnly: '只看',
     hideLayer: (name) => `隱藏${name}`,
     noMatches: '找不到符合的項目',
+    arrange: '排列',
+    order: '順序',
+    orderData: '按資料順序',
+    orderStart: '按起始時間',
+    orderCustom: '自訂',
+    moveEarlier: (name) => `將${name}往前移`,
+    moveLater: (name) => `將${name}往後移`,
+    dragHint: '拖曳可移動',
 
     // Zoom and Ruler
     zoomIn: '放大',
@@ -378,6 +394,14 @@ export const translations = {
     showOnly: '只看',
     hideLayer: (name) => `隐藏${name}`,
     noMatches: '找不到符合的项目',
+    arrange: '排列',
+    order: '顺序',
+    orderData: '按数据顺序',
+    orderStart: '按起始时间',
+    orderCustom: '自定义',
+    moveEarlier: (name) => `将${name}往前移`,
+    moveLater: (name) => `将${name}往后移`,
+    dragHint: '拖动可移动',
 
     // Zoom and Ruler
     zoomIn: '放大',

@@ -1,5 +1,7 @@
+import { flushSync } from 'react-dom';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLanguage } from '../i18n/LanguageContext';
+import { useReorderDrag } from './useReorderDrag';
 
 const MAX_TAGS = 12; // with more layers selected, only their number is shown
 const MAX_LISTED_EVENTS = 3; // per layer, when the search matches names inside it
@@ -30,9 +32,10 @@ function matchLayer(layer, events, query) {
 
 /**
  * Drop-down for choosing among many layers, with a search box. `onChange` gets the set
- * of layer ids to show.
+ * of layer ids to show. With `onMove(id, targetId, after)`, layers can be rearranged too.
+ * With a `label`, it only adds to a list of layers shown elsewhere, so there are no tags.
  */
-function LayerPicker({ layers, events, visibleLayers, onChange }) {
+function LayerPicker({ layers, events, visibleLayers, label, onChange, onMove }) {
   const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -94,7 +97,30 @@ function LayerPicker({ layers, events, visibleLayers, onChange }) {
   const matchIds = matches.map(({ layer }) => layer.id);
   const selected = layers.filter(layer => visibleLayers.has(layer.id));
   const allSelected = selected.length === layers.length;
-  const showTags = selected.length > 0 && selected.length <= MAX_TAGS;
+  const showTags = !label && selected.length > 0 && selected.length <= MAX_TAGS;
+  const { containerProps, getItemProps } = useReorderDrag(false, onMove);
+
+  // Swap places with the shown layer before (step -1) or after (step 1) this one
+  const renderMoveButton = (layer, step) => {
+    const neighbor = selected[selected.indexOf(layer) + step];
+    const text = t(step < 0 ? 'moveEarlier' : 'moveLater')(layer.label);
+    return (
+      <button
+        className="layer-btn layer-move"
+        aria-disabled={!neighbor}
+        aria-label={text}
+        title={text}
+        onClick={(e) => {
+          if (!neighbor) return;
+          const button = e.currentTarget;
+          flushSync(() => onMove(layer.id, neighbor.id, step > 0));
+          button.focus(); // moving the row in the list drops the focus
+        }}
+      >
+        {step < 0 ? '↑' : '↓'}
+      </button>
+    );
+  };
 
   return (
     <>
@@ -106,7 +132,7 @@ function LayerPicker({ layers, events, visibleLayers, onChange }) {
           aria-haspopup="dialog"
           onClick={() => (open ? close() : setOpen(true))}
         >
-          {allSelected ? t('layersAll')(layers.length) : t('layersSome')(selected.length, layers.length)}
+          {label ?? (allSelected ? t('layersAll')(layers.length) : t('layersSome')(selected.length, layers.length))}
         </button>
 
         {open && (
@@ -148,6 +174,12 @@ function LayerPicker({ layers, events, visibleLayers, onChange }) {
                       {match.detail && <span className="layer-option-detail">{match.detail}</span>}
                     </span>
                   </label>
+                  {onMove && !sorted && visibleLayers.has(layer.id) && (
+                    <>
+                      {renderMoveButton(layer, -1)}
+                      {renderMoveButton(layer, 1)}
+                    </>
+                  )}
                   <button
                     className="layer-btn layer-only"
                     onClick={() => onChange(new Set([layer.id]))}
@@ -164,7 +196,7 @@ function LayerPicker({ layers, events, visibleLayers, onChange }) {
       </div>
 
       {showTags && (
-        <div className="layer-tags">
+        <div className={`layer-tags${onMove ? ' layer-tags-movable' : ''}`} {...containerProps}>
           {selected.map(layer => (
             <button
               key={layer.id}
@@ -172,6 +204,7 @@ function LayerPicker({ layers, events, visibleLayers, onChange }) {
               onClick={() => change([layer.id], false)}
               aria-label={t('hideLayer')(layer.label)}
               title={t('hideLayer')(layer.label)}
+              {...getItemProps(layer.id)}
             >
               {layer.label} <span aria-hidden="true">×</span>
             </button>
