@@ -13,6 +13,17 @@
  * - Day: "Category|Name:2020-01-15 - 2021-03-20"
  */
 
+const MS_PER_DAY = 24 * 60 * 60 * 1000;
+
+/**
+ * Days since 1970-01-01. Uses UTC so the local time zone can't shift a date.
+ */
+function toDayNumber(year, monthIndex, day) {
+  const date = new Date(0);
+  date.setUTCFullYear(year, monthIndex, day);
+  return Math.floor(date.getTime() / MS_PER_DAY);
+}
+
 /**
  * Convert time value to numeric representation based on resolution
  */
@@ -30,9 +41,9 @@ function parseTimeValue(value, resolution) {
       if (monthMatch) {
         const year = parseInt(monthMatch[1], 10);
         const month = parseInt(monthMatch[2], 10);
-        return year * 12 + month;
+        return year * 12 + (month - 1);
       }
-      // Fallback: try as year
+      // Fallback: January of the given year
       return parseInt(value, 10) * 12;
     }
 
@@ -43,11 +54,10 @@ function parseTimeValue(value, resolution) {
         const year = parseInt(dayMatch[1], 10);
         const month = parseInt(dayMatch[2], 10) - 1; // JS months are 0-indexed
         const day = parseInt(dayMatch[3], 10);
-        const date = new Date(year, month, day);
-        return Math.floor(date.getTime() / (1000 * 60 * 60 * 24));
+        return toDayNumber(year, month, day);
       }
-      // Fallback: try as year
-      return parseInt(value, 10) * 365;
+      // Fallback: January 1st of the given year
+      return toDayNumber(parseInt(value, 10), 0, 1);
     }
 
     default:
@@ -64,22 +74,68 @@ export function formatTimeValue(value, resolution) {
       return Math.round(value).toString();
 
     case 'month': {
-      const year = Math.floor(value / 12);
-      const month = Math.round(value % 12);
+      const months = Math.floor(value);
+      const year = Math.floor(months / 12);
+      const month = months - year * 12 + 1;
       return `${year}-${month.toString().padStart(2, '0')}`;
     }
 
     case 'day': {
-      const date = new Date(value * 24 * 60 * 60 * 1000);
-      const year = date.getFullYear();
-      const month = (date.getMonth() + 1).toString().padStart(2, '0');
-      const day = date.getDate().toString().padStart(2, '0');
+      const date = new Date(Math.floor(value) * MS_PER_DAY);
+      const year = date.getUTCFullYear();
+      const month = (date.getUTCMonth() + 1).toString().padStart(2, '0');
+      const day = date.getUTCDate().toString().padStart(2, '0');
       return `${year}-${month}-${day}`;
     }
 
     default:
       return Math.round(value).toString();
   }
+}
+
+/**
+ * Convert between calendar years and time units of the given resolution
+ */
+export function yearToUnit(year, resolution, monthIndex = 0) {
+  if (resolution === 'month') return year * 12 + monthIndex;
+  if (resolution === 'day') return toDayNumber(year, monthIndex, 1);
+  return year;
+}
+
+export function unitToYear(unit, resolution) {
+  if (resolution === 'month') return Math.floor(unit / 12);
+  if (resolution === 'day') return new Date(Math.floor(unit) * MS_PER_DAY).getUTCFullYear();
+  return Math.floor(unit);
+}
+
+// "Name:Start - End" with an optional "{note}". The spaced separator is tried first,
+// because months and days contain hyphens themselves (2024-01 - 2024-03).
+const ENTRY_PATTERNS = [
+  /^(.+?):([^{]+?)\s+-\s+([^{]+?)(?:\{(.+?)\})?$/,
+  /^(.+?):(.+?)\s*-\s*([^{]+?)(?:\{(.+?)\})?$/,
+];
+
+/**
+ * Parse one entry into an event, or null if it is malformed or ends before it starts
+ */
+function parseEntry(entry, category, resolution) {
+  const match = entry.match(ENTRY_PATTERNS[0]) || entry.match(ENTRY_PATTERNS[1]);
+  if (!match) return null;
+
+  const [, name, startStr, endStr, note] = match;
+  const start = parseTimeValue(startStr, resolution);
+  const end = parseTimeValue(endStr, resolution);
+  if (isNaN(start) || isNaN(end) || end < start) return null;
+
+  return {
+    name: name.trim(),
+    category,
+    start,
+    end,
+    startStr: startStr.trim(),
+    endStr: endStr.trim(),
+    note: note ? note.trim() : null,
+  };
 }
 
 export function parseTimelineData(input, resolution = 'year') {
@@ -119,25 +175,8 @@ export function parseTimelineData(input, resolution = 'year') {
       const entries = entriesStr.split(',').map(e => e.trim()).filter(e => e);
 
       for (const entry of entries) {
-        // Match pattern: "Name:Start - End" or "Name:Start - End{note}"
-        const match = entry.match(/^(.+?):(.+?)\s*-\s*([^{]+?)(?:\{(.+?)\})?$/);
-        if (match) {
-          const [, name, startStr, endStr, note] = match;
-          const start = parseTimeValue(startStr, resolution);
-          const end = parseTimeValue(endStr, resolution);
-
-          if (!isNaN(start) && !isNaN(end)) {
-            events.push({
-              name: name.trim(),
-              category,
-              start,
-              end,
-              startStr: startStr.trim(),
-              endStr: endStr.trim(),
-              note: note ? note.trim() : null,
-            });
-          }
-        }
+        const event = parseEntry(entry, category, resolution);
+        if (event) events.push(event);
       }
     }
   } else {
@@ -154,25 +193,8 @@ export function parseTimelineData(input, resolution = 'year') {
         entryWithoutCategory = entry.substring(pipeIndex + 1).trim();
       }
 
-      // Match pattern: "Name:Start - End" or "Name:Start - End{note}"
-      const match = entryWithoutCategory.match(/^(.+?):(.+?)\s*-\s*([^{]+?)(?:\{(.+?)\})?$/);
-      if (match) {
-        const [, name, startStr, endStr, note] = match;
-        const start = parseTimeValue(startStr, resolution);
-        const end = parseTimeValue(endStr, resolution);
-
-        if (!isNaN(start) && !isNaN(end)) {
-          events.push({
-            name: name.trim(),
-            category,
-            start,
-            end,
-            startStr: startStr.trim(),
-            endStr: endStr.trim(),
-            note: note ? note.trim() : null,
-          });
-        }
-      }
+      const event = parseEntry(entryWithoutCategory, category, resolution);
+      if (event) events.push(event);
     }
   }
 
@@ -375,51 +397,29 @@ function adjustOverlappingEvents(events) {
 
   // Process each layer
   Object.values(layerGroups).forEach(layerEvents => {
-    // Assign unique index to each event for later lookup
-    const eventIndices = new Map();
-    layerEvents.forEach((event, idx) => {
-      eventIndices.set(event, idx);
-    });
-
-    // Find all time units and which events include them
-    const timeUnits = new Map(); // timeUnit -> list of events that include it
-
-    for (const event of layerEvents) {
-      // For each time unit from floor(start) to floor(end) (inclusive)
-      const startUnit = Math.floor(event.start);
-      const endUnit = Math.floor(event.end);
-      for (let t = startUnit; t <= endUnit; t++) {
-        if (!timeUnits.has(t)) {
-          timeUnits.set(t, []);
-        }
-        timeUnits.get(t).push(event);
+    // Events that include a time unit, sorted by start time, then by duration (shorter first)
+    const unitCache = new Map();
+    const getEventsInUnit = (unit) => {
+      if (!unitCache.has(unit)) {
+        unitCache.set(unit, layerEvents
+          .filter(e => Math.floor(e.start) <= unit && Math.floor(e.end) >= unit)
+          .sort((a, b) => {
+            if (a.start !== b.start) return a.start - b.start;
+            return (a.end - a.start) - (b.end - b.start);
+          }));
       }
-    }
+      return unitCache.get(unit);
+    };
 
-    // Sort events within each time unit by start time, then by duration (shorter first)
-    for (const [t, eventsInUnit] of timeUnits.entries()) {
-      eventsInUnit.sort((a, b) => {
-        if (a.start !== b.start) return a.start - b.start;
-        return (a.end - a.start) - (b.end - b.start);
-      });
-    }
-
-    // Calculate visual positions for each event
+    // Calculate visual positions: each event takes its share of its first and last unit
     const layerAdjusted = layerEvents.map(event => {
       const startUnit = Math.floor(event.start);
+      const eventsInStartUnit = getEventsInUnit(startUnit);
+      const visualStart = startUnit + eventsInStartUnit.indexOf(event) / eventsInStartUnit.length;
+
       const endUnit = Math.floor(event.end);
-
-      // Find position in start unit
-      const eventsInStartUnit = timeUnits.get(startUnit);
-      const startPosition = eventsInStartUnit.findIndex(e => eventIndices.get(e) === eventIndices.get(event));
-      const startCount = eventsInStartUnit.length;
-      const visualStart = startUnit + startPosition / startCount;
-
-      // Find position in end unit
-      const eventsInEndUnit = timeUnits.get(endUnit);
-      const endPosition = eventsInEndUnit.findIndex(e => eventIndices.get(e) === eventIndices.get(event));
-      const endCount = eventsInEndUnit.length;
-      const visualEnd = endUnit + (endPosition + 1) / endCount;
+      const eventsInEndUnit = getEventsInUnit(endUnit);
+      const visualEnd = endUnit + (eventsInEndUnit.indexOf(event) + 1) / eventsInEndUnit.length;
 
       return {
         ...event,

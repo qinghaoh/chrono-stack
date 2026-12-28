@@ -11,7 +11,7 @@ function App() {
   const { language, setLanguage, t } = useLanguage();
   const [input, setInput] = useState(defaultData);
   const [resolution, setResolution] = useState('year');
-  const [orientation, setOrientation] = useState('horizontal');
+  const [orientation, setOrientation] = useState('auto');
   const [theme, setTheme] = useState('colorful');
   const [events, setEvents] = useState(parseTimelineData(defaultData, 'year'));
 
@@ -95,6 +95,7 @@ function App() {
                   value={orientation}
                   onChange={(e) => setOrientation(e.target.value)}
                 >
+                  <option value="auto">{t('auto')}</option>
                   <option value="horizontal">{t('horizontal')}</option>
                   <option value="vertical">{t('vertical')}</option>
                 </select>
