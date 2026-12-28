@@ -3,6 +3,14 @@ export const translations = {
     // Header
     appTitle: 'Meanwhile',
     appSubtitle: 'One moment, everywhere at once',
+    share: 'Share',
+    copyLink: 'Copy link',
+    linkCopied: 'Link copied',
+    linkNotCopied: 'Could not copy the link',
+    email: 'Email',
+    weibo: 'Weibo',
+    shareMore: 'More apps',
+    shareNote: 'The link opens this page, without your data.',
 
     // Input Section
     timelineData: 'Timeline Data',
@@ -21,6 +29,7 @@ export const translations = {
       day: ['2020-01-15 - 2020-03-20', 'Dates are a year, a month and a day.'],
     },
     formatCsv: 'CSV works too, typed, pasted or uploaded, with the columns',
+    csvColumns: 'category,name,start,end,note',
     resolution: 'Resolution',
     orientation: 'Orientation',
     language: 'Language',
@@ -148,6 +157,14 @@ export const translations = {
     // Header
     appTitle: '共此時',
     appSubtitle: '同一時刻，天下各方',
+    share: '分享',
+    copyLink: '複製連結',
+    linkCopied: '已複製連結',
+    linkNotCopied: '無法複製連結',
+    email: '電子郵件',
+    weibo: '微博',
+    shareMore: '更多應用程式',
+    shareNote: '連結會開啟本頁，不包含您的資料。',
 
     // Input Section
     timelineData: '時間線數據',
@@ -157,7 +174,7 @@ export const translations = {
       ['# 標題', '圖表的標題，寫在第一行，可以省略。'],
       ['類別|', '後面的資料自成一欄。省略類別時，所有資料放在同一條時間線上。'],
       ['名稱:開始 - 結束', '一筆資料。時間重疊的會並排顯示。'],
-      ['名稱:開始 - 結束{附註}', '為這筆資料加上註腳。'],
+      ['名稱:開始 - 結束{備註}', '為這筆資料加上註腳。'],
       ['類別{885:新名稱}|', '類別從該年起改名。'],
       [', : | -', '這些符號都要用半形。'],
     ],
@@ -167,6 +184,7 @@ export const translations = {
       day: ['2020-01-15 - 2020-03-20', '日期寫年、月、日。'],
     },
     formatCsv: '也可以輸入、貼上或上傳 CSV，欄位依次為',
+    csvColumns: '類別,名稱,開始,結束,備註',
     resolution: '時間解析度',
     orientation: '方向',
     language: '語言',
@@ -293,6 +311,14 @@ export const translations = {
     // Header
     appTitle: '共此时',
     appSubtitle: '同一时刻，天下各方',
+    share: '分享',
+    copyLink: '复制链接',
+    linkCopied: '已复制链接',
+    linkNotCopied: '无法复制链接',
+    email: '电子邮件',
+    weibo: '微博',
+    shareMore: '更多应用',
+    shareNote: '链接会打开本页，不包含您的数据。',
 
     // Input Section
     timelineData: '时间线数据',
@@ -312,6 +338,7 @@ export const translations = {
       day: ['2020-01-15 - 2020-03-20', '日期写年、月、日。'],
     },
     formatCsv: '也可以输入、粘贴或上传 CSV，各列依次为',
+    csvColumns: '类别,名称,开始,结束,备注',
     resolution: '时间解析度',
     orientation: '方向',
     language: '语言',

@@ -14,6 +14,7 @@ A simple, interactive web application for visualizing historical events on a tim
 - **Horizontal or Vertical**: `Auto` picks a vertical time axis for dense data, where names fit much sooner. Switch it above the chart, next to the colors
 - **Upload and Download**: Load and save data as CSV or text, and save the chart as PNG or SVG, all in the browser
 - **Examples**: Each resolution has one with categories and one with overlapping events
+- **Sharing**: Send the address of the page by email or to social media. It doesn't include your data
 - **Keyboard Shortcuts**: Press `Ctrl + Enter` to quickly visualize your timeline
 
 ## Demo
@@ -173,12 +174,14 @@ meanwhile/
 │   │   ├── EditableTitle.jsx     # Title of the chart, changed by clicking it
 │   │   ├── CategoryPicker.jsx    # Searchable menu for choosing and arranging categories
 │   │   ├── Masthead.jsx          # The moon, sea and passing moment behind the title
+│   │   ├── ShareMenu.jsx         # Sends the address of the page by email or to social media
 │   │   ├── FormatHelp.jsx        # Question mark that explains how to write the data
 │   │   ├── ExampleCard.jsx       # Button for an example, with a miniature of its chart
 │   │   ├── Segmented.jsx         # Row of choices, such as Year / Month / Day
 │   │   ├── Icon.jsx              # Line icons for buttons
 │   │   ├── themes.js             # Event colors
 │   │   ├── DataMessages.jsx      # Results of loading data, and entries that were left out
+│   │   ├── useDismiss.js         # Hook that closes a pop-up on Esc or a click outside
 │   │   ├── useReorderDrag.js     # Hook for dragging items of a list to a new place
 │   │   ├── useElementSize.js     # Hook that tracks an element's size
 │   │   └── Timeline.css          # Timeline styles

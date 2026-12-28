@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useLanguage } from '../i18n/LanguageContext';
-import { CSV_COLUMNS } from '../utils/csv';
 import Icon from './Icon';
+import { useDismiss } from './useDismiss';
 
 const HOVER_DELAY = 150; // ms, so that a mouse on its way to the text box doesn't open it
 
@@ -15,21 +15,7 @@ function FormatHelp({ resolution }) {
   const rootRef = useRef(null);
   const timerRef = useRef(null);
 
-  useEffect(() => {
-    if (!open) return undefined;
-    const handlePointerDown = (e) => {
-      if (!rootRef.current.contains(e.target)) setOpen(null);
-    };
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape') setOpen(null);
-    };
-    document.addEventListener('pointerdown', handlePointerDown);
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('pointerdown', handlePointerDown);
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [open]);
+  useDismiss(rootRef, open !== null, () => setOpen(null));
 
   const handlePointerEnter = (e) => {
     if (e.pointerType !== 'mouse') return;
@@ -46,17 +32,12 @@ function FormatHelp({ resolution }) {
     setOpen(current => (current === 'pinned' ? null : 'pinned'));
   };
 
-  const handleBlur = (e) => {
-    if (e.relatedTarget && !rootRef.current.contains(e.relatedTarget)) setOpen(null);
-  };
-
   return (
     <div
       className="format-help"
       ref={rootRef}
       onPointerEnter={handlePointerEnter}
       onPointerLeave={handlePointerLeave}
-      onBlur={handleBlur}
     >
       <button className="format-help-trigger" aria-expanded={open !== null} aria-controls="format-help" onClick={handleClick}>
         {t('formatHelp')}
@@ -75,7 +56,7 @@ function FormatHelp({ resolution }) {
                 </div>
               ))}
             </dl>
-            <p>{t('formatCsv')} <code>{CSV_COLUMNS.join(',')}</code></p>
+            <p>{t('formatCsv')} <code>{t('csvColumns')}</code></p>
           </div>
         </div>
       )}

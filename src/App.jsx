@@ -5,6 +5,7 @@ import ExampleCard from './components/ExampleCard';
 import FormatHelp from './components/FormatHelp';
 import Icon from './components/Icon';
 import Masthead from './components/Masthead';
+import ShareMenu from './components/ShareMenu';
 import Segmented from './components/Segmented';
 import { THEMES } from './components/themes';
 import { parseTimelineData } from './utils/timelineParser';
@@ -129,17 +130,20 @@ function App() {
   return (
     <div className="app">
       <header className="app-header">
-        <Masthead />
-        <Segmented
-          label={t('language')}
-          value={language}
-          onChange={setLanguage}
-          options={[
-            { value: 'en', label: t('english'), lang: 'en' },
-            { value: 'zh-TW', label: t('traditionalChinese'), lang: 'zh-TW' },
-            { value: 'zh-CN', label: t('simplifiedChinese'), lang: 'zh-CN' },
-          ]}
-        />
+        <div className="masthead-frame"><Masthead /></div>
+        <div className="header-tools">
+          <Segmented
+            label={t('language')}
+            value={language}
+            onChange={setLanguage}
+            options={[
+              { value: 'en', label: t('english'), lang: 'en' },
+              { value: 'zh-TW', label: t('traditionalChinese'), lang: 'zh-TW' },
+              { value: 'zh-CN', label: t('simplifiedChinese'), lang: 'zh-CN' },
+            ]}
+          />
+          <ShareMenu />
+        </div>
         <h1>{t('appTitle')}</h1>
         <p className="subtitle">{t('appSubtitle')}</p>
       </header>
