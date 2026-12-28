@@ -123,7 +123,7 @@ To arrange categories, drag their names in the chart or the tags above it, or us
 
 To hide a single category, point at its name in the chart and click the `×`.
 
-To switch between several selections, choose some categories and click **Save selection**, then choose others and save those too. Each one gets a button under the categories. It is named after its categories, or after the title you give the chart while it is shown. A pinned ruler keeps its time, so you can compare the selections at the same moment. They last until you load other data or leave the page.
+To switch between several selections, choose some categories and click **Save selection**, then choose others and save those too. Each one gets a button under the categories, and you can type a name for it right away or leave the box empty to list its categories. The pencil renames it later. The name is also the title of the chart while the selection is shown. A pinned ruler keeps its time, so you can compare the selections at the same moment. They last until you load other data or leave the page.
 
 ### Comparing and Zooming
 
@@ -175,6 +175,7 @@ meanwhile/
 │   │   ├── TimelineOverview.jsx  # Overview strip for zooming
 │   │   ├── RulerReadout.jsx      # What each category contains at the ruler
 │   │   ├── EditableTitle.jsx     # Title of the chart, changed by clicking it
+│   │   ├── InlineInput.jsx       # Text box for editing a name in its place
 │   │   ├── CategoryPicker.jsx    # Searchable menu for choosing and arranging categories
 │   │   ├── SavedSubsets.jsx      # Buttons for switching between saved selections
 │   │   ├── Masthead.jsx          # The moon, sea and passing moment behind the title

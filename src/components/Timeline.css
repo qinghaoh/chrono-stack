@@ -466,13 +466,40 @@
   white-space: nowrap;
 }
 
-.subset .subset-remove {
-  padding-right: 10px;
+.subset button:not(.subset-show) {
+  display: flex;
+  align-items: center;
   color: var(--ink-soft);
 }
 
-.subset .subset-remove:hover {
+.subset button:not(.subset-show):hover {
   color: var(--accent);
+}
+
+.subset .subset-remove {
+  padding-right: 10px;
+}
+
+.subset .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.subset-input {
+  width: 220px;
+  max-width: 100%;
+  padding: 4px 12px;
+  font: inherit;
+  line-height: 1.4;
+  color: var(--ink);
+  background: #fffaec;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+}
+
+.subset-input:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(142, 42, 30, 0.15);
 }
 
 /* Zoom toolbar */

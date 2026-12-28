@@ -1,35 +1,84 @@
+import { useState } from 'react';
 import { useLanguage } from '../i18n/LanguageContext';
+import Icon from './Icon';
+import InlineInput from './InlineInput';
 
 const MAX_LISTED = 3; // categories in the name of a subset without a title
 
 /**
  * Buttons for switching between subsets of the categories: [{ id, title, categories }],
- * where `title` is null if the user hasn't given it one
+ * where `title` is null if the user hasn't given it one. The one with `renamingId` has a
+ * text box for its name.
  */
-function SavedSubsets({ subsets, currentId, onShow, onRemove }) {
+function SavedSubsets({ subsets, currentId, renamingId, onShow, onRemove, onRenamingChange, onRename }) {
   const { t } = useLanguage();
+  const [focusedId, setFocusedId] = useState(null); // takes the focus after a key closed its text box
+
+  const close = (id, byKey) => {
+    onRenamingChange(null);
+    setFocusedId(byKey ? id : null);
+  };
+
+  // Closing the text box moves the buttons after it, so when one of them is pressed, the box
+  // stays until the click has reached it
+  const isOutsideBox = e => renamingId !== null && !e.target.closest('input');
+  const handleMouseDown = (e) => {
+    if (isOutsideBox(e)) e.preventDefault(); // keeps the focus in the box
+  };
+  const handleClickCapture = (e) => {
+    if (isOutsideBox(e)) document.activeElement.blur(); // saves the name
+  };
 
   return (
-    <div className="subsets" role="group" aria-label={t('savedSubsets')}>
+    <div
+      className="subsets"
+      role="group"
+      aria-label={t('savedSubsets')}
+      onMouseDown={handleMouseDown}
+      onClickCapture={handleClickCapture}
+    >
       <span className="subsets-label">{t('savedSubsets')}:</span>
-      {subsets.map((subset) => {
-        const labels = subset.categories.map(category => category.label);
-        const name = subset.title ?? t('subsetName')(labels.slice(0, MAX_LISTED), labels.length - MAX_LISTED);
+      {subsets.map(({ id, title, categories }) => {
+        const labels = categories.map(category => category.label);
+        const defaultName = t('subsetName')(labels.slice(0, MAX_LISTED), labels.length - MAX_LISTED);
+        const name = title ?? defaultName;
+
+        if (id === renamingId) {
+          return (
+            <InlineInput
+              key={id}
+              className="subset-input"
+              label={t('subsetNameLabel')}
+              placeholder={defaultName}
+              value={title ?? ''}
+              onSave={(text, byKey) => {
+                onRename(id, text && text !== defaultName ? text : null);
+                close(id, byKey);
+              }}
+              onCancel={() => close(id, true)}
+            />
+          );
+        }
+
         return (
-          <span key={subset.id} className="subset">
+          <span key={id} className="subset">
             <button
               className="subset-show"
-              aria-current={subset.id === currentId || undefined}
+              aria-current={id === currentId || undefined}
               title={t('subsetName')(labels, 0)}
-              onClick={() => onShow(subset)}
+              autoFocus={id === focusedId}
+              onClick={() => onShow(categories)}
             >
               {name}
+            </button>
+            <button aria-label={t('renameSubset')(name)} title={t('renameSubset')(name)} onClick={() => onRenamingChange(id)}>
+              <Icon name="pencil" />
             </button>
             <button
               className="subset-remove"
               aria-label={t('removeSubset')(name)}
               title={t('removeSubset')(name)}
-              onClick={() => onRemove(subset)}
+              onClick={() => onRemove(id)}
             >
               ×
             </button>

@@ -69,6 +69,7 @@ function Timeline({
   // because the ids change when the data is edited.
   const [subsets, setSubsets] = useState([]);
   const [selectionTitle, setSelectionTitle] = useState(null); // typed for a selection that isn't saved
+  const [renamingId, setRenamingId] = useState(null); // the subset with a text box for its name
 
   // Start over when the data is edited
   const [loadedEvents, setLoadedEvents] = useState(events);
@@ -168,11 +169,16 @@ function Timeline({
     setVisibleCategories(new Set());
   };
 
+  // The name of a subset is also the title of the chart while it is shown
+  const handleRenameSubset = (id, newTitle) => {
+    setSubsets(current => current.map(subset => (subset.id === id ? { ...subset, title: newTitle } : subset)));
+  };
+
   const handleTitleChange = (newTitle) => {
     if (showsAll) {
       onTitleChange(newTitle);
     } else if (currentSubset) {
-      setSubsets(current => current.map(subset => (subset.id === currentSubset.id ? { ...subset, title: newTitle } : subset)));
+      handleRenameSubset(currentSubset.id, newTitle);
     } else {
       setSelectionTitle(newTitle);
     }
@@ -180,12 +186,14 @@ function Timeline({
 
   const handleSaveSubset = () => {
     const labels = lanes.map(({ id }) => categoryList[id].label);
-    setSubsets(current => [...current, { id: Date.now(), labels, title: selectionTitle }]);
+    const id = Date.now();
+    setSubsets(current => [...current, { id, labels, title: selectionTitle }]);
     setSelectionTitle(null);
+    setRenamingId(id);
   };
 
   // A pinned ruler stays at its time, to compare the subsets at the same moment
-  const handleShowSubset = ({ categories }) => {
+  const handleShowSubset = (categories) => {
     setVisibleCategories(new Set(categories.map(category => category.id)));
     setRuler(current => current && { ...current, lane: null });
   };
@@ -258,8 +266,11 @@ function Timeline({
             <SavedSubsets
               subsets={savedSubsets}
               currentId={currentSubset?.id}
+              renamingId={renamingId}
               onShow={handleShowSubset}
-              onRemove={({ id }) => setSubsets(current => current.filter(subset => subset.id !== id))}
+              onRemove={id => setSubsets(current => current.filter(subset => subset.id !== id))}
+              onRenamingChange={setRenamingId}
+              onRename={handleRenameSubset}
             />
           )}
         </div>

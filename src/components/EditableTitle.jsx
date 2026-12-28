@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useLanguage } from '../i18n/LanguageContext';
 import Icon from './Icon';
+import InlineInput from './InlineInput';
 
 /**
  * The heading of the chart, which becomes a text box when clicked. `onChange` gets null when
@@ -8,54 +9,39 @@ import Icon from './Icon';
  */
 function EditableTitle({ title, defaultTitle, onChange }) {
   const { t } = useLanguage();
-  const [draft, setDraft] = useState(null); // null when not editing
+  const [isEditing, setIsEditing] = useState(false);
   const [takesFocus, setTakesFocus] = useState(false);
 
   // After a key press the focus goes back to the title, so that the keyboard keeps its place
   const close = (byKey) => {
-    setDraft(null);
+    setIsEditing(false);
     setTakesFocus(byKey);
-  };
-
-  const save = (byKey) => {
-    const text = draft.trim();
-    onChange(text && text !== defaultTitle ? text : null);
-    close(byKey);
-  };
-
-  const handleKeyDown = (e) => {
-    if (e.nativeEvent.isComposing) return; // Enter and Esc belong to the Chinese input method
-    if (e.key === 'Enter') {
-      e.preventDefault(); // or it would also press the title, which has the focus by then
-      save(true);
-    }
-    if (e.key === 'Escape') close(true);
   };
 
   return (
     <h2 className="timeline-heading">
-      {draft === null ? (
+      {isEditing ? (
+        <InlineInput
+          className="timeline-title-input"
+          label={t('chartTitle')}
+          placeholder={defaultTitle ?? t('addTitle')}
+          value={title ?? ''}
+          onSave={(text, byKey) => {
+            onChange(text && text !== defaultTitle ? text : null);
+            close(byKey);
+          }}
+          onCancel={() => close(true)}
+        />
+      ) : (
         <button
           className={`timeline-title${title ? '' : ' timeline-title-empty'}`}
           title={t('editTitleHint')}
           autoFocus={takesFocus}
-          onClick={() => setDraft(title ?? '')}
+          onClick={() => setIsEditing(true)}
         >
           {title ?? t('addTitle')}
           <Icon name="pencil" />
         </button>
-      ) : (
-        <input
-          className="timeline-title-input"
-          aria-label={t('chartTitle')}
-          placeholder={defaultTitle ?? t('addTitle')}
-          value={draft}
-          autoFocus
-          onFocus={e => e.target.select()}
-          onChange={e => setDraft(e.target.value)}
-          onKeyDown={handleKeyDown}
-          onBlur={() => save(false)}
-        />
       )}
     </h2>
   );
