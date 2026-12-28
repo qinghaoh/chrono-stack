@@ -6,22 +6,32 @@ export const translations = {
 
     // Input Section
     timelineData: 'Timeline Data',
-    formatHint: 'Format',
-    titleHint: 'Optional title on the first line:',
-    titleSample: 'My Timeline',
+    formatHelp: 'Format',
+    formatIntro: 'Write one category per line, with its entries separated by commas:',
+    formatRules: [
+      ['# Title', 'Title of the chart, on the first line. Optional.'],
+      ['Category|', 'Everything after it gets its own column. Leave it out to put all entries on one timeline.'],
+      ['Name:Start - End', 'One entry. Entries that overlap are shown side by side.'],
+      ['Name:Start - End{Note}', 'Adds a footnote to the entry.'],
+      ['Category{885:New name}|', 'Renames the category from that year on.'],
+    ],
+    formatDates: {
+      year: ['-361 - -338', 'BC years are negative.'],
+      month: ['2020-01 - 2020-12', 'Dates are a year and a month.'],
+      day: ['2020-01-15 - 2020-03-20', 'Dates are a year, a month and a day.'],
+    },
+    formatCsv: 'CSV works too, typed, pasted or uploaded, with the columns',
     resolution: 'Resolution',
     orientation: 'Orientation',
     language: 'Language',
     visualizeButton: 'Visualize Timeline',
     clearButton: 'Clear',
-    keyboardHint: 'Tip: Press',
-    toVisualize: 'to visualize',
 
     // Upload and Download
     uploadButton: 'Upload File',
     downloadCsv: 'Download CSV',
     downloadText: 'Download Text',
-    dropHint: 'You can also drop a CSV or text file anywhere on this page. Files stay on your computer.',
+    uploadHint: 'A CSV or text file. You can also drop it anywhere on this page. It stays on your computer.',
     dropHere: 'Drop the file to load it',
     fileLoaded: (name, count) => `Loaded ${count.toLocaleString('en')} ${count === 1 ? 'entry' : 'entries'} from ${name}.`,
     fileEncoding: (encoding) => `The file is not in UTF-8, so it was read as ${encoding.toUpperCase()}. If the names look wrong, save it again as “CSV UTF-8”.`,
@@ -39,18 +49,12 @@ export const translations = {
       order: 'ends before it starts',
     },
     problemsMore: (count) => `and ${count.toLocaleString('en')} more`,
-    csvHint: 'CSV columns:',
 
-    // Data formats and sample input, by resolution
-    formats: {
-      year: 'Category|Name:2020 - 2021',
-      month: 'Category|Name:2020-01 - 2021-12',
-      day: 'Category|Name:2020-01-15 - 2021-03-20',
-    },
+    // Sample input, by resolution
     placeholders: {
-      year: '秦|孝公:-361 - -338,惠文王:-337 - -311\n楚|威王:-339 - -329,怀王:-328 - -299',
-      month: 'Team A|Design:2020-01 - 2020-03,Build:2020-04 - 2020-09\nTeam B|Research:2020-02 - 2020-06',
-      day: 'Team A|Sprint 1:2020-01-01 - 2020-01-14,Sprint 2:2020-01-15 - 2020-01-28\nTeam B|Testing:2020-01-08 - 2020-01-20',
+      year: '# World Leaders\nUSA|Washington:1789 - 1797,Adams:1797 - 1801\nFrance|Louis XVI:1774 - 1792,Napoleon:1804 - 1814',
+      month: '# Our Year\nTeam A|Design:2020-01 - 2020-03,Build:2020-04 - 2020-09\nTeam B|Research:2020-02 - 2020-06',
+      day: '# Our Month\nTeam A|Sprint 1:2020-01-01 - 2020-01-14,Sprint 2:2020-01-15 - 2020-01-28\nTeam B|Testing:2020-01-08 - 2020-01-20',
     },
 
     // Resolution Options
@@ -147,22 +151,33 @@ export const translations = {
 
     // Input Section
     timelineData: '時間線數據',
-    formatHint: '格式',
-    titleHint: '第一行可以寫標題：',
-    titleSample: '標題',
+    formatHelp: '格式說明',
+    formatIntro: '每行寫一個類別，各筆資料用逗號隔開：',
+    formatRules: [
+      ['# 標題', '圖表的標題，寫在第一行，可以省略。'],
+      ['類別|', '後面的資料自成一欄。省略類別時，所有資料放在同一條時間線上。'],
+      ['名稱:開始 - 結束', '一筆資料。時間重疊的會並排顯示。'],
+      ['名稱:開始 - 結束{附註}', '為這筆資料加上註腳。'],
+      ['類別{885:新名稱}|', '類別從該年起改名。'],
+      [', : | -', '這些符號都要用半形。'],
+    ],
+    formatDates: {
+      year: ['-361 - -338', '公元前的年份寫成負數。'],
+      month: ['2020-01 - 2020-12', '日期寫年和月。'],
+      day: ['2020-01-15 - 2020-03-20', '日期寫年、月、日。'],
+    },
+    formatCsv: '也可以輸入、貼上或上傳 CSV，欄位依次為',
     resolution: '時間解析度',
     orientation: '方向',
     language: '語言',
     visualizeButton: '產生時間線',
     clearButton: '清除',
-    keyboardHint: '提示：按',
-    toVisualize: '來產生',
 
     // Upload and Download
     uploadButton: '上傳檔案',
     downloadCsv: '下載 CSV',
     downloadText: '下載文字檔',
-    dropHint: '也可以把 CSV 或文字檔拖放到頁面任何地方。檔案只留在您的電腦上。',
+    uploadHint: 'CSV 或文字檔。也可以把檔案拖放到頁面任何地方。檔案只留在您的電腦上。',
     dropHere: '放開以載入檔案',
     fileLoaded: (name, count) => `已從 ${name} 載入 ${count.toLocaleString('en')} 筆。`,
     fileEncoding: (encoding) => `檔案不是 UTF-8 編碼，已按 ${encoding.toUpperCase()} 讀取。如果名稱顯示不正確，請另存為「CSV UTF-8」。`,
@@ -180,18 +195,12 @@ export const translations = {
       order: '結束早於開始',
     },
     problemsMore: (count) => `另有 ${count.toLocaleString('en')} 筆`,
-    csvHint: 'CSV 欄位：',
 
-    // Data formats and sample input, by resolution
-    formats: {
-      year: '類別|名稱:2020 - 2021',
-      month: '類別|名稱:2020-01 - 2021-12',
-      day: '類別|名稱:2020-01-15 - 2021-03-20',
-    },
+    // Sample input, by resolution
     placeholders: {
-      year: '秦|孝公:-361 - -338,惠文王:-337 - -311\n楚|威王:-339 - -329,懷王:-328 - -299',
-      month: 'A 組|設計:2020-01 - 2020-03,製作:2020-04 - 2020-09\nB 組|研究:2020-02 - 2020-06',
-      day: 'A 組|衝刺 1:2020-01-01 - 2020-01-14,衝刺 2:2020-01-15 - 2020-01-28\nB 組|測試:2020-01-08 - 2020-01-20',
+      year: '# 戰國君主\n秦|孝公:-361 - -338,惠文王:-337 - -311\n楚|威王:-339 - -329,懷王:-328 - -299',
+      month: '# 年度計劃\nA 組|設計:2020-01 - 2020-03,製作:2020-04 - 2020-09\nB 組|研究:2020-02 - 2020-06',
+      day: '# 本月計劃\nA 組|衝刺 1:2020-01-01 - 2020-01-14,衝刺 2:2020-01-15 - 2020-01-28\nB 組|測試:2020-01-08 - 2020-01-20',
     },
 
     // Resolution Options
@@ -287,22 +296,33 @@ export const translations = {
 
     // Input Section
     timelineData: '时间线数据',
-    formatHint: '格式',
-    titleHint: '第一行可以写标题：',
-    titleSample: '标题',
+    formatHelp: '格式说明',
+    formatIntro: '每行写一个类别，各条数据用逗号隔开：',
+    formatRules: [
+      ['# 标题', '图表的标题，写在第一行，可以省略。'],
+      ['类别|', '后面的数据自成一栏。省略类别时，所有数据放在同一条时间线上。'],
+      ['名称:开始 - 结束', '一条数据。时间重叠的会并排显示。'],
+      ['名称:开始 - 结束{备注}', '为这条数据加上脚注。'],
+      ['类别{885:新名称}|', '类别从该年起改名。'],
+      [', : | -', '这些符号都要用半角。'],
+    ],
+    formatDates: {
+      year: ['-361 - -338', '公元前的年份写成负数。'],
+      month: ['2020-01 - 2020-12', '日期写年和月。'],
+      day: ['2020-01-15 - 2020-03-20', '日期写年、月、日。'],
+    },
+    formatCsv: '也可以输入、粘贴或上传 CSV，各列依次为',
     resolution: '时间解析度',
     orientation: '方向',
     language: '语言',
     visualizeButton: '生成时间线',
     clearButton: '清除',
-    keyboardHint: '提示：按',
-    toVisualize: '来生成',
 
     // Upload and Download
     uploadButton: '上传文件',
     downloadCsv: '下载 CSV',
     downloadText: '下载文本',
-    dropHint: '也可以把 CSV 或文本文件拖放到页面任何地方。文件只留在您的电脑上。',
+    uploadHint: 'CSV 或文本文件。也可以把文件拖放到页面任何地方。文件只留在您的电脑上。',
     dropHere: '松开以载入文件',
     fileLoaded: (name, count) => `已从 ${name} 载入 ${count.toLocaleString('en')} 条。`,
     fileEncoding: (encoding) => `文件不是 UTF-8 编码，已按 ${encoding.toUpperCase()} 读取。如果名称显示不正确，请另存为“CSV UTF-8”。`,
@@ -320,18 +340,12 @@ export const translations = {
       order: '结束早于开始',
     },
     problemsMore: (count) => `另有 ${count.toLocaleString('en')} 条`,
-    csvHint: 'CSV 列：',
 
-    // Data formats and sample input, by resolution
-    formats: {
-      year: '类别|名称:2020 - 2021',
-      month: '类别|名称:2020-01 - 2021-12',
-      day: '类别|名称:2020-01-15 - 2021-03-20',
-    },
+    // Sample input, by resolution
     placeholders: {
-      year: '秦|孝公:-361 - -338,惠文王:-337 - -311\n楚|威王:-339 - -329,怀王:-328 - -299',
-      month: 'A 组|设计:2020-01 - 2020-03,制作:2020-04 - 2020-09\nB 组|研究:2020-02 - 2020-06',
-      day: 'A 组|冲刺 1:2020-01-01 - 2020-01-14,冲刺 2:2020-01-15 - 2020-01-28\nB 组|测试:2020-01-08 - 2020-01-20',
+      year: '# 战国君主\n秦|孝公:-361 - -338,惠文王:-337 - -311\n楚|威王:-339 - -329,怀王:-328 - -299',
+      month: '# 年度计划\nA 组|设计:2020-01 - 2020-03,制作:2020-04 - 2020-09\nB 组|研究:2020-02 - 2020-06',
+      day: '# 本月计划\nA 组|冲刺 1:2020-01-01 - 2020-01-14,冲刺 2:2020-01-15 - 2020-01-28\nB 组|测试:2020-01-08 - 2020-01-20',
     },
 
     // Resolution Options

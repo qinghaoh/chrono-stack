@@ -2,11 +2,11 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import Timeline from './components/Timeline';
 import DataMessages from './components/DataMessages';
 import ExampleCard from './components/ExampleCard';
+import FormatHelp from './components/FormatHelp';
 import Icon from './components/Icon';
 import Masthead from './components/Masthead';
 import Segmented from './components/Segmented';
 import { THEMES } from './components/themes';
-import { CSV_COLUMNS } from './utils/csv';
 import { parseTimelineData } from './utils/timelineParser';
 import { detectResolution, orderEvents, readTextFile, saveText, toCsv, toText } from './utils/timelineFiles';
 import { useLanguage } from './i18n/LanguageContext';
@@ -114,7 +114,7 @@ function App() {
     showData(readData(input, newResolution));
   };
 
-  const handleKeyPress = (e) => {
+  const handleKeyDown = (e) => {
     if (e.key === 'Enter' && e.ctrlKey) {
       handleVisualize();
     }
@@ -148,11 +148,7 @@ function App() {
         <section className="input-section">
           <h2 className="ornament-heading"><label htmlFor="timeline-input">{t('timelineData')}</label></h2>
           <div className="input-header">
-            <p className="input-hint">
-              {t('formatHint')}: <code>{t('formats')[resolution]}</code>
-              <span className="tip-separator" aria-hidden="true">◆</span>
-              {t('titleHint')} <code># {t('titleSample')}</code>
-            </p>
+            <FormatHelp resolution={resolution} />
             <Segmented
               label={t('resolution')}
               showLabel
@@ -166,19 +162,19 @@ function App() {
             className="timeline-input"
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            onKeyPress={handleKeyPress}
+            onKeyDown={handleKeyDown}
             placeholder={t('placeholders')[resolution]}
             rows={5}
           />
           <div className="button-group">
-            <button className="btn btn-primary" onClick={handleVisualize}>
+            <button className="btn btn-primary" title="Ctrl + Enter" onClick={handleVisualize}>
               {t('visualizeButton')}
             </button>
             <button className="btn btn-quiet" onClick={() => loadText('')}>
               {t('clearButton')}
             </button>
             <div className="file-buttons">
-              <button className="btn btn-quiet" onClick={() => fileInputRef.current.click()}>
+              <button className="btn btn-quiet" title={t('uploadHint')} onClick={() => fileInputRef.current.click()}>
                 <Icon name="upload" />
                 {t('uploadButton')}
               </button>
@@ -203,11 +199,6 @@ function App() {
             />
           </div>
           <DataMessages messages={messages} problems={data.problems} />
-          <p className="input-tips">
-            {t('keyboardHint')} <kbd>Ctrl + Enter</kbd> {t('toVisualize')}
-            <span className="tip-separator" aria-hidden="true">◆</span>
-            {t('dropHint')} {t('csvHint')} <code>{CSV_COLUMNS.join(',')}</code>
-          </p>
         </section>
 
         <section className="visualization-section">

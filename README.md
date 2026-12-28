@@ -42,7 +42,7 @@ npm run preview
 
 ## Usage
 
-Write one category per line, with its events separated by commas:
+The question mark above the text box shows the format at a glance. Write one category per line, with its events separated by commas:
 
 ```
 Category|Name:Start - End,Name:Start - End,...
@@ -173,6 +173,7 @@ meanwhile/
 │   │   ├── EditableTitle.jsx     # Title of the chart, changed by clicking it
 │   │   ├── CategoryPicker.jsx    # Searchable menu for choosing and arranging categories
 │   │   ├── Masthead.jsx          # The moon, sea and passing moment behind the title
+│   │   ├── FormatHelp.jsx        # Question mark that explains how to write the data
 │   │   ├── ExampleCard.jsx       # Button for an example, with a miniature of its chart
 │   │   ├── Segmented.jsx         # Row of choices, such as Year / Month / Day
 │   │   ├── Icon.jsx              # Line icons for buttons

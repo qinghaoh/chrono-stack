@@ -133,11 +133,74 @@
   margin: 0.75rem 0 0.6rem;
 }
 
-.input-hint,
-.input-tips,
-.examples-hint {
-  font-size: 0.9rem;
+/* The rules for writing the data */
+.format-help {
+  position: relative;
+}
+
+.format-help-trigger {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-left: -0.6rem;
+  padding: 0.25rem 0.6rem;
+  font-size: 0.95rem;
   color: var(--ink-soft);
+  background: none;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.format-help-trigger:hover,
+.format-help-trigger[aria-expanded='true'] {
+  color: var(--accent);
+  background: var(--tint);
+}
+
+/* The space above the panel belongs to it, so the mouse can cross it */
+.format-help-popover {
+  position: absolute;
+  top: 100%;
+  left: -0.6rem;
+  z-index: 6;
+  width: 600px;
+  max-width: calc(100vw - 2rem);
+  padding-top: 6px;
+}
+
+.format-help-panel {
+  padding: 1rem 1.2rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  background: var(--sheet);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 10px 30px rgba(43, 33, 24, 0.28);
+}
+
+.format-help-panel pre {
+  margin: 0.5rem 0 0.9rem;
+  padding: 0.6rem 0.8rem;
+  font-family: inherit;
+  white-space: pre-wrap;
+  background: var(--tint);
+  border-radius: 8px;
+}
+
+.format-help-panel dl > div {
+  display: grid;
+  grid-template-columns: 205px 1fr;
+  gap: 0.75rem;
+  align-items: baseline;
+  margin-bottom: 0.4rem;
+}
+
+.format-help-panel dl + p {
+  margin-top: 0.8rem;
+  padding-top: 0.8rem;
+  background: linear-gradient(90deg, transparent, var(--line) 25% 75%, transparent) top / 100% 1px no-repeat;
 }
 
 .timeline-input {
@@ -228,20 +291,7 @@
   background: var(--tint);
 }
 
-.input-tips {
-  margin-top: 0.75rem;
-  font-size: 0.85rem;
-}
-
-.tip-separator {
-  margin: 0 0.6rem;
-  font-size: 0.5rem;
-  vertical-align: 0.2em;
-  color: var(--line);
-}
-
-code,
-kbd {
+code {
   padding: 1px 6px;
   font-family: Consolas, Monaco, monospace;
   font-size: 0.88em;
@@ -304,6 +354,8 @@ kbd {
 /* Examples */
 .examples-hint {
   margin: 0.5rem 0 1.25rem;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
   text-align: center;
   text-wrap: balance;
 }
@@ -423,10 +475,12 @@ kbd {
     font-size: 0.85rem;
   }
 
-  .tip-separator {
+  .format-help-popover {
+    left: 0;
+  }
+
+  .format-help-panel dl > div {
     display: block;
-    height: 0.4rem;
-    visibility: hidden;
   }
 
   .example-cards {
