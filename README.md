@@ -65,6 +65,17 @@ Leave out the category to put everything on one timeline:
 
 Events in one category that overlap are shown side by side, like 魏, 蜀 and 吴 here. When one event starts in the year another ends, they share that year instead.
 
+### Title
+
+Start the data with `#` to give the chart a title:
+
+```
+# Warring States Rulers
+秦|孝公:-361 - -338,惠文王:-337 - -311,武王:-310 - -307
+```
+
+It appears above the chart and in saved images, and names the files you download. CSV data can start with the same line. Without it, an example or an uploaded file gives the chart its name until you change the data.
+
 ### Resolution Support
 
 Meanwhile supports three time resolutions:
@@ -94,11 +105,11 @@ category,name,start,end,note
 - Entries that can't be used are listed under the text box with their line numbers.
 - Excel workbooks (`.xlsx`) can't be read. Save them as "CSV UTF-8" first. Note that Excel turns months such as `2020-01` into `Jan-20` unless the cells are formatted as text.
 
-**Download CSV** opens directly in Excel. **Download Text** writes the compact format, one category per line. Commas and `|` separate entries there, so inside names and notes they are replaced by `，` and `｜`.
+**Download CSV** opens directly in Excel. **Download Text** writes the compact format, one category per line, after the title if there is one. In CSV downloads the title is only in the file name, since other programs expect the column names first. Commas and `|` separate entries there, so inside names and notes they are replaced by `，` and `｜`.
 
 ### Saving the Chart
 
-**Save PNG** and **Save SVG** above the chart save it as shown, with the current zoom, the selected categories and a pinned ruler. The title is the name of the uploaded file or example. Footnotes are not included.
+**Save PNG** and **Save SVG** above the chart save it as shown, with the current zoom, the selected categories and a pinned ruler. They include the title of the chart, if it has one. Footnotes are not included.
 
 ### Choosing Categories
 

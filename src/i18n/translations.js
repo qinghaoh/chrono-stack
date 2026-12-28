@@ -7,6 +7,8 @@ export const translations = {
     // Input Section
     timelineData: 'Timeline Data',
     formatHint: 'Format',
+    titleHint: 'Optional title on the first line:',
+    titleSample: 'My Timeline',
     resolution: 'Resolution',
     orientation: 'Orientation',
     language: 'Language',
@@ -143,6 +145,8 @@ export const translations = {
     // Input Section
     timelineData: '時間線數據',
     formatHint: '格式',
+    titleHint: '第一行可以寫標題：',
+    titleSample: '標題',
     resolution: '時間解析度',
     orientation: '方向',
     language: '語言',
@@ -278,6 +282,8 @@ export const translations = {
     // Input Section
     timelineData: '时间线数据',
     formatHint: '格式',
+    titleHint: '第一行可以写标题：',
+    titleSample: '标题',
     resolution: '时间解析度',
     orientation: '方向',
     language: '语言',

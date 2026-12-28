@@ -137,7 +137,8 @@ function copyHeader(header, origin) {
 }
 
 /**
- * Build the image from the chart inside `frame`, as currently zoomed: { svg, width, height }
+ * Build the image from the chart inside `frame`, as currently zoomed: { svg, width, height }.
+ * The title may be null.
  */
 export function createChartSvg(frame, { title, subtitle }) {
   const plot = frame.querySelector('.tl-plot > svg');
@@ -150,8 +151,8 @@ export function createChartSvg(frame, { title, subtitle }) {
   const chartWidth = Math.max(...boxes.map(box => box.right)) - origin.left;
   const chartHeight = Math.max(...boxes.map(box => box.bottom)) - origin.top;
 
-  const titleSize = Math.min(TITLE_SIZE, (TITLE_SIZE * chartWidth) / estimateTextWidth(title, TITLE_SIZE, true));
-  const chartTop = MARGIN + TITLE_SIZE + SUBTITLE_SIZE + 28;
+  const subtitleTop = MARGIN + (title ? TITLE_SIZE + 8 : 0);
+  const chartTop = subtitleTop + SUBTITLE_SIZE + 20;
   const width = Math.ceil(chartWidth + 2 * MARGIN);
   const height = Math.ceil(chartTop + chartHeight + MARGIN);
 
@@ -174,16 +175,16 @@ export function createChartSvg(frame, { title, subtitle }) {
   const heading = { x: width / 2, 'text-anchor': 'middle', 'font-family': fontFamily };
   svg.append(
     createElement('rect', { width, height, fill: rootStyle.getPropertyValue('--sheet').trim() }),
-    createElement('text', {
+    ...(title ? [createElement('text', {
       ...heading,
       y: MARGIN + TITLE_SIZE * 0.8,
-      'font-size': titleSize,
+      'font-size': Math.min(TITLE_SIZE, (TITLE_SIZE * chartWidth) / estimateTextWidth(title, TITLE_SIZE, true)),
       'font-weight': 700,
       fill: rootStyle.getPropertyValue('--ink').trim(),
-    }, title),
+    }, title)] : []),
     createElement('text', {
       ...heading,
-      y: MARGIN + TITLE_SIZE + 8 + SUBTITLE_SIZE,
+      y: subtitleTop + SUBTITLE_SIZE,
       'font-size': SUBTITLE_SIZE,
       fill: rootStyle.getPropertyValue('--ink-soft').trim(),
     }, subtitle),

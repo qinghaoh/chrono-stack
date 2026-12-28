@@ -19,11 +19,10 @@ const ZOOM_STEP = 1.5;
 const MAX_CATEGORY_CHECKBOXES = 10;
 
 /**
- * The chart with everything that controls it. `title` names saved images, and `heading` is
- * shown above the chart if the data has a name of its own.
+ * The chart with everything that controls it. `title` is null if the data has no name.
  */
 function Timeline({
-  events, title, heading, resolution = 'year', orientation = 'auto', onOrientationChange, theme = 'atlas', onThemeChange,
+  events, title, resolution = 'year', orientation = 'auto', onOrientationChange, theme = 'atlas', onThemeChange,
   categoryOrder, onCategoryOrderChange,
 }) {
   const { t } = useLanguage();
@@ -110,9 +109,10 @@ function Timeline({
 
   const handleSaveImage = async (format) => {
     const image = createChartSvg(frameRef.current, { title, subtitle: rangeText });
+    const fileName = title ?? t('appTitle');
     try {
-      if (format === 'svg') saveFile(`${title}.svg`, image.svg, 'image/svg+xml');
-      else saveFile(`${title}.png`, await renderPng(image), 'image/png');
+      if (format === 'svg') saveFile(`${fileName}.svg`, image.svg, 'image/svg+xml');
+      else saveFile(`${fileName}.png`, await renderPng(image), 'image/png');
       setImageFailed(false);
     } catch {
       setImageFailed(true);
@@ -165,7 +165,7 @@ function Timeline({
 
   return (
     <div className="timeline-wrapper">
-      {heading && <h2 className="timeline-heading">{heading}</h2>}
+      {title && <h2 className="timeline-heading">{title}</h2>}
       {showCategoryControl && (
         <div className="category-control">
           <div className="category-control-header">

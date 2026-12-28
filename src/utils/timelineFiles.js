@@ -76,7 +76,7 @@ export function toCsv(events) {
  * Write events in the text format, one category per line. Commas and vertical bars
  * separate entries there, so inside names and notes they become their full-width forms.
  */
-export function toText(events) {
+export function toText(events, title = null) {
   let replacedCount = 0;
   const clean = (value) => {
     const cleaned = value.replaceAll(',', '，').replaceAll('|', '｜').replace(/\s*\n\s*/g, ' ');
@@ -95,7 +95,10 @@ export function toText(events) {
   const lines = Array.from(entriesByCategory, ([category, entries]) =>
     `${category === null ? '' : `${clean(category)}|`}${entries.join(',')}\n`
   );
-  return { text: lines.join(''), replacedCount };
+  const body = lines.join('');
+  // A blank title keeps a name that starts with # from being read as one
+  const titleLine = title || body.startsWith('#') ? `# ${title ?? ''}\n` : '';
+  return { text: titleLine + body, replacedCount };
 }
 
 export function saveFile(name, content, type) {
