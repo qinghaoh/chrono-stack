@@ -10,6 +10,7 @@ A simple, interactive web application for visualizing historical events on a tim
 - **Simple Input Format**: Text-based input with intuitive syntax
 - **Fits on One Screen**: The whole timeline is always visible first; labels adapt from name and dates, to name only, to a plain bar
 - **Time Ruler**: Point at any moment to see what every category contains at that time
+- **Saved Selections**: Keep several sets of categories and switch between them with one click
 - **Zoom and Pan**: Enlarge any range with the overview strip, the mouse wheel or the keyboard
 - **Horizontal or Vertical**: `Auto` picks a vertical time axis for dense data, where names fit much sooner. Switch it above the chart, next to the colors
 - **Upload and Download**: Load and save data as CSV or text, and save the chart as PNG or SVG, all in the browser
@@ -77,7 +78,7 @@ Start the data with `#` to give the chart a title:
 
 It appears above the chart and in saved images, and names the files you download. CSV data can start with the same line. Without it, an example or an uploaded file gives the chart its name until you change the data.
 
-Click the title above the chart to change it for the chart and its images only, for example when you show just a few of the categories. `Enter` saves it, and `Esc` cancels. Data downloads always use the title of the data. Clear the box to go back to that one.
+Click the title above the chart to change it for the chart and its images only, for example when you show just a few of the categories. `Enter` saves it, and `Esc` cancels. Data downloads always use the title of the data. Clear the box to go back to that one. A title typed while only some categories are shown belongs to that selection, so the title of the whole chart stays as it was.
 
 ### Resolution Support
 
@@ -121,6 +122,8 @@ With more than 10 categories, they are chosen from a menu with a search box. It 
 To arrange categories, drag their names in the chart or the tags above it, or use the arrows in the menu. **Order** sorts them by start date or goes back to the order of the data. Downloads keep the arrangement, so uploading the file again restores it.
 
 To hide a single category, point at its name in the chart and click the `×`.
+
+To switch between several selections, choose some categories and click **Save selection**, then choose others and save those too. Each one gets a button under the categories. It is named after its categories, or after the title you give the chart while it is shown. A pinned ruler keeps its time, so you can compare the selections at the same moment. They last until you load other data or leave the page.
 
 ### Comparing and Zooming
 
@@ -173,6 +176,7 @@ meanwhile/
 │   │   ├── RulerReadout.jsx      # What each category contains at the ruler
 │   │   ├── EditableTitle.jsx     # Title of the chart, changed by clicking it
 │   │   ├── CategoryPicker.jsx    # Searchable menu for choosing and arranging categories
+│   │   ├── SavedSubsets.jsx      # Buttons for switching between saved selections
 │   │   ├── Masthead.jsx          # The moon, sea and passing moment behind the title
 │   │   ├── ShareMenu.jsx         # Sends the address of the page by email or to social media
 │   │   ├── FormatHelp.jsx        # Question mark that explains how to write the data

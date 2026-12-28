@@ -414,6 +414,67 @@
   border-color: transparent;
 }
 
+/* Saved selections of categories */
+.subsets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  font-size: 13px;
+}
+
+.subsets-label {
+  margin-right: 2px;
+  color: var(--ink-soft);
+}
+
+.subset {
+  display: inline-flex;
+  max-width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  transition: background-color 0.2s, border-color 0.2s;
+}
+
+.subset:hover {
+  background: var(--tint);
+  border-color: var(--rule);
+}
+
+.subset:has([aria-current]) {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.subset button {
+  padding: 4px 6px;
+  font: inherit;
+  line-height: 1.4;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.subset .subset-show {
+  max-width: 300px;
+  padding-left: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.subset .subset-remove {
+  padding-right: 10px;
+  color: var(--ink-soft);
+}
+
+.subset .subset-remove:hover {
+  color: var(--accent);
+}
+
 /* Zoom toolbar */
 .tl-toolbar {
   display: flex;
