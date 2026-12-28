@@ -121,21 +121,12 @@ export const translations = {
     examplesHint: 'The part before | is the category, and each one gets its own column. Without it, everything goes on one timeline. Entries that overlap are shown side by side.',
 
     // Example Buttons
-    exampleChineseDynasties: 'Chinese Dynasties',
     exampleEuropeanPeriods: 'European Periods',
-    exampleHistoricalAges: 'Historical Ages',
-    exampleProjectQuarters: 'Project Quarters',
-    exampleSeasons: 'Seasons 2024-2025',
     exampleProjectPhases: 'Project Phases',
-    exampleSprints: 'Sprints',
     exampleDevCycle: 'Development Cycle',
-    exampleWeeklySchedule: 'Weekly Schedule',
     exampleWarringStates: 'Warring States Rulers',
     exampleWorldLeaders: 'World Leaders 1760-1840',
-    exampleProjectTeams: 'Project Teams 2020-2023',
     exampleDepartments: 'Department Initiatives',
-    exampleTeamMembers: 'Team Member Projects',
-    exampleMultiTeamSprints: 'Multi-Team Sprints',
     exampleRoomBookings: 'Room Bookings',
 
     // Footer
@@ -266,21 +257,12 @@ export const translations = {
     examplesHint: '| 之前是類別，每個類別各佔一欄。省略類別時，所有內容放在同一條時間線上。時間重疊的內容會並排顯示。',
 
     // Example Buttons
-    exampleChineseDynasties: '中國朝代',
     exampleEuropeanPeriods: '歐洲歷史時期',
-    exampleHistoricalAges: '歷史時代',
-    exampleProjectQuarters: '專案季度',
-    exampleSeasons: '四季 2024-2025',
     exampleProjectPhases: '專案階段',
-    exampleSprints: '衝刺',
     exampleDevCycle: '開發週期',
-    exampleWeeklySchedule: '每週時程',
     exampleWarringStates: '戰國時期君主（秦楚齊）',
     exampleWorldLeaders: '世界領袖 1760-1840',
-    exampleProjectTeams: '專案團隊 2020-2023',
     exampleDepartments: '部門計劃',
-    exampleTeamMembers: '團隊成員專案',
-    exampleMultiTeamSprints: '多團隊衝刺',
     exampleRoomBookings: '會議室預訂',
 
     // Footer
@@ -410,21 +392,12 @@ export const translations = {
     examplesHint: '| 之前是类别，每个类别各占一栏。省略类别时，所有内容放在同一条时间线上。时间重叠的内容会并排显示。',
 
     // Example Buttons
-    exampleChineseDynasties: '中国朝代',
     exampleEuropeanPeriods: '欧洲历史时期',
-    exampleHistoricalAges: '历史时代',
-    exampleProjectQuarters: '项目季度',
-    exampleSeasons: '四季 2024-2025',
     exampleProjectPhases: '项目阶段',
-    exampleSprints: '冲刺',
     exampleDevCycle: '开发周期',
-    exampleWeeklySchedule: '每周时程',
     exampleWarringStates: '战国时期君主（秦楚齐）',
     exampleWorldLeaders: '世界领袖 1760-1840',
-    exampleProjectTeams: '项目团队 2020-2023',
     exampleDepartments: '部门计划',
-    exampleTeamMembers: '团队成员项目',
-    exampleMultiTeamSprints: '多团队冲刺',
     exampleRoomBookings: '会议室预订',
 
     // Footer

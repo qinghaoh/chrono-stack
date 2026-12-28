@@ -13,7 +13,7 @@ A simple, interactive web application for visualizing historical events on a tim
 - **Zoom and Pan**: Enlarge any range with the overview strip, the mouse wheel or the keyboard
 - **Horizontal or Vertical**: `Auto` picks a vertical time axis for dense data, where names fit much sooner. Switch it above the chart, next to the colors
 - **Upload and Download**: Load and save data as CSV or text, and save the chart as PNG or SVG, all in the browser
-- **Rich Example Datasets**: Pre-loaded examples for all resolutions
+- **Examples**: Each resolution has one with categories and one with overlapping events
 - **Keyboard Shortcuts**: Press `Ctrl + Enter` to quickly visualize your timeline
 
 ## Demo
