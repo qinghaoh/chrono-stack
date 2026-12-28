@@ -1,4 +1,4 @@
-# ChronoStack Timeline Visualizer
+# Meanwhile · 共此時
 
 A simple, interactive web application for visualizing historical events on a timeline. Built with React + Vite and SVG.
 
@@ -42,7 +42,7 @@ npm run preview
 
 ## Usage
 
-ChronoStack supports two layering modes:
+Meanwhile supports two layering modes:
 
 ### 1. Auto-Layering (Default)
 
@@ -80,7 +80,7 @@ This creates 3 fixed layers (秦, 楚, 齐), each showing the sequential rulers 
 
 ### Resolution Support
 
-ChronoStack supports three time resolutions:
+Meanwhile supports three time resolutions:
 
 - **Year**: `Name:2020 - 2021`
 - **Month**: `Name:2020-01 - 2021-12`

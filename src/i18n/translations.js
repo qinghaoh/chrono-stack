@@ -1,8 +1,8 @@
 export const translations = {
   en: {
     // Header
-    appTitle: 'ChronoStack Timeline Visualizer',
-    appSubtitle: 'Visualize historical events on an interactive timeline',
+    appTitle: 'Meanwhile',
+    appSubtitle: 'One moment, everywhere at once',
 
     // Input Section
     timelineData: 'Timeline Data',
@@ -14,6 +14,18 @@ export const translations = {
     clearButton: 'Clear',
     keyboardHint: 'Tip: Press',
     toVisualize: 'to visualize',
+
+    // Data formats and sample input, by resolution
+    formats: {
+      year: 'Name:2020 - 2021',
+      month: 'Name:2020-01 - 2021-12',
+      day: 'Name:2020-01-15 - 2021-03-20',
+    },
+    placeholders: {
+      year: '新:9 - 25,东汉:25 - 220,魏:220 - 266',
+      month: 'Project A:2020-01 - 2020-06,Project B:2020-04 - 2020-09',
+      day: 'Sprint 1:2020-01-01 - 2020-01-14,Sprint 2:2020-01-15 - 2020-01-28',
+    },
 
     // Resolution Options
     year: 'Year',
@@ -61,6 +73,7 @@ export const translations = {
     examplesAutoHint: 'Events automatically distributed across layers based on time overlaps',
     examplesFixedTitle: 'Example Datasets - Fixed Layering',
     examplesFixedHint: 'Each category gets a dedicated layer. Format:',
+    fixedFormat: 'Category|Name:Start - End',
 
     // Example Buttons - Auto Layering
     exampleChineseDynasties: 'Chinese Dynasties',
@@ -85,12 +98,13 @@ export const translations = {
     // Footer
     footerText: 'Created with React + Vite',
     dataFormat: 'Data format',
+    footerFormat: 'Name:StartYear - EndYear',
   },
 
   'zh-TW': {
     // Header
-    appTitle: 'ChronoStack 時間線可視化工具',
-    appSubtitle: '在互動式時間線上可視化歷史事件',
+    appTitle: '共此時',
+    appSubtitle: '同一時刻，天下各方',
 
     // Input Section
     timelineData: '時間線數據',
@@ -102,6 +116,18 @@ export const translations = {
     clearButton: '清除',
     keyboardHint: '提示：按',
     toVisualize: '來產生',
+
+    // Data formats and sample input, by resolution
+    formats: {
+      year: '名稱:2020 - 2021',
+      month: '名稱:2020-01 - 2021-12',
+      day: '名稱:2020-01-15 - 2021-03-20',
+    },
+    placeholders: {
+      year: '新:9 - 25,東漢:25 - 220,魏:220 - 266',
+      month: '專案 A:2020-01 - 2020-06,專案 B:2020-04 - 2020-09',
+      day: '衝刺 1:2020-01-01 - 2020-01-14,衝刺 2:2020-01-15 - 2020-01-28',
+    },
 
     // Resolution Options
     year: '年',
@@ -149,6 +175,7 @@ export const translations = {
     examplesAutoHint: '事件根據時間重疊自動分佈到不同層',
     examplesFixedTitle: '範例數據集 - 固定分層',
     examplesFixedHint: '每個類別佔據專用層。格式：',
+    fixedFormat: '類別|名稱:開始 - 結束',
 
     // Example Buttons - Auto Layering
     exampleChineseDynasties: '中國朝代',
@@ -173,12 +200,13 @@ export const translations = {
     // Footer
     footerText: '使用 React + Vite 創建',
     dataFormat: '數據格式',
+    footerFormat: '名稱:起始年 - 結束年',
   },
 
   'zh-CN': {
     // Header
-    appTitle: 'ChronoStack 时间线可视化工具',
-    appSubtitle: '在交互式时间线上可视化历史事件',
+    appTitle: '共此时',
+    appSubtitle: '同一时刻，天下各方',
 
     // Input Section
     timelineData: '时间线数据',
@@ -190,6 +218,18 @@ export const translations = {
     clearButton: '清除',
     keyboardHint: '提示：按',
     toVisualize: '来生成',
+
+    // Data formats and sample input, by resolution
+    formats: {
+      year: '名称:2020 - 2021',
+      month: '名称:2020-01 - 2021-12',
+      day: '名称:2020-01-15 - 2021-03-20',
+    },
+    placeholders: {
+      year: '新:9 - 25,东汉:25 - 220,魏:220 - 266',
+      month: '项目 A:2020-01 - 2020-06,项目 B:2020-04 - 2020-09',
+      day: '冲刺 1:2020-01-01 - 2020-01-14,冲刺 2:2020-01-15 - 2020-01-28',
+    },
 
     // Resolution Options
     year: '年',
@@ -237,6 +277,7 @@ export const translations = {
     examplesAutoHint: '事件根据时间重叠自动分布到不同层',
     examplesFixedTitle: '示例数据集 - 固定分层',
     examplesFixedHint: '每个类别占据专用层。格式：',
+    fixedFormat: '类别|名称:开始 - 结束',
 
     // Example Buttons - Auto Layering
     exampleChineseDynasties: '中国朝代',
@@ -261,5 +302,6 @@ export const translations = {
     // Footer
     footerText: '使用 React + Vite 创建',
     dataFormat: '数据格式',
+    footerFormat: '名称:起始年 - 结束年',
   },
 };
