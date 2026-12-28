@@ -1,12 +1,31 @@
+/* The look of a printed historical atlas: ivory paper, brown-black ink, sepia rules */
 :root {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
+  --paper: #f3ead6;
+  --sheet: #faf4e6;
+  --lane: #ece2ca;
+  --line: #c9b68f;
+  --rule: #8b7350;
+  --ink: #2b2118;
+  --ink-soft: #6a5840;
+  --accent: #8e2a1e; /* the red of a ribbon bookmark: ruler, selections, main button */
+  --on-accent: #fbf6e9;
+
+  /* Book faces that ship with the system, then Song/Ming faces for Chinese */
+  --font-serif: 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia,
+    'Songti TC', 'Noto Serif TC', 'Noto Serif CJK TC', 'Source Han Serif TC',
+    'Songti SC', 'Noto Serif SC', 'Noto Serif CJK SC', 'Source Han Serif SC',
+    PMingLiU, SimSun, serif;
+  /* Names under about 12px lose their thin strokes in a serif face */
+  --font-small: 'Segoe UI', 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei',
+    'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+
+  font-family: var(--font-serif);
   line-height: 1.5;
   font-weight: 400;
 
-  color: #1f2937;
-  background-color: #ffffff;
+  color: var(--ink);
+  background-color: var(--paper);
+  color-scheme: light;
 
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -35,6 +54,6 @@ button {
 
 button:focus,
 button:focus-visible {
-  outline: 2px solid #667eea;
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }

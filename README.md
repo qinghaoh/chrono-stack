@@ -154,11 +154,12 @@ chrono-timeline/
 
 ### Colors
 
-Edit `COLORFUL_THEME` and `CLASSIC_THEME` in `src/components/Timeline.jsx` to customize event colors.
+- `ATLAS_THEME`, `COLORFUL_THEME` and `CLASSIC_THEME` in `src/components/Timeline.jsx`: Event colors
+- `:root` in `src/index.css`: Paper, ink and accent colors and the fonts of the whole page
 
 ### Timeline Appearance
 
-- `LANE_GAP` in `src/components/TimelineChart.jsx`: Space between categories
+- `laneGap` in `src/components/TimelineChart.jsx`: Space between categories
 - `MAX_LANE_WIDTH` in `src/utils/timelineScale.js`: Widest category in the vertical layout
 - `.tl-vertical .tl-frame` in `src/components/Timeline.css`: Height of the vertical chart
 

@@ -27,6 +27,7 @@ export const translations = {
 
     // Theme Options
     theme: 'Theme',
+    atlas: 'Atlas',
     colorful: 'Colorful',
     classic: 'Classic',
 
@@ -114,6 +115,7 @@ export const translations = {
 
     // Theme Options
     theme: '主題',
+    atlas: '地圖集',
     colorful: '彩色',
     classic: '經典',
 
@@ -201,6 +203,7 @@ export const translations = {
 
     // Theme Options
     theme: '主题',
+    atlas: '地图集',
     colorful: '彩色',
     classic: '经典',
 

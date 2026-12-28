@@ -12,7 +12,7 @@ function App() {
   const [input, setInput] = useState(defaultData);
   const [resolution, setResolution] = useState('year');
   const [orientation, setOrientation] = useState('auto');
-  const [theme, setTheme] = useState('colorful');
+  const [theme, setTheme] = useState('atlas');
   const [events, setEvents] = useState(parseTimelineData(defaultData, 'year'));
 
   const handleVisualize = () => {
@@ -110,6 +110,7 @@ function App() {
                   value={theme}
                   onChange={(e) => setTheme(e.target.value)}
                 >
+                  <option value="atlas">{t('atlas')}</option>
                   <option value="colorful">{t('colorful')}</option>
                   <option value="classic">{t('classic')}</option>
                 </select>
