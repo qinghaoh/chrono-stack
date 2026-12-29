@@ -178,7 +178,7 @@ export const translations = {
     shareNote: '連結會開啟本頁，不包含您的資料。',
 
     // Input Section
-    timelineData: '時間線數據',
+    timelineData: '時間線資料',
     formatHelp: '格式說明',
     formatIntro: '每行寫一個類別，各筆資料用逗號隔開：',
     formatRules: [
@@ -254,7 +254,7 @@ export const translations = {
     simplifiedChinese: '简体中文',
 
     // Empty State
-    emptyState: '輸入時間線數據以進行可視化',
+    emptyState: '輸入時間線資料以進行視覺化',
     noCategoriesSelected: '未選擇任何類別。請至少勾選一個。',
 
     // Category Control
