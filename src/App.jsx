@@ -20,7 +20,10 @@ const allExamples = Object.values(examples).flat();
 // Larger examples by year, each in a file that is loaded once the page is shown
 const exampleFiles = [
   { labelKey: 'exampleSpringAutumn', load: () => import('./data/chunqiu-zhanguo.txt?raw') },
+  { labelKey: 'exampleSixteenKingdoms', load: () => import('./data/shiliuguo.txt?raw') },
+  { labelKey: 'exampleSouthernNorthern', load: () => import('./data/nanbeichao.txt?raw') },
   { labelKey: 'exampleTangCircuits', load: () => import('./data/jiedushi.txt?raw') },
+  { labelKey: 'exampleFiveDynasties', load: () => import('./data/wudai-shiguo.txt?raw') },
 ];
 
 // categoryOrder: ids of the categories as arranged by the user, or null for the order of the data

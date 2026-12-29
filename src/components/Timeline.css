@@ -625,6 +625,12 @@
   border-radius: 4px;
 }
 
+/* Leaves short rows enough height for a rename below the name */
+.tl-horizontal .tl-header {
+  padding-block: 0;
+  line-height: 1.15;
+}
+
 .tl-header-name {
   font-size: 14px;
   font-weight: 600;

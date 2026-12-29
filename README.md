@@ -14,7 +14,7 @@ A simple, interactive web application for visualizing historical events on a tim
 - **Zoom and Pan**: Enlarge any range with the overview strip, the mouse wheel or the keyboard
 - **Horizontal or Vertical**: `Auto` picks a vertical time axis for dense data, where names fit much sooner. Switch it above the chart, next to the colors
 - **Upload and Download**: Load and save data as CSV or text, and save the chart as PNG or SVG, all in the browser
-- **Examples**: Each resolution has one with categories and one with overlapping events. By year there are also two large ones: the rulers of the Chinese states from 770 to 221 BC, and the military governors of the Tang dynasty
+- **Examples**: Each resolution has one with categories and one with overlapping events. By year there are also five large ones: the rulers of the Chinese states in four divided periods (770–221 BC, 266–439, 420–589 and 907–979), and the military governors of the Tang dynasty
 - **Sharing**: Send the address of the page by email or to social media. It doesn't include your data
 - **Keyboard Shortcuts**: Press `Ctrl + Enter` to quickly visualize your timeline
 
@@ -193,7 +193,10 @@ meanwhile/
 │   ├── data/
 │   │   ├── examples.json         # Small examples for each resolution
 │   │   ├── chunqiu-zhanguo.txt   # 春秋戰國君主
-│   │   └── jiedushi.txt          # 唐朝藩鎮
+│   │   ├── shiliuguo.txt         # 五胡十六國君主（含兩晉）
+│   │   ├── nanbeichao.txt        # 南北朝君主
+│   │   ├── jiedushi.txt          # 唐朝藩鎮
+│   │   └── wudai-shiguo.txt      # 五代十國君主
 │   ├── utils/
 │   │   ├── timelineParser.js     # Parse timeline data and lay it out by category
 │   │   ├── csv.js                # Read and write CSV
@@ -214,7 +217,7 @@ meanwhile/
 
 Small ones are in `src/data/examples.json`. For a larger one, save its text in `src/data` and add it to `exampleFiles` in `src/App.jsx`, with its name in `src/i18n/translations.js`. These files are loaded after the page is shown.
 
-The two included are compiled from Chinese Wikipedia: [周朝諸侯國君主列表](https://zh.wikipedia.org/wiki/周朝諸侯國君主列表) with the articles on the rulers, and the articles on the Tang circuits. Many early dates are disputed or approximate.
+Those included are compiled from Chinese Wikipedia: the lists of rulers ([周朝諸侯國](https://zh.wikipedia.org/wiki/周朝諸侯國君主列表), [晉朝](https://zh.wikipedia.org/wiki/晋朝君主列表), [五胡十六國](https://zh.wikipedia.org/wiki/五胡十六国君主列表), [南北朝](https://zh.wikipedia.org/wiki/南北朝君主列表), [五代十國](https://zh.wikipedia.org/wiki/五代十国君主列表)) with the articles on the rulers, and the articles on the Tang circuits. Many early dates are disputed or approximate.
 
 ### Colors
 
