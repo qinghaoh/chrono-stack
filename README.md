@@ -14,6 +14,7 @@ A simple, interactive web application for visualizing historical events on a tim
 - **Your Work Stays**: Data, title, order and selections are still there after a reload, and **Undo** brings back data that was cleared or replaced
 - **Zoom and Pan**: Enlarge any range with the overview strip, the mouse wheel or the keyboard
 - **Horizontal or Vertical**: `Auto` picks a vertical time axis for dense data, where names fit much sooner. Switch it above the chart, next to the colors
+- **Add to the Chart**: Put an example or your own file next to what is already there, to compare them
 - **Upload and Download**: Load and save data as CSV or text, and save the chart as PNG or SVG, all in the browser
 - **Examples**: Each resolution has one with categories and one with overlapping events. By year there are also five large ones: the rulers of the Chinese states in four divided periods (770–221 BC, 266–439, 420–589 and 907–979), and the military governors of the Tang dynasty
 - **Sharing**: Send the address of the page by email or to social media. It doesn't include your data
@@ -118,7 +119,16 @@ category,name,start,end,note
 
 The page keeps the data, the title, the order and selections of the categories, the direction and the colors in the browser, and shows them again on the next visit. Each tab keeps its own chart, and a new tab starts with the latest one. The zoom and the ruler start over. Nothing is sent anywhere, but others who use the same browser can see it: **Clear** removes it.
 
-**Clear**, an example or a file replaces everything at once. If that was your own data, or an example you have arranged, a bar at the bottom of the page offers to **Undo** it, until you visualize other data or leave the page.
+**Clear**, an example or a file replaces everything at once. If that was your own data, or an example you have arranged, a bar at the bottom of the page offers to **Undo** it, until you visualize other data or leave the page. It also takes out data that was added.
+
+### Adding Data to the Chart
+
+Clicking an example or **Upload File** replaces the chart. To compare data instead, click the `+` on an example, or **Add File**. The added data also goes into the text box, so everything can be edited and downloaded together.
+
+- Categories with the same name become one, and entries that are already there are left out.
+- Data without categories gets its own name as one.
+- The chart keeps its title, the order and selection of its categories, and its resolution.
+- Your text stays as it is, with new lines at the end. A CSV table stays a table, and gets the columns above.
 
 ### Saving the Chart
 
@@ -195,7 +205,7 @@ meanwhile/
 │   │   ├── Icon.jsx              # Line icons for buttons
 │   │   ├── themes.js             # Event colors
 │   │   ├── DataMessages.jsx      # Results of loading data, and entries that were left out
-│   │   ├── UndoBar.jsx           # Offers to bring back data that was replaced
+│   │   ├── UndoBar.jsx           # Offers to undo what was done to the data
 │   │   ├── useSavedWork.js       # Hook that keeps the work in the browser
 │   │   ├── useDismiss.js         # Hook that closes a pop-up on Esc or a click outside
 │   │   ├── useReorderDrag.js     # Hook for dragging items of a list to a new place
@@ -212,6 +222,7 @@ meanwhile/
 │   │   ├── timelineParser.js     # Parse timeline data and lay it out by category
 │   │   ├── csv.js                # Read and write CSV
 │   │   ├── timelineFiles.js      # Uploads and downloads
+│   │   ├── addData.js            # Puts two sets of data together
 │   │   ├── work.js               # What the user is working on, as text and back
 │   │   ├── storage.js            # Storage of the browser, which may be full or turned off
 │   │   ├── chartImage.js         # Save the chart as SVG or PNG
