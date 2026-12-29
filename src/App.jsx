@@ -12,6 +12,7 @@ import { THEMES } from './components/themes';
 import { loadWork, useSavedWork } from './components/useSavedWork';
 import { parseTimelineData } from './utils/timelineParser';
 import { addData } from './utils/addData';
+import { findChartLink, openChartLink } from './utils/chartLink';
 import { detectResolution, orderEvents, readTextFile, saveText, toCsv, toText } from './utils/timelineFiles';
 import { NO_SELECTION, readData, restoreWork } from './utils/work';
 import { useLanguage } from './i18n/LanguageContext';
@@ -32,6 +33,15 @@ const exampleFiles = [
   { labelKey: 'exampleFiveDynasties', load: () => import('./data/wudai-shiguo.txt?raw') },
 ];
 
+// Links also mention examples that aren't loaded yet
+const loadExample = async (key) => {
+  const example = allExamples.find(({ labelKey }) => labelKey === key);
+  return example ? example.data : (await exampleFiles.find(({ labelKey }) => labelKey === key)?.load())?.default;
+};
+
+// The latest offer to undo that stays while the data is edited
+const findLasting = offer => (offer && !offer.isLasting ? findLasting(offer.previous) : offer);
+
 function App() {
   const { language, setLanguage, t } = useLanguage();
   const [start] = useState(() => restoreWork(loadWork(), allExamples, defaultData)); // from the last visit
@@ -43,31 +53,32 @@ function App() {
   const [chartTitle, setChartTitle] = useState(start.chartTitle); // typed for the chart, instead of the name of the data
   const [selection, setSelection] = useState(start.selection); // see NO_SELECTION
   const [chartId, setChartId] = useState(0); // changes when the chart should forget everything about the last data
-  const [uploaded, setUploaded] = useState(start.uploaded); // { name, text }
-  // After something was done to all of the work: { message: { key, args }, before, after }, where
-  // `before` is missing if there is nothing to go back to
+  const [source, setSource] = useState(start.source); // see work.js
+  // After something was done to all of the work: { message: { key, args }, before, after, previous,
+  // isLasting }. `before` is missing if there is nothing to go back to, and `previous` is the
+  // offer to make once this one was used.
   const [undo, setUndo] = useState(null);
   const [messages, setMessages] = useState([]); // [{ key, args, isError }]
   const [isDropping, setIsDropping] = useState(false);
+  const [isOpening, setIsOpening] = useState(() => !!findChartLink(window.location));
   const [largeExamples, setLargeExamples] = useState([]);
   const fileInputRef = useRef(null);
   const isAddingFileRef = useRef(false); // whether the file being chosen is added to the chart
   const textBoxRef = useRef(null);
 
-  const findExample = text => [...allExamples, ...largeExamples].find(({ data }) => data === text);
+  // The large examples may not be loaded yet
+  const getExampleKey = text => (
+    [...allExamples, ...largeExamples].find(({ data }) => data === text)?.labelKey ?? (text === start.input ? start.exampleKey : undefined)
+  );
 
-  useSavedWork({
-    input, data, resolution, orientation, theme, chartTitle, uploaded, selection,
-    // The large examples may not be loaded yet
-    exampleKey: findExample(input)?.labelKey ?? (input === start.input ? start.exampleKey : undefined),
-  });
+  useSavedWork({ input, data, resolution, orientation, theme, chartTitle, source, selection, exampleKey: getExampleKey(input) });
 
   // Data without a title is named after its example or file, for as long as it is unchanged
   const getName = ({ title, text }) => {
     if (title) return title;
     const example = allExamples.find(({ data }) => data === text);
     if (example) return t(example.labelKey);
-    return uploaded?.text === text ? withoutExtension(uploaded.name) : null;
+    return source?.text === text && source.name ? withoutExtension(source.name) : null;
   };
 
   // `change` maps the current selection to what is different in the next one
@@ -82,26 +93,32 @@ function App() {
 
   // Examples can be shown again with a click, but not what the user typed or arranged
   const hasOwnWork = () => (
-    [input, data.text].some(text => text.trim() && !findExample(text))
+    [input, data.text].some(text => text.trim() && !getExampleKey(text))
     || chartTitle !== null || data.categoryOrder !== null
     || selection.visible !== null || selection.title !== null || selection.subsets.length > 0
   );
 
   // Everything that belongs to the data
-  const work = { input, data, resolution, chartTitle, uploaded, selection };
+  const work = { input, data, resolution, orientation, chartTitle, source, selection };
   const setWork = (next) => {
     setInput(next.input);
     setData(next.data);
     setResolution(next.resolution);
+    setOrientation(next.orientation);
     setChartTitle(next.chartTitle);
-    setUploaded(next.uploaded);
+    setSource(next.source);
     setSelection(next.selection);
   };
 
+  // Offer to go back to the work as it is now
+  const offerUndo = (message, after, isLasting = false) => {
+    setUndo(earlier => ({ message, before: work, after, previous: earlier?.before ? earlier : null, isLasting }));
+  };
+
   // Show other data. Without work to lose, an earlier offer to undo stays.
-  const replaceWork = (changes, messageKey) => {
+  const replaceWork = (changes, messageKey, isLasting) => {
     const next = { ...work, chartTitle: null, selection: NO_SELECTION, ...changes };
-    if (hasOwnWork()) setUndo({ message: { key: messageKey }, before: work, after: next });
+    if (hasOwnWork()) offerUndo({ key: messageKey }, next, isLasting);
     setWork(next);
     setChartId(id => id + 1);
   };
@@ -113,13 +130,13 @@ function App() {
   };
 
   const handleUndo = (e) => {
-    const { before, after } = undo;
+    const { before, after, previous } = undo;
     const isChanged = Object.keys(work).some(key => work[key] !== after[key]);
     closeUndo(e);
     setWork(before);
     setChartId(id => id + 1);
     setMessages([]);
-    if (isChanged && hasOwnWork()) setUndo({ message: { key: 'dataReplaced' }, before: work, after: before });
+    setUndo(isChanged && hasOwnWork() ? { message: { key: 'dataReplaced' }, before: work, after: before, previous } : previous);
   };
 
   // Put more data next to what is in the text box, which must not be empty. The user knows the
@@ -137,14 +154,14 @@ function App() {
     }
 
     const next = { ...work, input: newData.text, data: newData, selection: { ...selection, visible } };
-    setUndo({ message: { key: 'entriesAdded', args: [count, name, other.events.length - count] }, before: work, after: next });
+    offerUndo({ key: 'entriesAdded', args: [count, name, other.events.length - count] }, next);
     setWork(next);
   };
 
   const handleVisualize = () => {
     showData(readData(input, resolution));
     setMessages([]);
-    if (input.trim() && !findExample(input)) setUndo(null); // moved on to other data
+    if (input.trim() && !getExampleKey(input)) setUndo(findLasting); // moved on to other data
   };
 
   const handleFile = async (file, isAdded = false) => {
@@ -173,7 +190,7 @@ function App() {
       return;
     }
 
-    replaceWork({ input: text, data: newData, resolution: newResolution, uploaded: { name: file.name, text } }, 'dataReplaced');
+    replaceWork({ input: text, data: newData, resolution: newResolution, source: { name: file.name, text } }, 'dataReplaced');
     setMessages([{ key: 'fileLoaded', args: [file.name, newData.events.length] }, ...encodingMessages]);
   };
 
@@ -196,6 +213,28 @@ function App() {
     const types = ['dragover', 'dragleave', 'drop'];
     types.forEach(type => window.addEventListener(type, listener));
     return () => types.forEach(type => window.removeEventListener(type, listener));
+  }, []);
+
+  // The user didn't choose to give up their own work for the chart in a link, so the offer to go
+  // back to it lasts
+  const handleLink = useEffectEvent((linked) => {
+    if (linked) replaceWork(linked, 'chartOpened', true);
+    setMessages(linked ? [] : [{ key: 'linkFailed', args: [], isError: true }]);
+    setIsOpening(false);
+  });
+
+  useEffect(() => {
+    const openLink = async () => {
+      const link = findChartLink(window.location);
+      if (!link) return;
+      // From now on the chart is kept like any other. With the link still there, reloading the
+      // page would throw away what was changed.
+      window.history.replaceState(null, '', window.location.pathname);
+      handleLink(await openChartLink(link, loadExample).catch(() => null));
+    };
+    openLink();
+    window.addEventListener('hashchange', openLink); // a link pasted into the address of this page
+    return () => window.removeEventListener('hashchange', openLink);
   }, []);
 
   // If the page started with an example that has changed since the last visit, show it as it is now
@@ -268,13 +307,16 @@ function App() {
               { value: 'zh-CN', label: t('simplifiedChinese'), lang: 'zh-CN' },
             ]}
           />
-          <ShareMenu />
+          <ShareMenu
+            chart={data.events.length > 0 ? { ...work, name: chartTitle ?? getName(data), exampleKey: getExampleKey(data.text) } : null}
+            onDownload={() => handleDownload('text')}
+          />
         </div>
         <h1>{t('appTitle')}</h1>
         <p className="subtitle">{t('appSubtitle')}</p>
       </header>
 
-      <main className="app-main">
+      <main className="app-main" aria-busy={isOpening}>
         <section className="input-section">
           <h2 className="ornament-heading"><label htmlFor="timeline-input">{t('timelineData')}</label></h2>
           <div className="input-header">

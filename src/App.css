@@ -96,7 +96,7 @@
   position: absolute;
   top: calc(100% + 6px);
   right: 0;
-  width: 220px;
+  width: 250px;
   padding: 8px;
   text-align: start;
   background: var(--sheet);
@@ -133,9 +133,19 @@
   border: 0;
 }
 
+.share-menu a[aria-disabled] {
+  color: var(--ink-soft);
+  background: none;
+  opacity: 0.55;
+  cursor: default;
+}
+
+.share-menu .segmented-field {
+  margin: 4px 0 8px;
+}
+
 .share-menu p {
-  margin-top: 6px;
-  padding: 0 10px 4px;
+  padding: 0 10px 6px;
   font-size: 0.8rem;
   line-height: 1.4;
   color: var(--ink-soft);
@@ -152,6 +162,10 @@
     opacity: 0;
     transform: translateY(70px);
   }
+}
+
+.app-main[aria-busy='true'] {
+  visibility: hidden; /* the chart of the last visit, before the one in the link is ready */
 }
 
 .app-main {

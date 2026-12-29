@@ -17,7 +17,7 @@ A simple, interactive web application for visualizing historical events on a tim
 - **Add to the Chart**: Put an example or your own file next to what is already there, to compare them
 - **Upload and Download**: Load and save data as CSV or text, and save the chart as PNG or SVG, all in the browser
 - **Examples**: Each resolution has one with categories and one with overlapping events. By year there are also five large ones: the rulers of the Chinese states in four divided periods (770–221 BC, 266–439, 420–589 and 907–979), and the military governors of the Tang dynasty
-- **Sharing**: Send the address of the page by email or to social media. It doesn't include your data
+- **Sharing**: Send a link that opens your chart, by email, to social media or anywhere you can paste it
 - **Keyboard Shortcuts**: Press `Ctrl + Enter` to quickly visualize your timeline
 
 ## Demo
@@ -134,6 +134,17 @@ Clicking an example or **Upload File** replaces the chart. To compare data inste
 
 **Save PNG** and **Save SVG** above the chart save it as shown, with the current zoom, the selected categories and a pinned ruler. They include the title of the chart, if it has one. Footnotes are not included.
 
+### Sharing a Chart
+
+The share button at the top right makes a link to **This chart**, or to **Only the page** without your data. The chart opens with its title, the order of its categories, those that are hidden, saved selections and the direction, but without the zoom and the ruler.
+
+- The chart is packed into the link itself, after the `#`. Browsers don't send that part to the website, so nothing is stored there, and the link works for as long as the page does. For Facebook, which may leave it out, it is after a `?`.
+- Anyone who has the link can read the data in it, including hidden categories. Text that isn't visualized yet stays out.
+- An example is only mentioned by its name, so its link is short. Your own data makes longer ones: about 2,000 characters for 100 entries. Whatever can't take such a link is gray, and the text file can be sent instead.
+- If part of a link is missing, the page says so and shows nothing of it.
+
+A chart that you open from a link stays in its tab. It doesn't replace the one kept in your browser until you change its data, and a bar at the bottom of the page offers to go back to your own.
+
 ### Choosing Categories
 
 With more than 10 categories, they are chosen from a menu with a search box. It finds a category by its name, by its renames, or by the names of its events: typing `郭子儀` lists every circuit where he served, and **Show only these** puts them side by side. The menu follows the order of the chart, or pinyin and A–Z order if you tick the box.
@@ -198,7 +209,7 @@ meanwhile/
 │   │   ├── CategoryPicker.jsx    # Searchable menu for choosing and arranging categories
 │   │   ├── SavedSubsets.jsx      # Buttons for switching between saved selections
 │   │   ├── Masthead.jsx          # The moon, sea and passing moment behind the title
-│   │   ├── ShareMenu.jsx         # Sends the address of the page by email or to social media
+│   │   ├── ShareMenu.jsx         # Sends a link to the chart or the page
 │   │   ├── FormatHelp.jsx        # Question mark that explains how to write the data
 │   │   ├── ExampleCard.jsx       # Button for an example, with a miniature of its chart
 │   │   ├── Segmented.jsx         # Row of choices, such as Year / Month / Day
@@ -224,6 +235,7 @@ meanwhile/
 │   │   ├── timelineFiles.js      # Uploads and downloads
 │   │   ├── addData.js            # Puts two sets of data together
 │   │   ├── work.js               # What the user is working on, as text and back
+│   │   ├── chartLink.js          # Packs a chart into a link, and opens it again
 │   │   ├── storage.js            # Storage of the browser, which may be full or turned off
 │   │   ├── chartImage.js         # Save the chart as SVG or PNG
 │   │   └── timelineScale.js      # Zoom math, axis ticks and label fitting
@@ -257,7 +269,7 @@ All of them run on GitHub for each pull request. A new file in `src/data` is tes
 
 ### Examples
 
-Small ones are in `src/data/examples.json`. For a larger one, save its text in `src/data` and add it to `exampleFiles` in `src/App.jsx`, with its name in `src/i18n/translations.js`. These files are loaded after the page is shown.
+Small ones are in `src/data/examples.json`. For a larger one, save its text in `src/data` and add it to `exampleFiles` in `src/App.jsx`, with its name in `src/i18n/translations.js`. These files are loaded after the page is shown. Keep the `labelKey` of an example once it is published, because shared links refer to it.
 
 Those included are compiled from Chinese Wikipedia: the lists of rulers ([周朝諸侯國](https://zh.wikipedia.org/wiki/周朝諸侯國君主列表), [晉朝](https://zh.wikipedia.org/wiki/晋朝君主列表), [五胡十六國](https://zh.wikipedia.org/wiki/五胡十六国君主列表), [南北朝](https://zh.wikipedia.org/wiki/南北朝君主列表), [五代十國](https://zh.wikipedia.org/wiki/五代十国君主列表)) with the articles on the rulers, and the articles on the Tang circuits. Many early dates are disputed or approximate.
 

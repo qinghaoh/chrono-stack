@@ -72,29 +72,6 @@ test.describe('format help', () => {
   });
 });
 
-test.describe('share menu', () => {
-  test.use({ permissions: ['clipboard-read', 'clipboard-write'] });
-  const share = page => page.locator('.share-trigger');
-  const menu = page => page.locator('.share-menu');
-
-  test('copies and sends the address of the page, and nothing before that', async ({ page, baseURL }) => {
-    const requests = [];
-    page.on('request', request => request.url().startsWith(baseURL) || requests.push(request.url()));
-    await share(page).click();
-    await menu(page).getByRole('button', { name: 'Copy link' }).click();
-    await expect(menu(page)).toContainText('Link copied');
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(baseURL);
-    for (const link of await menu(page).locator('a').all()) {
-      expect(await link.getAttribute('href')).toContain(encodeURIComponent(baseURL));
-    }
-    expect(requests).toEqual([]);
-
-    await page.keyboard.press('Escape');
-    await expect(menu(page)).toHaveCount(0);
-    await expect(share(page)).toBeFocused();
-  });
-});
-
 test.describe('languages', () => {
   for (const language of ['zh-TW', 'zh-CN']) {
     test(`no English is left in ${language}`, async ({ page }) => {

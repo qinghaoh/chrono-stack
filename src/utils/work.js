@@ -3,8 +3,9 @@ import { parseTimelineData } from './timelineParser';
 
 /**
  * What the user is working on, and how to keep it as text:
- * { input, data, resolution, orientation, theme, chartTitle, uploaded, selection }.
- * `input` is in the text box, and `data` is what the chart shows.
+ * { input, data, resolution, orientation, theme, chartTitle, source, selection }.
+ * `input` is in the text box, and `data` is what the chart shows. `source` is the file or link
+ * that the data came from: { name, text, isLinked }, where only files have a name.
  */
 
 const VERSION = 1; // of the saved format. Anything saved in another one is ignored.
@@ -22,9 +23,15 @@ export const NO_SELECTION = { visible: null, subsets: [], title: null };
 export const readData = (text, resolution) => ({ text, ...parseTimelineData(text, resolution), categoryOrder: null });
 
 /**
+ * Whether the work is a chart that someone else sent, as long as its data is unchanged
+ */
+export const isFromLink = ({ input, data, source }) => !!source?.isLinked && input === source.text && data.text === source.text;
+
+/**
  * `exampleKey` tells which example is in the text box, if it is one
  */
-export function serializeWork({ input, data, resolution, orientation, theme, chartTitle, uploaded, selection, exampleKey }) {
+export function serializeWork(work) {
+  const { input, data, resolution, orientation, theme, chartTitle, source, selection, exampleKey } = work;
   const isEmpty = !input.trim() && !data.text.trim();
   return JSON.stringify({
     version: VERSION,
@@ -37,7 +44,8 @@ export function serializeWork({ input, data, resolution, orientation, theme, cha
       exampleKey,
       categoryOrder: data.categoryOrder,
       chartTitle,
-      fileName: uploaded?.text === data.text ? uploaded.name : undefined,
+      fileName: (source?.text === data.text && source.name) || undefined,
+      isLinked: isFromLink(work) || undefined,
       selection,
     }),
   });
@@ -56,11 +64,15 @@ const isString = value => typeof value === 'string';
 const toTitle = value => (isString(value) && value ? value : null);
 
 /**
- * Turn saved text back into work. Whatever is missing or can't be used gets its usual value,
- * because a page that fails on what it saved would fail again on every reload.
+ * Turn saved text back into work
  */
-export function restoreWork(json, examples, defaultText) {
-  const saved = parseSaved(json);
+export const restoreWork = (json, examples, defaultText) => toWork(parseSaved(json), examples, defaultText);
+
+/**
+ * Whatever is missing in `saved` or can't be used gets its usual value, because a page that fails
+ * on what it saved would fail again on every reload
+ */
+export function toWork(saved, examples = [], defaultText = '') {
   const choose = (value, options) => (options.includes(value) ? value : options[0]);
   const resolution = choose(saved.resolution, ['year', 'month', 'day']);
 
@@ -84,11 +96,15 @@ export function restoreWork(json, examples, defaultText) {
     orientation: choose(saved.orientation, ['auto', 'horizontal', 'vertical']),
     theme: choose(saved.theme, Object.keys(THEMES)),
     chartTitle: toTitle(saved.chartTitle),
-    uploaded: isString(saved.fileName) ? { name: saved.fileName, text: data.text } : null,
+    source: isString(saved.fileName) || saved.isLinked
+      ? { name: isString(saved.fileName) ? saved.fileName : null, text: data.text, isLinked: !!saved.isLinked }
+      : null,
     selection: {
       visible: toIds(visible),
       subsets: Array.isArray(subsets)
-        ? subsets.filter(subset => subset?.id && Array.isArray(subset.labels)).map(subset => ({ ...subset, title: toTitle(subset.title) }))
+        ? subsets
+          .filter(subset => subset?.id && Array.isArray(subset.labels) && subset.labels.every(label => label === null || isString(label)))
+          .map(({ id, labels, title }) => ({ id, labels, title: toTitle(title) }))
         : [],
       title: toTitle(title),
     },

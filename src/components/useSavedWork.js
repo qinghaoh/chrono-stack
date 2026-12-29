@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useRef } from 'react';
 import { browserStorage, tabStorage } from '../utils/storage';
-import { serializeWork } from '../utils/work';
+import { isFromLink, serializeWork } from '../utils/work';
 
 const KEY = 'meanwhile-work'; // other sites at the same address share the storage
 const SAVE_DELAY = 400; // ms without changes
@@ -12,7 +12,8 @@ const SAVE_DELAY = 400; // ms without changes
 export const loadWork = () => tabStorage.get(KEY) ?? browserStorage.get(KEY);
 
 /**
- * Save the work in this browser shortly after each change, and at the latest when the page is left
+ * Save the work in this browser shortly after each change, and at the latest when the page is left.
+ * A chart from a link stays in its tab, so that looking at it never replaces the user's own one.
  */
 export function useSavedWork(work) {
   const savedRef = useRef(null);
@@ -21,7 +22,10 @@ export function useSavedWork(work) {
   const save = useEffectEvent(() => {
     const json = serializeWork(work);
     if (json === savedRef.current) return;
-    if (savedRef.current !== null) [tabStorage, browserStorage].forEach(storage => storage.set(KEY, json));
+    if (savedRef.current !== null) {
+      tabStorage.set(KEY, json);
+      if (!isFromLink(work)) browserStorage.set(KEY, json);
+    }
     savedRef.current = json;
   });
 
