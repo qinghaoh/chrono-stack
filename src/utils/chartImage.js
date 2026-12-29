@@ -76,10 +76,12 @@ function copyText(container, origin) {
   const style = getComputedStyle(container);
   const vertical = style.writingMode.startsWith('vertical');
   const bounds = container.closest('.tl-header').getBoundingClientRect();
+  const { right: end } = container.getBoundingClientRect();
   const fontSize = parseFloat(style.fontSize);
 
   // Group the characters into lines. Upright characters in a vertical line stand alone.
   const runs = [];
+  let isCut = false; // at the end of the line
   const range = document.createRange();
   for (const node of container.childNodes) {
     let offset = 0;
@@ -89,6 +91,10 @@ function copyText(container, origin) {
       range.setEnd(node, offset);
       const box = range.getBoundingClientRect();
       if (box.bottom > bounds.bottom + 1 || box.top < bounds.top - 1) continue; // cut off
+      if (!vertical && box.right > end + 1) {
+        isCut = true;
+        continue;
+      }
 
       const upright = vertical && WIDE_CHARACTER.test(char);
       const last = runs.at(-1);
@@ -102,6 +108,8 @@ function copyText(container, origin) {
       }
     }
   }
+
+  if (isCut && runs.length > 0) runs.at(-1).text = `${runs.at(-1).text.slice(0, -1)}…`;
 
   return runs.map(({ text, upright, left, right, top, bottom }) => {
     const x = (left + right) / 2 - origin.left;

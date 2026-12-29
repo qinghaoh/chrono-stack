@@ -13,16 +13,18 @@ A simple, interactive web application for visualizing historical events on a tim
 - **Saved Selections**: Keep several sets of categories and switch between them with one click
 - **Your Work Stays**: Data, title, order and selections are still there after a reload, and **Undo** brings back data that was cleared or replaced
 - **Zoom and Pan**: Enlarge any range with the overview strip, the mouse wheel or the keyboard
-- **Horizontal or Vertical**: `Auto` picks a vertical time axis for dense data, where names fit much sooner. Switch it above the chart, next to the colors
+- **Horizontal or Vertical**: `Auto` picks the direction in which more names fit, as long as the chart isn't much taller than the screen. Switch it above the chart, next to the colors
+- **直書**: In the narrow columns of a vertical chart, Chinese and Japanese names run from top to bottom
 - **Add to the Chart**: Put an example or your own file next to what is already there, to compare them
 - **Upload and Download**: Load and save data as CSV or text, and save the chart as PNG or SVG, all in the browser
-- **Examples**: Each resolution has one with categories and one with overlapping events. By year there are also five large ones: the rulers of the Chinese states in four divided periods (770–221 BC, 266–439, 420–589 and 907–979), and the military governors of the Tang dynasty
+- **Examples**: Each resolution has one with categories and one with overlapping events, and clicking one also switches to its resolution. By year there are also five large ones: the rulers of the Chinese states in four divided periods (770–221 BC, 266–439, 420–589 and 907–979), and the military governors of the Tang dynasty
 - **Sharing**: Send a link that opens your chart, by email, to social media or anywhere you can paste it
 - **Keyboard Shortcuts**: Press `Ctrl + Enter` to quickly visualize your timeline
 
 ## Demo
 
 The application displays historical events as colored blocks on a timeline, with:
+
 - A time axis that stays in view, along the bottom or the left side
 - One lane per category, where events get narrower only while they overlap
 - Each event showing its name and time period when there is room for them
@@ -55,6 +57,7 @@ Category|Name:Start - End,Name:Start - End,...
 ```
 
 **Example (Warring States Rulers):**
+
 ```
 秦|孝公:-361 - -338,惠文王:-337 - -311,武王:-310 - -307
 楚|威王:-339 - -329,怀王:-328 - -299,顷襄王:-298 - -263
@@ -123,7 +126,7 @@ The page keeps the data, the title, the order and selections of the categories, 
 
 ### Adding Data to the Chart
 
-Clicking an example or **Upload File** replaces the chart. To compare data instead, click the `+` on an example, or **Add File**. The added data also goes into the text box, so everything can be edited and downloaded together.
+Clicking an example or **Upload File** replaces the chart. To compare data instead, click the `+` on an example, or **Add File**. The `+` is only on examples with the resolution of the chart. The added data also goes into the text box, so everything can be edited and downloaded together.
 
 - Categories with the same name become one, and entries that are already there are left out.
 - Data without categories gets its own name as one.
@@ -157,23 +160,25 @@ To switch between several selections, choose some categories and click **Save se
 
 ### Comparing and Zooming
 
-| Action | Mouse | Keyboard (chart focused) |
-|---|---|---|
-| Compare all categories at one time | Point at the chart | Arrow keys, `Page Up` / `Page Down` for 10 steps |
-| Pin or release the ruler | Click | `Esc` to clear |
-| Zoom into a range | Drag across the overview strip | |
-| Zoom in or out | `Ctrl` + wheel, or the `+` / `−` buttons | `+` / `-` |
-| Move along the time axis | Drag the chart, scroll, or drag the overview window | |
-| Show everything | Double-click the overview strip, or `Fit all` | `0` |
+| Action                             | Mouse                                               | Keyboard (chart focused)                         |
+| ---------------------------------- | --------------------------------------------------- | ------------------------------------------------ |
+| Compare all categories at one time | Point at the chart                                  | Arrow keys, `Page Up` / `Page Down` for 10 steps |
+| Pin or release the ruler           | Click                                               | `Esc` to clear                                   |
+| Zoom into a range                  | Drag across the overview strip                      |                                                  |
+| Zoom in or out                     | `Ctrl` + wheel, or the `+` / `−` buttons            | `+` / `-`                                        |
+| Move along the time axis           | Drag the chart, scroll, or drag the overview window |                                                  |
+| Show everything                    | Double-click the overview strip, or `Fit all`       | `0`                                              |
 
 ### More Examples
 
 **European Historical Periods (no categories):**
+
 ```
 Renaissance:1300 - 1600,Age of Discovery:1400 - 1600,Reformation:1517 - 1648,Enlightenment:1685 - 1815,Industrial Revolution:1760 - 1840
 ```
 
 **World Leaders:**
+
 ```
 USA|Washington:1789 - 1797,Adams:1797 - 1801,Jefferson:1801 - 1809
 France|Louis XVI:1774 - 1792,Napoleon:1804 - 1814
@@ -181,6 +186,7 @@ UK|George III:1760 - 1820,George IV:1820 - 1830
 ```
 
 **Project Teams (Month Resolution):**
+
 ```
 Frontend|React Development:2020-01 - 2020-12,Vue Migration:2021-01 - 2021-12
 Backend|API v1:2020-01 - 2020-12,API v2:2021-01 - 2022-12
@@ -225,7 +231,7 @@ meanwhile/
 │   ├── data/
 │   │   ├── examples.json         # Small examples for each resolution
 │   │   ├── chunqiu-zhanguo.txt   # 春秋戰國君主
-│   │   ├── shiliuguo.txt         # 五胡十六國君主（含兩晉）
+│   │   ├── shiliuguo.txt         # 兩晉五胡十六國君主
 │   │   ├── nanbeichao.txt        # 南北朝君主
 │   │   ├── jiedushi.txt          # 唐朝藩鎮
 │   │   └── wudai-shiguo.txt      # 五代十國君主
@@ -238,6 +244,7 @@ meanwhile/
 │   │   ├── chartLink.js          # Packs a chart into a link, and opens it again
 │   │   ├── storage.js            # Storage of the browser, which may be full or turned off
 │   │   ├── chartImage.js         # Save the chart as SVG or PNG
+│   │   ├── barLayout.js          # Places the bars and their labels, and picks the direction
 │   │   └── timelineScale.js      # Zoom math, axis ticks and label fitting
 │   ├── App.jsx                # Main application component
 │   ├── App.css                # Application styles
@@ -287,6 +294,7 @@ Those included are compiled from Chinese Wikipedia: the lists of rulers ([周朝
 ## Browser Support
 
 Works in all modern browsers that support:
+
 - ES6+ JavaScript
 - CSS Grid and Flexbox
 - SVG

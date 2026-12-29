@@ -142,6 +142,12 @@ test.describe('undo', () => {
     await expectArranged(page);
     await expect(undoBar(page)).toHaveCount(0);
 
+    await openExample(page, 'Room Bookings');
+    await expect(page.getByRole('radio', { name: 'Day' })).toBeChecked();
+    await undo(page).click();
+    await expect(page.getByRole('radio', { name: 'Year' })).toBeChecked();
+    await expectArranged(page);
+
     await openExample(page, 'European Periods');
     await expect(undoBar(page)).toBeInViewport();
     await expect(undoBar(page)).toContainText('Your data was replaced.');
