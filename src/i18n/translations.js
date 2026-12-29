@@ -599,7 +599,7 @@ export const translations = {
     exampleDevCycle: "开发周期",
     exampleWorldLeaders: "世界领袖 1760-1840",
     exampleSpringAutumn: "春秋战国君主",
-    exampleSixteenKingdoms: "五胡十六国君主（含两晋）",
+    exampleSixteenKingdoms: "两晋五胡十六国君主",
     exampleSouthernNorthern: "南北朝君主",
     exampleTangCircuits: "唐朝藩镇",
     exampleFiveDynasties: "五代十国君主",
