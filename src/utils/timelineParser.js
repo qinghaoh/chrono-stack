@@ -126,8 +126,8 @@ function splitTitle(input) {
 }
 
 /**
- * In a table, a rename such as "邠寧{885:靜難軍}" may be on any row of its category.
- * Give every row of the category all of its renames.
+ * A rename such as "邠寧{885:靜難軍}" may be in any line of its category. Give every entry of
+ * the category all of its renames.
  */
 function shareTransitions(entries) {
   const transitionsByName = new Map();
@@ -157,7 +157,7 @@ function normalizeDate(value) {
 export function parseTimelineData(input, resolution = 'year') {
   const { title, body } = splitTitle(input);
   const table = readCsv(body);
-  const entries = table ? shareTransitions(table) : readText(body);
+  const entries = shareTransitions(table ?? readText(body));
   const events = [];
   const problems = [];
   let noteIndex = 1;
@@ -190,6 +190,13 @@ export function parseTimelineData(input, resolution = 'year') {
   }
 
   return { title, events, problems };
+}
+
+/**
+ * Whether the data is written as a CSV table
+ */
+export function isTable(input) {
+  return readCsv(splitTitle(input).body) !== null;
 }
 
 /**
@@ -360,6 +367,13 @@ function parseCategoryWithTransitions(categoryStr) {
   transitions.sort((a, b) => a.year - b.year);
 
   return { baseName, transitions };
+}
+
+/**
+ * The name of a category without its renames, or null for entries without a category
+ */
+export function getCategoryName(category) {
+  return parseCategoryWithTransitions(category).baseName;
 }
 
 /**

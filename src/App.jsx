@@ -11,6 +11,7 @@ import UndoBar from './components/UndoBar';
 import { THEMES } from './components/themes';
 import { loadWork, useSavedWork } from './components/useSavedWork';
 import { parseTimelineData } from './utils/timelineParser';
+import { addData } from './utils/addData';
 import { detectResolution, orderEvents, readTextFile, saveText, toCsv, toText } from './utils/timelineFiles';
 import { NO_SELECTION, readData, restoreWork } from './utils/work';
 import { useLanguage } from './i18n/LanguageContext';
@@ -19,6 +20,8 @@ import './App.css';
 
 const defaultData = examples.year[0].data;
 const allExamples = Object.values(examples).flat();
+
+const withoutExtension = fileName => fileName.replace(/\.[^.]+$/, '');
 
 // Larger examples by year, each in a file that is loaded once the page is shown
 const exampleFiles = [
@@ -41,11 +44,14 @@ function App() {
   const [selection, setSelection] = useState(start.selection); // see NO_SELECTION
   const [chartId, setChartId] = useState(0); // changes when the chart should forget everything about the last data
   const [uploaded, setUploaded] = useState(start.uploaded); // { name, text }
-  const [undo, setUndo] = useState(null); // { messageKey, work }, after the user's work was replaced
+  // After something was done to all of the work: { message: { key, args }, before, after }, where
+  // `before` is missing if there is nothing to go back to
+  const [undo, setUndo] = useState(null);
   const [messages, setMessages] = useState([]); // [{ key, args, isError }]
   const [isDropping, setIsDropping] = useState(false);
   const [largeExamples, setLargeExamples] = useState([]);
   const fileInputRef = useRef(null);
+  const isAddingFileRef = useRef(false); // whether the file being chosen is added to the chart
   const textBoxRef = useRef(null);
 
   const findExample = text => [...allExamples, ...largeExamples].find(({ data }) => data === text);
@@ -61,21 +67,16 @@ function App() {
     if (title) return title;
     const example = allExamples.find(({ data }) => data === text);
     if (example) return t(example.labelKey);
-    return uploaded?.text === text ? uploaded.name.replace(/\.[^.]+$/, '') : null;
+    return uploaded?.text === text ? withoutExtension(uploaded.name) : null;
   };
 
   // `change` maps the current selection to what is different in the next one
   const changeSelection = change => setSelection(current => ({ ...current, ...change(current) }));
 
   // The title typed for a chart stays while its data is edited, unless the data gets another title
-  const showData = (newData, isOther = false) => {
-    if (isOther || newData.title !== data.title) setChartTitle(null);
-    if (isOther) {
-      setChartId(id => id + 1);
-      setSelection(NO_SELECTION);
-    } else if (newData !== data) {
-      changeSelection(() => ({ visible: null }));
-    }
+  const showData = (newData) => {
+    if (newData.title !== data.title) setChartTitle(null);
+    if (newData !== data) changeSelection(() => ({ visible: null }));
     setData(newData);
   };
 
@@ -86,9 +87,23 @@ function App() {
     || selection.visible !== null || selection.title !== null || selection.subsets.length > 0
   );
 
-  // Call this before replacing everything. Without work to lose, an earlier offer stays.
-  const offerUndo = (messageKey) => {
-    if (hasOwnWork()) setUndo({ messageKey, work: { input, data, resolution, chartTitle, uploaded, selection } });
+  // Everything that belongs to the data
+  const work = { input, data, resolution, chartTitle, uploaded, selection };
+  const setWork = (next) => {
+    setInput(next.input);
+    setData(next.data);
+    setResolution(next.resolution);
+    setChartTitle(next.chartTitle);
+    setUploaded(next.uploaded);
+    setSelection(next.selection);
+  };
+
+  // Show other data. Without work to lose, an earlier offer to undo stays.
+  const replaceWork = (changes, messageKey) => {
+    const next = { ...work, chartTitle: null, selection: NO_SELECTION, ...changes };
+    if (hasOwnWork()) setUndo({ message: { key: messageKey }, before: work, after: next });
+    setWork(next);
+    setChartId(id => id + 1);
   };
 
   // With the keyboard, the focus would be lost along with the button
@@ -98,16 +113,32 @@ function App() {
   };
 
   const handleUndo = (e) => {
-    const { work } = undo;
+    const { before, after } = undo;
+    const isChanged = Object.keys(work).some(key => work[key] !== after[key]);
     closeUndo(e);
-    offerUndo('dataReplaced');
-    setInput(work.input);
-    setResolution(work.resolution);
-    showData(work.data, true);
-    setChartTitle(work.chartTitle);
-    setUploaded(work.uploaded);
-    setSelection(work.selection);
+    setWork(before);
+    setChartId(id => id + 1);
     setMessages([]);
+    if (isChanged && hasOwnWork()) setUndo({ message: { key: 'dataReplaced' }, before: work, after: before });
+  };
+
+  // Put more data next to what is in the text box, which must not be empty. The user knows the
+  // data by the name of its example or file.
+  const addToChart = (text, name, otherName = name) => {
+    const isShown = data.text === input;
+    const current = isShown ? data : readData(input, resolution);
+    const other = readData(text, resolution);
+    const { count, data: newData, visible } = addData(current, other, {
+      title: getName(current), otherName, resolution, visible: isShown ? selection.visible : null,
+    });
+    if (count === 0) {
+      setUndo(earlier => ({ ...earlier, message: { key: 'nothingToAdd', args: [name] } }));
+      return;
+    }
+
+    const next = { ...work, input: newData.text, data: newData, selection: { ...selection, visible } };
+    setUndo({ message: { key: 'entriesAdded', args: [count, name, other.events.length - count] }, before: work, after: next });
+    setWork(next);
   };
 
   const handleVisualize = () => {
@@ -116,7 +147,7 @@ function App() {
     if (input.trim() && !findExample(input)) setUndo(null); // moved on to other data
   };
 
-  const handleFile = async (file) => {
+  const handleFile = async (file, isAdded = false) => {
     const { text, encoding, error } = await readTextFile(file, language);
     if (error) {
       setMessages([{ key: error, args: [file.name], isError: true }]);
@@ -130,15 +161,25 @@ function App() {
       return;
     }
 
-    offerUndo('dataReplaced');
-    setInput(text);
-    setResolution(newResolution);
-    showData(newData, true);
-    setUploaded({ name: file.name, text });
-    setMessages([
-      { key: 'fileLoaded', args: [file.name, newData.events.length] },
-      ...(encoding.startsWith('utf') ? [] : [{ key: 'fileEncoding', args: [encoding] }]),
-    ]);
+    const encodingMessages = encoding.startsWith('utf') ? [] : [{ key: 'fileEncoding', args: [encoding] }];
+    if (isAdded) {
+      // The list of problems is about the text box, which doesn't get these lines
+      const { problems } = readData(text, resolution);
+      addToChart(text, file.name, withoutExtension(file.name));
+      setMessages([
+        ...encodingMessages,
+        ...(problems.length > 0 ? [{ key: 'fileProblems', args: [file.name, problems.map(({ line }) => line)], isError: true }] : []),
+      ]);
+      return;
+    }
+
+    replaceWork({ input: text, data: newData, resolution: newResolution, uploaded: { name: file.name, text } }, 'dataReplaced');
+    setMessages([{ key: 'fileLoaded', args: [file.name, newData.events.length] }, ...encodingMessages]);
+  };
+
+  const chooseFile = (isAdded) => {
+    isAddingFileRef.current = isAdded;
+    fileInputRef.current.click();
   };
 
   // A file dropped anywhere is loaded. Without this, the browser would leave the page to
@@ -205,11 +246,12 @@ function App() {
   };
 
   const loadText = (text) => {
-    offerUndo(text ? 'dataReplaced' : 'dataCleared');
-    setInput(text);
-    showData(readData(text, resolution), true);
+    replaceWork({ input: text, data: readData(text, resolution) }, text ? 'dataReplaced' : 'dataCleared');
     setMessages([]);
   };
+
+  const undoText = undo && t(undo.message.key);
+  const undoMessage = undo?.message.args ? undoText(...undo.message.args) : undoText;
 
   return (
     <div className="app">
@@ -263,9 +305,13 @@ function App() {
               {t('clearButton')}
             </button>
             <div className="file-buttons">
-              <button className="btn" title={t('uploadHint')} onClick={() => fileInputRef.current.click()}>
+              <button className="btn" title={t('uploadHint')} onClick={() => chooseFile(false)}>
                 <Icon name="upload" />
                 {t('uploadButton')}
+              </button>
+              <button className="btn" title={t('addFileHint')} onClick={() => chooseFile(true)} disabled={!input.trim()}>
+                <Icon name="plus" />
+                {t('addFile')}
               </button>
               <button className="btn" onClick={() => handleDownload('csv')} disabled={!input.trim()}>
                 <Icon name="download" />
@@ -283,7 +329,7 @@ function App() {
               onChange={(e) => {
                 const [file] = e.target.files;
                 e.target.value = ''; // so that choosing the same file again also counts
-                if (file) handleFile(file);
+                if (file) handleFile(file, isAddingFileRef.current);
               }}
             />
           </div>
@@ -322,6 +368,7 @@ function App() {
                 theme={THEMES[theme]}
                 isCurrent={text === data.text}
                 onClick={() => loadText(text)}
+                onAdd={input.trim() && text !== data.text ? () => addToChart(text, t(labelKey)) : undefined}
               />
             ))}
           </div>
@@ -329,7 +376,7 @@ function App() {
       </main>
 
       <div role="status">
-        {undo && <UndoBar message={t(undo.messageKey)} onUndo={handleUndo} onDismiss={closeUndo} />}
+        {undo && <UndoBar message={undoMessage} onUndo={undo.before && handleUndo} onDismiss={closeUndo} />}
       </div>
 
       {isDropping && <div className="drop-overlay">{t('dropHere')}</div>}

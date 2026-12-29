@@ -38,6 +38,8 @@ export const translations = {
 
     // Upload and Download
     uploadButton: 'Upload File',
+    addFile: 'Add File',
+    addFileHint: 'Adds a CSV or text file to the chart, instead of replacing it.',
     downloadCsv: 'Download CSV',
     downloadText: 'Download Text',
     uploadHint: 'A CSV or text file. You can also drop it anywhere on this page. It stays on your computer.',
@@ -45,6 +47,7 @@ export const translations = {
     fileLoaded: (name, count) => `Loaded ${count.toLocaleString('en')} ${count === 1 ? 'entry' : 'entries'} from ${name}.`,
     fileEncoding: (encoding) => `The file is not in UTF-8, so it was read as ${encoding.toUpperCase()}. If the names look wrong, save it again as “CSV UTF-8”.`,
     fileNoEntries: (name) => `No entries could be read from ${name}, so nothing was changed.`,
+    fileProblems: (name, lines) => `${lines.length.toLocaleString('en')} ${lines.length === 1 ? 'entry' : 'entries'} of ${name} could not be used: line ${lines.slice(0, 10).join(', ')}${lines.length > 10 ? '…' : ''}`,
     fileIsExcel: (name) => `${name} is an Excel workbook. In Excel, use Save As and choose “CSV UTF-8”, then upload that file.`,
     fileTooLarge: (name) => `${name} is larger than 10 MB.`,
     fileUnreadable: (name) => `${name} is not a text file that can be read.`,
@@ -60,6 +63,8 @@ export const translations = {
     problemsMore: (count) => `and ${count.toLocaleString('en')} more`,
     dataReplaced: 'Your data was replaced.',
     dataCleared: 'Your data was cleared.',
+    entriesAdded: (count, name, known) => `Added ${count.toLocaleString('en')} ${count === 1 ? 'entry' : 'entries'} from ${name}.${known > 0 ? ` ${known.toLocaleString('en')} ${known === 1 ? 'was' : 'were'} already there.` : ''}`,
+    nothingToAdd: (name) => `Everything from ${name} is already in the chart.`,
     undo: 'Undo',
     dismiss: 'Close',
 
@@ -147,7 +152,8 @@ export const translations = {
 
     // Examples
     examplesTitle: 'Examples',
-    examplesHint: 'The part before | is the category, and each one gets its own column. Without it, everything goes on one timeline. Entries that overlap are shown side by side.',
+    examplesHint: 'The part before | is the category, and each one gets its own column. Without it, everything goes on one timeline. Entries that overlap are shown side by side. Click + to add an example to the chart instead of replacing it.',
+    addExample: (name) => `Add to the chart: ${name}`,
 
     // Example Buttons
     exampleEuropeanPeriods: 'European Periods',
@@ -208,6 +214,8 @@ export const translations = {
 
     // Upload and Download
     uploadButton: '上傳檔案',
+    addFile: '加入檔案',
+    addFileHint: '把 CSV 或文字檔加入目前的圖表，而不是取代它。',
     downloadCsv: '下載 CSV',
     downloadText: '下載文字檔',
     uploadHint: 'CSV 或文字檔。也可以把檔案拖放到頁面任何地方。檔案只留在您的電腦上。',
@@ -215,6 +223,7 @@ export const translations = {
     fileLoaded: (name, count) => `已從 ${name} 載入 ${count.toLocaleString('en')} 筆。`,
     fileEncoding: (encoding) => `檔案不是 UTF-8 編碼，已按 ${encoding.toUpperCase()} 讀取。如果名稱顯示不正確，請另存為「CSV UTF-8」。`,
     fileNoEntries: (name) => `無法從 ${name} 讀取任何資料，因此沒有變更。`,
+    fileProblems: (name, lines) => `${name} 有 ${lines.length.toLocaleString('en')} 筆資料無法使用：第 ${lines.slice(0, 10).join('、')} 行${lines.length > 10 ? '等' : ''}`,
     fileIsExcel: (name) => `${name} 是 Excel 活頁簿。請在 Excel 中另存新檔，選擇「CSV UTF-8」，再上傳該檔案。`,
     fileTooLarge: (name) => `${name} 超過 10 MB。`,
     fileUnreadable: (name) => `${name} 不是可以讀取的文字檔。`,
@@ -230,6 +239,8 @@ export const translations = {
     problemsMore: (count) => `另有 ${count.toLocaleString('en')} 筆`,
     dataReplaced: '已取代您的資料。',
     dataCleared: '已清除您的資料。',
+    entriesAdded: (count, name, known) => `已加入「${name}」的 ${count.toLocaleString('en')} 筆資料${known > 0 ? `，另有 ${known.toLocaleString('en')} 筆原本就有` : ''}。`,
+    nothingToAdd: (name) => `「${name}」的資料都已經在圖表裡了。`,
     undo: '復原',
     dismiss: '關閉',
 
@@ -317,7 +328,8 @@ export const translations = {
 
     // Examples
     examplesTitle: '範例',
-    examplesHint: '| 之前是類別，每個類別各佔一欄。省略類別時，所有內容放在同一條時間線上。時間重疊的內容會並排顯示。',
+    examplesHint: '| 之前是類別，每個類別各佔一欄。省略類別時，所有內容放在同一條時間線上。時間重疊的內容會並排顯示。點「+」可把範例加入目前的圖表，而不是取代它。',
+    addExample: (name) => `加入圖表：${name}`,
 
     // Example Buttons
     exampleEuropeanPeriods: '歐洲歷史時期',
@@ -377,6 +389,8 @@ export const translations = {
 
     // Upload and Download
     uploadButton: '上传文件',
+    addFile: '添加文件',
+    addFileHint: '把 CSV 或文本文件添加到当前图表，而不是替换它。',
     downloadCsv: '下载 CSV',
     downloadText: '下载文本',
     uploadHint: 'CSV 或文本文件。也可以把文件拖放到页面任何地方。文件只留在您的电脑上。',
@@ -384,6 +398,7 @@ export const translations = {
     fileLoaded: (name, count) => `已从 ${name} 载入 ${count.toLocaleString('en')} 条。`,
     fileEncoding: (encoding) => `文件不是 UTF-8 编码，已按 ${encoding.toUpperCase()} 读取。如果名称显示不正确，请另存为“CSV UTF-8”。`,
     fileNoEntries: (name) => `无法从 ${name} 读取任何数据，因此没有更改。`,
+    fileProblems: (name, lines) => `${name} 有 ${lines.length.toLocaleString('en')} 条数据无法使用：第 ${lines.slice(0, 10).join('、')} 行${lines.length > 10 ? '等' : ''}`,
     fileIsExcel: (name) => `${name} 是 Excel 工作簿。请在 Excel 中另存为“CSV UTF-8”，再上传该文件。`,
     fileTooLarge: (name) => `${name} 超过 10 MB。`,
     fileUnreadable: (name) => `${name} 不是可以读取的文本文件。`,
@@ -399,6 +414,8 @@ export const translations = {
     problemsMore: (count) => `另有 ${count.toLocaleString('en')} 条`,
     dataReplaced: '已替换您的数据。',
     dataCleared: '已清除您的数据。',
+    entriesAdded: (count, name, known) => `已添加“${name}”的 ${count.toLocaleString('en')} 条数据${known > 0 ? `，另有 ${known.toLocaleString('en')} 条原本就有` : ''}。`,
+    nothingToAdd: (name) => `“${name}”的数据都已经在图表里了。`,
     undo: '撤销',
     dismiss: '关闭',
 
@@ -486,7 +503,8 @@ export const translations = {
 
     // Examples
     examplesTitle: '示例',
-    examplesHint: '| 之前是类别，每个类别各占一栏。省略类别时，所有内容放在同一条时间线上。时间重叠的内容会并排显示。',
+    examplesHint: '| 之前是类别，每个类别各占一栏。省略类别时，所有内容放在同一条时间线上。时间重叠的内容会并排显示。点“+”可把示例添加到当前图表，而不是替换它。',
+    addExample: (name) => `添加到图表：${name}`,
 
     // Example Buttons
     exampleEuropeanPeriods: '欧洲历史时期',
