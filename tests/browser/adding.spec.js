@@ -106,8 +106,8 @@ test.describe('on a phone', () => {
 
   test('the buttons and the message fit', async ({ page }) => {
     await choose(page, 'zh-TW');
-    await page.getByRole('button', { name: '加入圖表：五胡十六國君主（含兩晉）' }).tap();
-    await expect(undoBar(page)).toContainText('已加入「五胡十六國君主（含兩晉）」的 133 筆資料。');
+    await page.getByRole('button', { name: '加入圖表：兩晉五胡十六國君主' }).tap();
+    await expect(undoBar(page)).toContainText('已加入「兩晉五胡十六國君主」的 133 筆資料。');
     await expect(undoBar(page)).toBeInViewport({ ratio: 1 });
     await expectNoSidewaysScroll(page);
   });

@@ -226,7 +226,7 @@ meanwhile/
 │   ├── data/
 │   │   ├── examples.json         # Small examples for each resolution
 │   │   ├── chunqiu-zhanguo.txt   # 春秋戰國君主
-│   │   ├── shiliuguo.txt         # 五胡十六國君主（含兩晉）
+│   │   ├── shiliuguo.txt         # 兩晉五胡十六國君主
 │   │   ├── nanbeichao.txt        # 南北朝君主
 │   │   ├── jiedushi.txt          # 唐朝藩鎮
 │   │   └── wudai-shiguo.txt      # 五代十國君主
