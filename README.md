@@ -17,7 +17,7 @@ A simple, interactive web application for visualizing historical events on a tim
 - **直書**: In the narrow columns of a vertical chart, Chinese and Japanese names run from top to bottom
 - **Add to the Chart**: Put an example or your own file next to what is already there, to compare them
 - **Upload and Download**: Load and save data as CSV or text, and save the chart as PNG or SVG, all in the browser
-- **Examples**: Each resolution has one with categories and one with overlapping events. By year there are also five large ones: the rulers of the Chinese states in four divided periods (770–221 BC, 266–439, 420–589 and 907–979), and the military governors of the Tang dynasty
+- **Examples**: Each resolution has one with categories and one with overlapping events, and clicking one also switches to its resolution. By year there are also five large ones: the rulers of the Chinese states in four divided periods (770–221 BC, 266–439, 420–589 and 907–979), and the military governors of the Tang dynasty
 - **Sharing**: Send a link that opens your chart, by email, to social media or anywhere you can paste it
 - **Keyboard Shortcuts**: Press `Ctrl + Enter` to quickly visualize your timeline
 
@@ -126,7 +126,7 @@ The page keeps the data, the title, the order and selections of the categories, 
 
 ### Adding Data to the Chart
 
-Clicking an example or **Upload File** replaces the chart. To compare data instead, click the `+` on an example, or **Add File**. The added data also goes into the text box, so everything can be edited and downloaded together.
+Clicking an example or **Upload File** replaces the chart. To compare data instead, click the `+` on an example, or **Add File**. The `+` is only on examples with the resolution of the chart. The added data also goes into the text box, so everything can be edited and downloaded together.
 
 - Categories with the same name become one, and entries that are already there are left out.
 - Data without categories gets its own name as one.

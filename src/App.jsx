@@ -20,7 +20,8 @@ import examples from './data/examples.json';
 import './App.css';
 
 const defaultData = examples.year[0].data;
-const allExamples = Object.values(examples).flat();
+const RESOLUTIONS = ['year', 'month', 'day'];
+const allExamples = RESOLUTIONS.flatMap(resolution => examples[resolution].map(example => ({ ...example, resolution })));
 
 const withoutExtension = fileName => fileName.replace(/\.[^.]+$/, '');
 
@@ -247,7 +248,7 @@ function App() {
 
   // The page works without these, so one that can't be loaded is only left out
   useEffect(() => {
-    Promise.allSettled(exampleFiles.map(async ({ labelKey, load }) => ({ labelKey, data: (await load()).default })))
+    Promise.allSettled(exampleFiles.map(async ({ labelKey, load }) => ({ labelKey, data: (await load()).default, resolution: 'year' })))
       .then((results) => {
         const loaded = results.flatMap(({ value }) => value ?? []);
         setLargeExamples(loaded);
@@ -284,10 +285,13 @@ function App() {
     }
   };
 
-  const loadText = (text) => {
-    replaceWork({ input: text, data: readData(text, resolution) }, text ? 'dataReplaced' : 'dataCleared');
+  const loadText = (text, newResolution = resolution) => {
+    replaceWork({ input: text, data: readData(text, newResolution), resolution: newResolution }, text ? 'dataReplaced' : 'dataCleared');
     setMessages([]);
   };
+
+  // The large ones are by year too, so they go before those by month and day
+  const shownExamples = RESOLUTIONS.flatMap(value => [...allExamples, ...largeExamples].filter(example => example.resolution === value));
 
   const undoText = undo && t(undo.message.key);
   const undoMessage = undo?.message.args ? undoText(...undo.message.args) : undoText;
@@ -326,7 +330,7 @@ function App() {
               showLabel
               value={resolution}
               onChange={handleResolutionChange}
-              options={['year', 'month', 'day'].map(value => ({ value, label: t(value) }))}
+              options={RESOLUTIONS.map(value => ({ value, label: t(value) }))}
             />
           </div>
           <textarea
@@ -401,16 +405,17 @@ function App() {
           <h2 className="ornament-heading">{t('examplesTitle')}</h2>
           <p className="examples-hint">{t('examplesHint')}</p>
           <div className="example-cards">
-            {[...examples[resolution], ...(resolution === 'year' ? largeExamples : [])].map(({ labelKey, data: text }) => (
+            {shownExamples.map(({ labelKey, data: text, resolution: exampleResolution }) => (
               <ExampleCard
                 key={labelKey}
                 name={t(labelKey)}
                 data={text}
-                resolution={resolution}
+                resolution={exampleResolution}
                 theme={THEMES[theme]}
                 isCurrent={text === data.text}
-                onClick={() => loadText(text)}
-                onAdd={input.trim() && text !== data.text ? () => addToChart(text, t(labelKey)) : undefined}
+                onClick={() => loadText(text, exampleResolution)}
+                // Years and days can't be in the same chart
+                onAdd={input.trim() && text !== data.text && exampleResolution === resolution ? () => addToChart(text, t(labelKey)) : undefined}
               />
             ))}
           </div>

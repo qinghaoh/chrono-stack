@@ -7,27 +7,38 @@ const cards = page => page.locator('.example-card');
 const title = page => page.locator('.timeline-title');
 
 test.describe('examples', () => {
-  for (const resolution of RESOLUTIONS) {
-    test(`by ${resolution} are shown without problems`, async ({ page }) => {
-      await choose(page, resolution);
-      if (resolution === 'year') await expect(cards(page)).toHaveCount(7); // the large ones are loaded later
-      const count = await cards(page).count();
-      expect(count).toBeGreaterThan(1);
-      for (let i = 0; i < count; i++) {
-        await cards(page).nth(i).click();
-        await expect(cards(page).nth(i)).toHaveAttribute('aria-current', 'true');
-        await expect(page.locator('.timeline-event').first()).toBeVisible();
-        await expect(page.locator('.data-problems')).toHaveCount(0);
-      }
-    });
-  }
+  test('all are shown without problems, and bring their resolution', async ({ page }) => {
+    await expect(cards(page)).toHaveCount(11); // the large ones are loaded later
+    const checked = page.locator('.input-header input:checked');
+    const used = [];
+    for (let i = 0; i < 11; i++) {
+      await cards(page).nth(i).click();
+      await expect(cards(page).nth(i)).toHaveAttribute('aria-current', 'true');
+      await expect(page.locator('.timeline-event').first()).toBeVisible();
+      await expect(page.locator('.data-problems')).toHaveCount(0);
+      used.push(await checked.getAttribute('value'));
+    }
+    expect(used).toEqual([...Array(7).fill('year'), 'month', 'month', 'day', 'day']);
+    await expect(page.locator('.example-resolution')).toHaveText(['Month', 'Month', 'Day', 'Day']);
+  });
+
+  test('can only be added to a chart with the same resolution', async ({ page }) => {
+    const add = page.locator('.example-add');
+    await expect(cards(page)).toHaveCount(11);
+    await expect(add).toHaveCount(6);
+    await openExample(page, 'Room Bookings');
+    await expect(add).toHaveCount(1);
+    await add.click();
+    await expect(headers(page).last()).toHaveText('Development Cycle');
+    await expect(page.locator('.data-problems')).toHaveCount(0);
+  });
 
   test('one that can’t be loaded is left out', async ({ page }) => {
     // The page reports the failed request, so open a second one that isn't checked for that
     const other = await page.context().newPage();
     await other.route('**/nanbeichao*', route => route.abort());
     await other.goto('/');
-    await expect(cards(other)).toHaveCount(6);
+    await expect(cards(other)).toHaveCount(10);
     await expect(cards(other).filter({ hasText: '420–589' })).toHaveCount(0);
   });
 });

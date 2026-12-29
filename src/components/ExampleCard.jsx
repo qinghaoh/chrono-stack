@@ -6,8 +6,8 @@ import { getTimeRange, parseTimelineData, processEvents } from '../utils/timelin
 const HEIGHT = 44;
 
 /**
- * A button for example data, with a miniature of its chart. With `onAdd`, a second button adds
- * the data to the chart.
+ * A button for example data, with a miniature of its chart, and a label if its dates aren't years.
+ * With `onAdd`, a second button adds the data to the chart.
  */
 function ExampleCard({ name, data, resolution, theme, isCurrent, onClick, onAdd }) {
   const { t } = useLanguage();
@@ -35,7 +35,10 @@ function ExampleCard({ name, data, resolution, theme, isCurrent, onClick, onAdd 
         <svg viewBox={`0 0 100 ${HEIGHT}`} preserveAspectRatio="none" aria-hidden="true">
           {paths.map((path, index) => <path key={index} d={path} fill={theme.colors[index]} />)}
         </svg>
-        <span>{name}</span>
+        <span>
+          {name}
+          {resolution !== 'year' && <> <small className="example-resolution">{t(resolution)}</small></>}
+        </span>
       </button>
       {onAdd && (
         <button className="example-add" onClick={onAdd} aria-label={t('addExample')(name)} title={t('addExample')(name)}>

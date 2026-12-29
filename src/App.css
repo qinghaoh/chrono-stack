@@ -503,7 +503,7 @@ code {
 
 .example-item {
   position: relative;
-  flex: 0 1 240px;
+  flex: 0 1 205px;
   display: flex;
   transition: transform 0.2s;
 }
@@ -537,6 +537,16 @@ code {
 .example-card span {
   margin: auto;
   text-wrap: balance;
+}
+
+.example-resolution {
+  display: inline-block;
+  padding: 0 0.5em;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  background: var(--tint);
+  border-radius: 1em;
 }
 
 .example-item:hover .example-card {
