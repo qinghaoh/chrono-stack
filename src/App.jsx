@@ -7,9 +7,12 @@ import Icon from './components/Icon';
 import Masthead from './components/Masthead';
 import ShareMenu from './components/ShareMenu';
 import Segmented from './components/Segmented';
+import UndoBar from './components/UndoBar';
 import { THEMES } from './components/themes';
+import { loadWork, useSavedWork } from './components/useSavedWork';
 import { parseTimelineData } from './utils/timelineParser';
 import { detectResolution, orderEvents, readTextFile, saveText, toCsv, toText } from './utils/timelineFiles';
+import { NO_SELECTION, readData, restoreWork } from './utils/work';
 import { useLanguage } from './i18n/LanguageContext';
 import examples from './data/examples.json';
 import './App.css';
@@ -26,23 +29,32 @@ const exampleFiles = [
   { labelKey: 'exampleFiveDynasties', load: () => import('./data/wudai-shiguo.txt?raw') },
 ];
 
-// categoryOrder: ids of the categories as arranged by the user, or null for the order of the data
-const readData = (text, resolution) => ({ text, ...parseTimelineData(text, resolution), categoryOrder: null });
-
 function App() {
   const { language, setLanguage, t } = useLanguage();
-  const [input, setInput] = useState(defaultData);
-  const [resolution, setResolution] = useState('year');
-  const [orientation, setOrientation] = useState('auto');
-  const [theme, setTheme] = useState('atlas');
-  const [data, setData] = useState(() => readData(defaultData, 'year')); // what the chart shows
-  const [chartTitle, setChartTitle] = useState(null); // typed for the chart, instead of the name of the data
+  const [start] = useState(() => restoreWork(loadWork(), allExamples, defaultData)); // from the last visit
+  const [input, setInput] = useState(start.input);
+  const [resolution, setResolution] = useState(start.resolution);
+  const [orientation, setOrientation] = useState(start.orientation);
+  const [theme, setTheme] = useState(start.theme);
+  const [data, setData] = useState(start.data); // what the chart shows
+  const [chartTitle, setChartTitle] = useState(start.chartTitle); // typed for the chart, instead of the name of the data
+  const [selection, setSelection] = useState(start.selection); // see NO_SELECTION
   const [chartId, setChartId] = useState(0); // changes when the chart should forget everything about the last data
-  const [uploaded, setUploaded] = useState(null); // { name, text }
+  const [uploaded, setUploaded] = useState(start.uploaded); // { name, text }
+  const [undo, setUndo] = useState(null); // { messageKey, work }, after the user's work was replaced
   const [messages, setMessages] = useState([]); // [{ key, args, isError }]
   const [isDropping, setIsDropping] = useState(false);
   const [largeExamples, setLargeExamples] = useState([]);
   const fileInputRef = useRef(null);
+  const textBoxRef = useRef(null);
+
+  const findExample = text => [...allExamples, ...largeExamples].find(({ data }) => data === text);
+
+  useSavedWork({
+    input, data, resolution, orientation, theme, chartTitle, uploaded, selection,
+    // The large examples may not be loaded yet
+    exampleKey: findExample(input)?.labelKey ?? (input === start.input ? start.exampleKey : undefined),
+  });
 
   // Data without a title is named after its example or file, for as long as it is unchanged
   const getName = ({ title, text }) => {
@@ -52,16 +64,56 @@ function App() {
     return uploaded?.text === text ? uploaded.name.replace(/\.[^.]+$/, '') : null;
   };
 
+  // `change` maps the current selection to what is different in the next one
+  const changeSelection = change => setSelection(current => ({ ...current, ...change(current) }));
+
   // The title typed for a chart stays while its data is edited, unless the data gets another title
   const showData = (newData, isOther = false) => {
     if (isOther || newData.title !== data.title) setChartTitle(null);
-    if (isOther) setChartId(id => id + 1);
+    if (isOther) {
+      setChartId(id => id + 1);
+      setSelection(NO_SELECTION);
+    } else if (newData !== data) {
+      changeSelection(() => ({ visible: null }));
+    }
     setData(newData);
+  };
+
+  // Examples can be shown again with a click, but not what the user typed or arranged
+  const hasOwnWork = () => (
+    [input, data.text].some(text => text.trim() && !findExample(text))
+    || chartTitle !== null || data.categoryOrder !== null
+    || selection.visible !== null || selection.title !== null || selection.subsets.length > 0
+  );
+
+  // Call this before replacing everything. Without work to lose, an earlier offer stays.
+  const offerUndo = (messageKey) => {
+    if (hasOwnWork()) setUndo({ messageKey, work: { input, data, resolution, chartTitle, uploaded, selection } });
+  };
+
+  // With the keyboard, the focus would be lost along with the button
+  const closeUndo = (e) => {
+    setUndo(null);
+    if (e.detail === 0) textBoxRef.current.focus();
+  };
+
+  const handleUndo = (e) => {
+    const { work } = undo;
+    closeUndo(e);
+    offerUndo('dataReplaced');
+    setInput(work.input);
+    setResolution(work.resolution);
+    showData(work.data, true);
+    setChartTitle(work.chartTitle);
+    setUploaded(work.uploaded);
+    setSelection(work.selection);
+    setMessages([]);
   };
 
   const handleVisualize = () => {
     showData(readData(input, resolution));
     setMessages([]);
+    if (input.trim() && !findExample(input)) setUndo(null); // moved on to other data
   };
 
   const handleFile = async (file) => {
@@ -78,6 +130,7 @@ function App() {
       return;
     }
 
+    offerUndo('dataReplaced');
     setInput(text);
     setResolution(newResolution);
     showData(newData, true);
@@ -104,10 +157,22 @@ function App() {
     return () => types.forEach(type => window.removeEventListener(type, listener));
   }, []);
 
+  // If the page started with an example that has changed since the last visit, show it as it is now
+  const updateExample = useEffectEvent((loaded) => {
+    const example = loaded.find(({ labelKey }) => labelKey === start.exampleKey);
+    if (!example || input !== start.input || input === example.data) return;
+    setInput(example.data);
+    if (data.text === input) showData(readData(example.data, resolution));
+  });
+
   // The page works without these, so one that can't be loaded is only left out
   useEffect(() => {
     Promise.allSettled(exampleFiles.map(async ({ labelKey, load }) => ({ labelKey, data: (await load()).default })))
-      .then(results => setLargeExamples(results.flatMap(({ value }) => value ?? [])));
+      .then((results) => {
+        const loaded = results.flatMap(({ value }) => value ?? []);
+        setLargeExamples(loaded);
+        updateExample(loaded);
+      });
   }, []);
 
   // Downloads hold what is in the text box, so bring the chart up to date with it first
@@ -140,6 +205,7 @@ function App() {
   };
 
   const loadText = (text) => {
+    offerUndo(text ? 'dataReplaced' : 'dataCleared');
     setInput(text);
     showData(readData(text, resolution), true);
     setMessages([]);
@@ -182,6 +248,7 @@ function App() {
           <textarea
             id="timeline-input"
             className="timeline-input"
+            ref={textBoxRef}
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
@@ -237,6 +304,8 @@ function App() {
             onThemeChange={setTheme}
             categoryOrder={data.categoryOrder}
             onCategoryOrderChange={categoryOrder => setData(current => ({ ...current, categoryOrder }))}
+            selection={selection}
+            onSelectionChange={changeSelection}
           />
         </section>
 
@@ -258,6 +327,10 @@ function App() {
           </div>
         </section>
       </main>
+
+      <div role="status">
+        {undo && <UndoBar message={t(undo.messageKey)} onUndo={handleUndo} onDismiss={closeUndo} />}
+      </div>
 
       {isDropping && <div className="drop-overlay">{t('dropHere')}</div>}
 

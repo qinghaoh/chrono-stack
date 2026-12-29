@@ -24,10 +24,12 @@ const MAX_CATEGORY_CHECKBOXES = 10;
  * The chart with everything that controls it. `title` is null if it has none, and
  * `defaultTitle` is the name of the data, which the user may have replaced for the chart.
  * While only some categories are shown, a title the user types belongs to that selection.
+ * For `selection` see NO_SELECTION. `onSelectionChange` gets a function that maps the current
+ * one to what changes in it.
  */
 function Timeline({
   events, title, defaultTitle, onTitleChange, resolution = 'year', orientation = 'auto', onOrientationChange, theme = 'atlas', onThemeChange,
-  categoryOrder, onCategoryOrderChange,
+  categoryOrder, onCategoryOrderChange, selection, onSelectionChange,
 }) {
   const { t } = useLanguage();
   const frameRef = useRef(null);
@@ -62,20 +64,19 @@ function Timeline({
   }, [dataCategories, placedEvents]);
   const orderMode = !categoryOrder ? 'data' : categoryOrder.every((id, i) => id === startOrder[i]) ? 'start' : 'custom';
 
-  const [visibleCategories, setVisibleCategories] = useState(() => new Set(allCategories.map(category => category.id)));
+  const visibleCategories = useMemo(
+    () => new Set(selection.visible ?? categoryList.map(category => category.id)),
+    [selection.visible, categoryList]
+  );
+  const { subsets, title: selectionTitle } = selection;
   const [zoomedView, setZoomedView] = useState(null); // null = fit everything
   const [ruler, setRuler] = useState(null); // { unit, lane, pinned }
-  // Selections saved by the user: [{ id, labels, title }]. They refer to categories by label,
-  // because the ids change when the data is edited.
-  const [subsets, setSubsets] = useState([]);
-  const [selectionTitle, setSelectionTitle] = useState(null); // typed for a selection that isn't saved
   const [renamingId, setRenamingId] = useState(null); // the subset with a text box for its name
 
   // Start over when the data is edited
   const [loadedEvents, setLoadedEvents] = useState(events);
   if (events !== loadedEvents) {
     setLoadedEvents(events);
-    setVisibleCategories(new Set(allCategories.map(category => category.id)));
     setZoomedView(null);
     setRuler(null);
   }
@@ -137,16 +138,12 @@ function Timeline({
     }
   };
 
+  const showCategories = ids => onSelectionChange(() => ({ visible: [...ids] }));
+
   const handleCategoryToggle = (categoryId) => {
-    setVisibleCategories(prev => {
-      const newSet = new Set(prev);
-      if (newSet.has(categoryId)) {
-        newSet.delete(categoryId);
-      } else {
-        newSet.add(categoryId);
-      }
-      return newSet;
-    });
+    const ids = new Set(visibleCategories);
+    if (!ids.delete(categoryId)) ids.add(categoryId);
+    showCategories(ids);
   };
 
   const changeOrder = (order) => {
@@ -161,17 +158,11 @@ function Timeline({
     changeOrder(order);
   };
 
-  const handleSelectAll = () => {
-    setVisibleCategories(new Set(allCategories.map(category => category.id)));
-  };
-
-  const handleSelectNone = () => {
-    setVisibleCategories(new Set());
-  };
-
   // The name of a subset is also the title of the chart while it is shown
   const handleRenameSubset = (id, newTitle) => {
-    setSubsets(current => current.map(subset => (subset.id === id ? { ...subset, title: newTitle } : subset)));
+    onSelectionChange(current => ({
+      subsets: current.subsets.map(subset => (subset.id === id ? { ...subset, title: newTitle } : subset)),
+    }));
   };
 
   const handleTitleChange = (newTitle) => {
@@ -180,21 +171,20 @@ function Timeline({
     } else if (currentSubset) {
       handleRenameSubset(currentSubset.id, newTitle);
     } else {
-      setSelectionTitle(newTitle);
+      onSelectionChange(() => ({ title: newTitle }));
     }
   };
 
   const handleSaveSubset = () => {
     const labels = lanes.map(({ id }) => categoryList[id].label);
     const id = Date.now();
-    setSubsets(current => [...current, { id, labels, title: selectionTitle }]);
-    setSelectionTitle(null);
+    onSelectionChange(current => ({ subsets: [...current.subsets, { id, labels, title: current.title }], title: null }));
     setRenamingId(id);
   };
 
   // A pinned ruler stays at its time, to compare the subsets at the same moment
   const handleShowSubset = (categories) => {
-    setVisibleCategories(new Set(categories.map(category => category.id)));
+    showCategories(categories.map(category => category.id));
     setRuler(current => current && { ...current, lane: null });
   };
 
@@ -222,7 +212,7 @@ function Timeline({
               events={placedEvents}
               visibleCategories={visibleCategories}
               label={hasCategoryMenu ? undefined : t('arrange')}
-              onChange={setVisibleCategories}
+              onChange={showCategories}
               onMove={handleMoveCategory}
             />
             <label className="category-order">
@@ -243,8 +233,8 @@ function Timeline({
                   {t('saveSubset')}
                 </button>
               )}
-              <button className="small-btn" onClick={handleSelectAll}>{t('all')}</button>
-              <button className="small-btn" onClick={handleSelectNone}>{t('none')}</button>
+              <button className="small-btn" onClick={() => onSelectionChange(() => ({ visible: null }))}>{t('all')}</button>
+              <button className="small-btn" onClick={() => showCategories([])}>{t('none')}</button>
             </div>
           </div>
           {!hasCategoryMenu && (
@@ -268,7 +258,7 @@ function Timeline({
               currentId={currentSubset?.id}
               renamingId={renamingId}
               onShow={handleShowSubset}
-              onRemove={id => setSubsets(current => current.filter(subset => subset.id !== id))}
+              onRemove={id => onSelectionChange(current => ({ subsets: current.subsets.filter(subset => subset.id !== id) }))}
               onRenamingChange={setRenamingId}
               onRename={handleRenameSubset}
             />

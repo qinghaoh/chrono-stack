@@ -58,6 +58,10 @@ export const translations = {
       order: 'ends before it starts',
     },
     problemsMore: (count) => `and ${count.toLocaleString('en')} more`,
+    dataReplaced: 'Your data was replaced.',
+    dataCleared: 'Your data was cleared.',
+    undo: 'Undo',
+    dismiss: 'Close',
 
     // Sample input, by resolution
     placeholders: {
@@ -224,6 +228,10 @@ export const translations = {
       order: '結束早於開始',
     },
     problemsMore: (count) => `另有 ${count.toLocaleString('en')} 筆`,
+    dataReplaced: '已取代您的資料。',
+    dataCleared: '已清除您的資料。',
+    undo: '復原',
+    dismiss: '關閉',
 
     // Sample input, by resolution
     placeholders: {
@@ -389,6 +397,10 @@ export const translations = {
       order: '结束早于开始',
     },
     problemsMore: (count) => `另有 ${count.toLocaleString('en')} 条`,
+    dataReplaced: '已替换您的数据。',
+    dataCleared: '已清除您的数据。',
+    undo: '撤销',
+    dismiss: '关闭',
 
     // Sample input, by resolution
     placeholders: {
