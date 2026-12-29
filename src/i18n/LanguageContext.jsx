@@ -1,12 +1,13 @@
 import { createContext, useContext, useState, useEffect } from 'react';
 import { translations } from './translations';
+import { browserStorage } from '../utils/storage';
 
 const LanguageContext = createContext();
 
 export function LanguageProvider({ children }) {
   const [language, setLanguage] = useState(() => {
-    // Check localStorage first
-    const saved = localStorage.getItem('language');
+    // Check what was chosen before
+    const saved = browserStorage.get('language');
     if (saved && translations[saved]) {
       return saved;
     }
@@ -22,7 +23,7 @@ export function LanguageProvider({ children }) {
   });
 
   useEffect(() => {
-    localStorage.setItem('language', language);
+    browserStorage.set('language', language);
     document.documentElement.lang = language;
     document.title = translations[language].appTitle;
   }, [language]);

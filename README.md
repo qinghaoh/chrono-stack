@@ -11,6 +11,7 @@ A simple, interactive web application for visualizing historical events on a tim
 - **Fits on One Screen**: The whole timeline is always visible first; labels adapt from name and dates, to name only, to a plain bar
 - **Time Ruler**: Point at any moment to see what every category contains at that time
 - **Saved Selections**: Keep several sets of categories and switch between them with one click
+- **Your Work Stays**: Data, title, order and selections are still there after a reload, and **Undo** brings back data that was cleared or replaced
 - **Zoom and Pan**: Enlarge any range with the overview strip, the mouse wheel or the keyboard
 - **Horizontal or Vertical**: `Auto` picks a vertical time axis for dense data, where names fit much sooner. Switch it above the chart, next to the colors
 - **Upload and Download**: Load and save data as CSV or text, and save the chart as PNG or SVG, all in the browser
@@ -113,6 +114,12 @@ category,name,start,end,note
 
 **Download CSV** opens directly in Excel. **Download Text** writes the compact format, one category per line, after the title if there is one. In CSV downloads the title is only in the file name, since other programs expect the column names first. Commas and `|` separate entries there, so inside names and notes they are replaced by `，` and `｜`.
 
+### Coming Back Later
+
+The page keeps the data, the title, the order and selections of the categories, the direction and the colors in the browser, and shows them again on the next visit. Each tab keeps its own chart, and a new tab starts with the latest one. The zoom and the ruler start over. Nothing is sent anywhere, but others who use the same browser can see it: **Clear** removes it.
+
+**Clear**, an example or a file replaces everything at once. If that was your own data, or an example you have arranged, a bar at the bottom of the page offers to **Undo** it, until you visualize other data or leave the page.
+
 ### Saving the Chart
 
 **Save PNG** and **Save SVG** above the chart save it as shown, with the current zoom, the selected categories and a pinned ruler. They include the title of the chart, if it has one. Footnotes are not included.
@@ -125,7 +132,7 @@ To arrange categories, drag their names in the chart or the tags above it, or us
 
 To hide a single category, point at its name in the chart and click the `×`.
 
-To switch between several selections, choose some categories and click **Save selection**, then choose others and save those too. Each one gets a button under the categories, and you can type a name for it right away or leave the box empty to list its categories. The pencil renames it later. The name is also the title of the chart while the selection is shown. A pinned ruler keeps its time, so you can compare the selections at the same moment. They last until you load other data or leave the page.
+To switch between several selections, choose some categories and click **Save selection**, then choose others and save those too. Each one gets a button under the categories, and you can type a name for it right away or leave the box empty to list its categories. The pencil renames it later. The name is also the title of the chart while the selection is shown. A pinned ruler keeps its time, so you can compare the selections at the same moment. They last until you load other data.
 
 ### Comparing and Zooming
 
@@ -188,6 +195,8 @@ meanwhile/
 │   │   ├── Icon.jsx              # Line icons for buttons
 │   │   ├── themes.js             # Event colors
 │   │   ├── DataMessages.jsx      # Results of loading data, and entries that were left out
+│   │   ├── UndoBar.jsx           # Offers to bring back data that was replaced
+│   │   ├── useSavedWork.js       # Hook that keeps the work in the browser
 │   │   ├── useDismiss.js         # Hook that closes a pop-up on Esc or a click outside
 │   │   ├── useReorderDrag.js     # Hook for dragging items of a list to a new place
 │   │   ├── useElementSize.js     # Hook that tracks an element's size
@@ -203,6 +212,8 @@ meanwhile/
 │   │   ├── timelineParser.js     # Parse timeline data and lay it out by category
 │   │   ├── csv.js                # Read and write CSV
 │   │   ├── timelineFiles.js      # Uploads and downloads
+│   │   ├── work.js               # What the user is working on, as text and back
+│   │   ├── storage.js            # Storage of the browser, which may be full or turned off
 │   │   ├── chartImage.js         # Save the chart as SVG or PNG
 │   │   └── timelineScale.js      # Zoom math, axis ticks and label fitting
 │   ├── App.jsx                # Main application component
