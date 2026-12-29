@@ -458,6 +458,7 @@ code {
 
 .example-card span {
   margin: auto;
+  text-wrap: balance;
 }
 
 .example-card:hover {

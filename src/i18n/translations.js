@@ -151,7 +151,10 @@ export const translations = {
     exampleDevCycle: 'Development Cycle',
     exampleWorldLeaders: 'World Leaders 1760-1840',
     exampleSpringAutumn: 'Chinese Rulers 770–221 BC',
+    exampleSixteenKingdoms: 'Chinese Rulers 266–439',
+    exampleSouthernNorthern: 'Chinese Rulers 420–589',
     exampleTangCircuits: 'Tang Military Governors',
+    exampleFiveDynasties: 'Chinese Rulers 907–979',
     exampleDepartments: 'Department Initiatives',
     exampleRoomBookings: 'Room Bookings',
 
@@ -314,7 +317,10 @@ export const translations = {
     exampleDevCycle: '開發週期',
     exampleWorldLeaders: '世界領袖 1760-1840',
     exampleSpringAutumn: '春秋戰國君主',
+    exampleSixteenKingdoms: '五胡十六國君主（含兩晉）',
+    exampleSouthernNorthern: '南北朝君主',
     exampleTangCircuits: '唐朝藩鎮',
+    exampleFiveDynasties: '五代十國君主',
     exampleDepartments: '部門計劃',
     exampleRoomBookings: '會議室預訂',
 
@@ -476,7 +482,10 @@ export const translations = {
     exampleDevCycle: '开发周期',
     exampleWorldLeaders: '世界领袖 1760-1840',
     exampleSpringAutumn: '春秋战国君主',
+    exampleSixteenKingdoms: '五胡十六国君主（含两晋）',
+    exampleSouthernNorthern: '南北朝君主',
     exampleTangCircuits: '唐朝藩镇',
+    exampleFiveDynasties: '五代十国君主',
     exampleDepartments: '部门计划',
     exampleRoomBookings: '会议室预订',
 
