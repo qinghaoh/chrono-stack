@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { yearToUnit } from '../../src/utils/timelineParser';
 import {
-  clampView, fitLabel, getTicks, isActiveAt, panView, revealUnit, suggestOrientation, zoomView,
+  clampView, fitLabel, getTicks, isActiveAt, panView, revealUnit, zoomView,
 } from '../../src/utils/timelineScale';
 
 const full = { min: 700, max: 900 };
@@ -79,10 +79,22 @@ describe('labels', () => {
     expect(fitLabel({ ...event, noteIndex: 3 }, 80, 20)).toEqual([{ name: '郭子儀', noteRef: ' [3]', size: 12 }]);
     expect(fitLabel({ ...event, noteIndex: 3 }, 50, 20)).toEqual([{ name: '郭子儀', size: 12 }]);
   });
-});
 
-test('the direction depends on how many names fit', () => {
-  const events = length => [0, 1, 2].map(i => ({ name: '郭子儀', visualStart: i * length, visualEnd: (i + 1) * length }));
-  expect(suggestOrientation(events(20), { min: 0, max: 100 })).toBe('horizontal');
-  expect(suggestOrientation(events(2), { min: 0, max: 100 })).toBe('vertical');
+  test('may run from top to bottom', () => {
+    const stack = (name, size) => Array.from(name, char => ({ name: char, size, isStacked: true }));
+    expect(fitLabel(event, 25, 60, 'first')).toEqual(stack('郭子儀', 13));
+    expect(fitLabel(event, 25, 40, 'first')).toEqual(stack('郭子儀', 10));
+    expect(fitLabel(event, 25, 30, 'first')).toEqual([]);
+    expect(fitLabel(event, 12, 60, 'first')).toEqual([]);
+    expect(fitLabel(event, 25, 60)).toEqual([]);
+
+    // Names stay on one line where they fit, but this is better than cutting them
+    expect(fitLabel(event, 60, 60, 'first')).toEqual(stack('郭子儀', 13));
+    expect(fitLabel(event, 60, 60, 'instead')).toMatchObject([{ name: '郭子儀' }, { date: '(760 -' }, { date: '761)' }]);
+    expect(fitLabel({ ...event, name: '同中書門下平章事' }, 60, 200, 'instead')).toEqual(stack('同中書門下平章事', 13));
+    expect(fitLabel({ ...event, name: '同中書門下平章事' }, 60, 60, 'instead')).toEqual([{ name: '同中書…', size: 12 }]);
+
+    for (const name of ['惠帝（復位）', 'スペイン', '々〇']) expect(fitLabel({ ...event, name }, 20, 200, 'first')).toEqual(stack(name, 13));
+    for (const name of ['Louis', '路易14世', 'ルー', '周']) expect(fitLabel({ ...event, name }, 20, 200, 'first')).not.toContainEqual(expect.objectContaining({ isStacked: true }));
+  });
 });

@@ -163,6 +163,47 @@ test('a rename is shown in full below the name', async ({ page }) => {
   })).toBeLessThanOrEqual(1);
 });
 
+test('a rename is next to the name where there is no room below it', async ({ page }) => {
+  await openExample(page, 'Chinese Rulers 770–221 BC');
+  await choose(page, 'horizontal');
+  const header = page.locator('.tl-header', { hasText: '韓氏' });
+  await expect(header).toContainText('→韓國(-403)');
+  const isShown = () => header.evaluate((element) => {
+    const [outer, inner] = [element, element.querySelector('.tl-header-transition')].map(box => box.getBoundingClientRect());
+    return {
+      inside: inner.top >= outer.top && inner.bottom <= outer.bottom && inner.right <= outer.right,
+      complete: element.lastElementChild.previousElementSibling.scrollWidth <= Math.ceil(inner.width),
+    };
+  });
+  expect(await isShown()).toEqual({ inside: true, complete: true });
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect.poll(isShown).toEqual({ inside: true, complete: false });
+  expect((await download(page, 'Save SVG')).content.toString()).toMatch(/→[^<]*…</);
+});
+
+test('Chinese names run from top to bottom in narrow columns', async ({ page }) => {
+  await openExample(page, 'Chinese Rulers 770–221 BC');
+  await choose(page, 'auto');
+  await expect(page.locator('.tl-horizontal')).toBeVisible(); // more names fit
+  await choose(page, 'vertical');
+  const label = page.locator('.timeline-text', { hasText: '周平王' });
+  const lines = await label.locator('> tspan').evaluateAll(items => items.map(item => ({ x: item.getAttribute('x'), y: Number(item.getAttribute('y')) })));
+  expect(new Set(lines.map(({ x }) => x)).size).toBe(1);
+  expect(lines[1].y - lines[0].y).toBeGreaterThan(10);
+  expect(lines[2].y - lines[1].y).toBeGreaterThan(10);
+
+  // The name of the category is in the middle of its column too
+  const [column, name] = await Promise.all([page.locator('.tl-header').first().boundingBox(), headers(page).first().boundingBox()]);
+  expect(Math.abs(column.x + column.width / 2 - (name.x + name.width / 2))).toBeLessThan(1.5);
+
+  const svg = (await download(page, 'Save SVG')).content.toString();
+  expect(svg).toMatch(/>周<.*>平<.*>王</);
+
+  await visualize(page, Array.from({ length: 30 }, (_, i) => `c${i}|惠帝（復位）:1 - 90`).join('\n'));
+  await expect(page.locator('.timeline-text').first()).toHaveText('惠帝︵復位︶');
+});
+
 test('images hold the chart as shown', async ({ page }) => {
   await page.locator('.category-chip', { hasText: '乙' }).click();
   const svg = await download(page, 'Save SVG');

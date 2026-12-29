@@ -642,6 +642,24 @@
   color: var(--ink-soft);
 }
 
+/* A row too low for more than one line */
+.tl-header-low {
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.tl-header-low .tl-header-name {
+  flex-shrink: 0;
+}
+
+.tl-header-low .tl-header-transition {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .tl-header-hide {
   position: absolute;
   top: 0;
@@ -679,7 +697,6 @@
   max-height: 180px;
   padding: 4px 0;
   border-radius: 2px;
-  line-height: 1;
   text-align: start;
   white-space: nowrap;
   writing-mode: vertical-rl;
@@ -691,6 +708,7 @@
   bottom: 0;
   width: 100%;
   font-size: 13px;
+  line-height: 1;
   writing-mode: horizontal-tb;
 }
 

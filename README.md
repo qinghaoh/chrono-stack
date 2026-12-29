@@ -13,7 +13,8 @@ A simple, interactive web application for visualizing historical events on a tim
 - **Saved Selections**: Keep several sets of categories and switch between them with one click
 - **Your Work Stays**: Data, title, order and selections are still there after a reload, and **Undo** brings back data that was cleared or replaced
 - **Zoom and Pan**: Enlarge any range with the overview strip, the mouse wheel or the keyboard
-- **Horizontal or Vertical**: `Auto` picks a vertical time axis for dense data, where names fit much sooner. Switch it above the chart, next to the colors
+- **Horizontal or Vertical**: `Auto` picks the direction in which more names fit, as long as the chart isn't much taller than the screen. Switch it above the chart, next to the colors
+- **直書**: In the narrow columns of a vertical chart, Chinese and Japanese names run from top to bottom
 - **Add to the Chart**: Put an example or your own file next to what is already there, to compare them
 - **Upload and Download**: Load and save data as CSV or text, and save the chart as PNG or SVG, all in the browser
 - **Examples**: Each resolution has one with categories and one with overlapping events. By year there are also five large ones: the rulers of the Chinese states in four divided periods (770–221 BC, 266–439, 420–589 and 907–979), and the military governors of the Tang dynasty
@@ -238,6 +239,7 @@ meanwhile/
 │   │   ├── chartLink.js          # Packs a chart into a link, and opens it again
 │   │   ├── storage.js            # Storage of the browser, which may be full or turned off
 │   │   ├── chartImage.js         # Save the chart as SVG or PNG
+│   │   ├── barLayout.js          # Places the bars and their labels, and picks the direction
 │   │   └── timelineScale.js      # Zoom math, axis ticks and label fitting
 │   ├── App.jsx                # Main application component
 │   ├── App.css                # Application styles

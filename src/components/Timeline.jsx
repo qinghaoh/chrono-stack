@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { processEvents, getTimeRange, formatTimeValue, getFootnotes } from '../utils/timelineParser';
-import { clampView, getLaneWidthLimit, suggestOrientation, zoomView } from '../utils/timelineScale';
+import { clampView, getLaneWidthLimit, zoomView } from '../utils/timelineScale';
+import { suggestOrientation } from '../utils/barLayout';
 import { createChartSvg, renderPng } from '../utils/chartImage';
 import { saveFile } from '../utils/timelineFiles';
 import { useLanguage } from '../i18n/LanguageContext';
@@ -102,10 +103,8 @@ function Timeline({
 
   const fullRange = useMemo(() => getTimeRange(visibleEvents), [visibleEvents]);
   const footnotes = useMemo(() => getFootnotes(visibleEvents), [visibleEvents]);
-  const suggestedOrientation = useMemo(
-    () => suggestOrientation(placedEvents, getTimeRange(placedEvents)),
-    [placedEvents]
-  );
+  // For all categories, so that hiding some doesn't flip the chart
+  const suggestedOrientation = useMemo(() => suggestOrientation(placedEvents, categoryList), [placedEvents, categoryList]);
   const isUnnamed = lanes.length === 1 && lanes[0].label === null;
   const vertical = (orientation === 'auto' ? suggestedOrientation : orientation) === 'vertical';
 

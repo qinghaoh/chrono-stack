@@ -185,12 +185,27 @@ function fitName(name, { startStr, endStr }, room, height) {
   return null;
 }
 
+// Names that can be written from top to bottom, as in old books
+const UPRIGHT_NAME = /^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}（）]{2,}$/u;
+export const STACKED_LINE_HEIGHT = 1.1;
+
+function fitStackedName(name, width, height) {
+  if (!UPRIGHT_NAME.test(name)) return null;
+  const chars = Array.from(name);
+  const size = [13, 12, 10].find(size => size + 3 <= width && chars.length * size * STACKED_LINE_HEIGHT + 4 <= height);
+  return size ? chars.map(char => ({ name: char, size, isStacked: true })) : null;
+}
+
 /**
- * Pick the most detailed label that fits a bar, as lines of { name?, noteRef?, date?, size }.
- * Falls back from name and dates, to the name only, to nothing.
+ * Pick the most detailed label that fits a bar, as lines of { name?, noteRef?, date?, size,
+ * isStacked? }. Falls back from name and dates, to the name only, to nothing. With `stacking`,
+ * a name may have one character on each line: 'first', or 'instead' of one that doesn't fit.
  */
-export function fitLabel(event, width, height) {
+export function fitLabel(event, width, height, stacking) {
   const room = width - 8;
+  const stacked = stacking && fitStackedName(event.name, width, height);
+  if (stacked && stacking === 'first') return stacked;
+
   if (event.noteIndex) {
     const noteRef = ` [${event.noteIndex}]`;
     const lines = fitName(event.name + noteRef, event, room, height);
@@ -199,22 +214,7 @@ export function fitLabel(event, width, height) {
 
   const lines = fitName(event.name, event, room, height);
   if (lines) return lines;
+  if (stacked) return stacked;
   if (height >= 14 && room >= 40) return [{ name: truncateToWidth(event.name, 12, room), size: 12 }];
   return [];
-}
-
-// Reference chart length for choosing an orientation. Fixed, so that resizing the
-// window never flips the chart.
-const REFERENCE_LENGTH = 1000;
-
-/**
- * Names are wide but short, so dense data is readable much sooner on a vertical time axis.
- * Go vertical when fewer than half of the names would fit horizontally without zooming.
- */
-export function suggestOrientation(events, range) {
-  const pixelsPerUnit = REFERENCE_LENGTH / (range.max - range.min);
-  const fitting = events.filter(event =>
-    (event.visualEnd - event.visualStart) * pixelsPerUnit >= estimateTextWidth(event.name, 12, true) + 8
-  );
-  return fitting.length < events.length / 2 ? 'vertical' : 'horizontal';
 }

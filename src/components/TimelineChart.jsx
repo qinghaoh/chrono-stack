@@ -1,18 +1,20 @@
 import { memo, useEffect, useEffectEvent, useMemo, useRef } from 'react';
 import { formatTimeValue, yearToUnit } from '../utils/timelineParser';
 import {
-  clampUnit, estimateTextWidth, fitLabel, getLaneHeight, getLaneWidthLimit, getTicks, isActiveAt,
-  panView, revealUnit, zoomView,
+  STACKED_LINE_HEIGHT, clampUnit, estimateTextWidth, getLaneHeight, getLaneWidthLimit, getTicks, isActiveAt, panView,
+  revealUnit, zoomView,
 } from '../utils/timelineScale';
+import { getLaneGap, layOutBars, toBox } from '../utils/barLayout';
 import { useLanguage } from '../i18n/LanguageContext';
 import { useElementSize } from './useElementSize';
 import { useReorderDrag } from './useReorderDrag';
 
 const NARROW_LANE = 40; // below this, column names no longer fit across the column
+const NAME_HEIGHT = 17; // of a category, and of each rename below it
+const RENAME_HEIGHT = 13;
 const AXIS_HEIGHT = 30; // horizontal layout
 const AXIS_FONT_SIZE = 12;
 const SCALE_BAR = 5; // thickness of the black and white bar between axis and lanes
-const MIN_WIDENING = 6; // pixels for which a bar has to stay wider to be drawn that way
 const DRAG_THRESHOLD = 4; // pixels before a press counts as a drag instead of a click
 
 /**
@@ -22,6 +24,7 @@ function LaneHeaders({ lanes, vertical, laneSize, laneGap, offset, onHideLane, o
   const { t } = useLanguage();
   const { containerProps, getItemProps } = useReorderDrag(!vertical, onMoveLane);
   const narrow = vertical && laneSize < NARROW_LANE;
+  const width = Math.max(0, laneSize - laneGap); // vertical layout
   return (
     <div
       className={`tl-headers${narrow ? ' tl-headers-narrow' : ''}`}
@@ -30,18 +33,20 @@ function LaneHeaders({ lanes, vertical, laneSize, laneGap, offset, onHideLane, o
     >
       {lanes.map(lane => {
         const transitions = lane.transitions.map(t => `→${t.name}(${t.year})`);
+        // Without room for all lines, the renames go after the name, as far as they fit
+        const isLow = !vertical && transitions.length > 0 && laneSize - laneGap < NAME_HEIGHT + RENAME_HEIGHT * transitions.length;
         return (
           <div
             key={lane.id}
-            className="tl-header"
+            className={`tl-header${isLow ? ' tl-header-low' : ''}`}
             title={[lane.label, ...transitions, ...(onMoveLane ? [t('dragHint')] : [])].join('\n')}
             {...getItemProps(lane.id)}
             style={vertical
-              ? { width: Math.max(0, laneSize - laneGap), marginRight: laneGap, fontSize: narrow ? Math.min(13, laneSize - laneGap) : undefined }
+              ? { width, marginRight: laneGap, ...(narrow && { fontSize: Math.min(13, width), lineHeight: `${width}px` }) }
               : { height: laneSize - laneGap, marginBottom: laneGap }}
           >
             <span className="tl-header-name">{lane.label}</span>
-            {!narrow && transitions.map(text => (
+            {!narrow && (isLow ? [transitions.join('')] : transitions).map(text => (
               <span key={text} className="tl-header-transition">{text}</span>
             ))}
             {/* Not a tab stop, because there can be many. The category controls do the same. */}
@@ -62,81 +67,6 @@ function LaneHeaders({ lanes, vertical, laneSize, laneGap, offset, onHideLane, o
       })}
     </div>
   );
-}
-
-function toBox(along, across, length, breadth, vertical) {
-  return vertical
-    ? { x: across, y: along, width: breadth, height: length }
-    : { x: along, y: across, width: length, height: breadth };
-}
-
-/**
- * Leave out stretches where a bar would widen for only a few pixels. `segments` are in
- * pixels, along the time axis and across it.
- */
-function dropSlivers(segments) {
-  const simplified = [];
-  segments.forEach((segment, i) => {
-    const narrower = segment.to - segment.from < MIN_WIDENING && [segments[i - 1], segments[i + 1]].find(neighbor =>
-      neighbor && neighbor.left >= segment.left && neighbor.right <= segment.right
-    );
-    const { left, right } = narrower || segment;
-    const last = simplified.at(-1);
-    if (last?.left === left && last.right === right) last.to = segment.to;
-    else simplified.push({ ...segment, left, right });
-  });
-  return simplified;
-}
-
-/**
- * Put the label where it can say the most: in one segment of the bar, or in the part that
- * several segments in a row have in common
- */
-function placeLabel(event, segments, vertical) {
-  let best = { lines: [], score: 0, area: 0 };
-  for (let i = 0; i < segments.length; i++) {
-    let { left, right } = segments[i];
-    for (let j = i; j < segments.length; j++) {
-      left = Math.max(left, segments[j].left);
-      right = Math.min(right, segments[j].right);
-      if (right <= left) break;
-
-      const { from } = segments[i];
-      const { to } = segments[j];
-      const { x, y, width, height } = toBox(from, left, to - from, right - left, vertical);
-      const lines = fitLabel(event, width, height);
-      const score = lines.reduce((sum, { name = '', noteRef = '', date = '', size }) =>
-        sum + (name.length + noteRef.length + date.length) * size, 0);
-      const area = width * height;
-      if (score > best.score || (score === best.score && area > best.area)) {
-        best = { lines, score, area, labelX: x + width / 2, labelY: y + height / 2 };
-      }
-    }
-  }
-  return best;
-}
-
-/**
- * The outline of a bar that is narrower where others run next to it. `segments` are in
- * pixels, along the time axis and across it.
- */
-function getOutline(segments, vertical) {
-  // The gap before a neighbor belongs to this bar, so step aside that much earlier
-  const getStep = (i, side, isNarrower) => {
-    const { from, to } = segments[i];
-    return isNarrower(segments[i + 1][side], segments[i][side]) ? Math.max(from, to - 1) : to;
-  };
-  const right = [];
-  const left = [];
-  segments.forEach((segment, i) => {
-    const isLast = i === segments.length - 1;
-    right.push([segment.right, i === 0 ? segment.from : right.at(-1)[1]]);
-    right.push([segment.right, isLast ? segment.to : getStep(i, 'right', (next, now) => next < now)]);
-    left.push([segment.left, i === 0 ? segment.from : left.at(-1)[1]]);
-    left.push([segment.left, isLast ? segment.to : getStep(i, 'left', (next, now) => next > now)]);
-  });
-  const points = [...right, ...left.reverse()].map(([across, along]) => (vertical ? [across, along] : [along, across]));
-  return `M${points.map(point => point.map(value => Math.round(value * 100) / 100).join(' ')).join('L')}Z`;
 }
 
 function BarShape({ bar, minSize = 0, children, ...props }) {
@@ -164,10 +94,13 @@ const Bars = memo(function Bars({ bars, theme }) {
   ));
 });
 
+// Parentheses around text that runs from top to bottom
+const UPRIGHT_FORMS = { '（': '︵', '）': '︶' };
+
 // Drawn separately from the bars, so that the ruler can pass between them
 const BarLabels = memo(function BarLabels({ bars, theme }) {
   return bars.filter(bar => bar.lines.length > 0).map(({ event, labelX, labelY, lines }) => {
-    const lineHeights = lines.map(line => line.size * 1.25);
+    const lineHeights = lines.map(line => line.size * (line.isStacked ? STACKED_LINE_HEIGHT : 1.25));
     let top = labelY - lineHeights.reduce((sum, h) => sum + h, 0) / 2;
 
     return (
@@ -179,7 +112,7 @@ const BarLabels = memo(function BarLabels({ bars, theme }) {
             <tspan key={i} x={labelX} y={lineY} dominantBaseline="central" fontSize={line.size} className={line.size < 12 ? 'tl-small-text' : undefined}>
               {line.name && (
                 <tspan fontWeight="bold">
-                  {line.name}
+                  {(line.isStacked && UPRIGHT_FORMS[line.name]) || line.name}
                   {line.noteRef && <tspan className="tl-note-ref">{line.noteRef}</tspan>}
                 </tspan>
               )}
@@ -212,7 +145,7 @@ function TimelineChart({
   const laneSize = vertical
     ? Math.min(getLaneWidthLimit(lanes), Math.max(0, plot.width - axisSize) / lanes.length)
     : getLaneHeight(lanes);
-  const laneGap = laneSize < 24 ? 2 : 6;
+  const laneGap = getLaneGap(laneSize);
   const lanesSize = laneSize * lanes.length;
   const plotHeight = vertical ? plot.height : lanesSize + axisSize;
   const timeLength = vertical ? plot.height : plot.width;
@@ -225,37 +158,10 @@ function TimelineChart({
     ? { x1: from, x2: to, y1: along, y2: along }
     : { x1: along, x2: along, y1: from, y2: to };
 
-  const bars = useMemo(() => {
-    const scale = timeLength / (view.max - view.min);
-    const breadth = laneSize - laneGap;
-    if (scale <= 0 || breadth <= 0) return [];
-
-    return events.flatMap((event) => {
-      const segments = dropSlivers(event.segments
-        .filter(({ from, to }) => from < view.max && to > view.min)
-        .map(({ from, to, left, right }) => ({
-          from: (Math.max(from, view.min) - view.min) * scale,
-          to: (Math.min(to, view.max) - view.min) * scale,
-          left: lanesOffset + event.lane * laneSize + left * breadth,
-          right: lanesOffset + event.lane * laneSize + right * breadth - (right < 1 && breadth > 8 ? 1 : 0),
-        })));
-      if (segments.length === 0) return [];
-
-      const start = segments[0].from;
-      const length = segments.at(-1).to - start;
-      const drawnLength = Math.max(1, length > 4 ? length - 1 : length); // 1px gap between neighbors
-      segments.at(-1).to = Math.max(segments.at(-1).from, start + drawnLength);
-      const left = Math.min(...segments.map(segment => segment.left));
-      const right = Math.max(...segments.map(segment => segment.right));
-
-      return [{
-        event,
-        ...toBox(start, left, drawnLength, right - left, vertical),
-        outline: segments.length > 1 ? getOutline(segments, vertical) : null,
-        ...placeLabel(event, segments, vertical),
-      }];
-    });
-  }, [events, view.min, view.max, timeLength, laneSize, laneGap, lanesOffset, vertical]);
+  const bars = useMemo(
+    () => layOutBars(events, view, { timeLength, laneSize, lanesOffset, vertical }),
+    [events, view, timeLength, laneSize, lanesOffset, vertical]
+  );
 
   const ticks = getTicks(view, timeLength, resolution, vertical ? 34 : axisLabelWidth + 24);
   const timeToPixel = time => (time - view.min) * pixelsPerUnit;
