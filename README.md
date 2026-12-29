@@ -42,6 +42,8 @@ npm run build
 npm run preview
 ```
 
+See [Tests](#tests) for how to check a change.
+
 ## Usage
 
 The question mark above the text box shows the format at a glance. Write one category per line, with its events separated by commas:
@@ -207,9 +209,27 @@ meanwhile/
 │   ├── App.css                # Application styles
 │   ├── index.css              # Global styles
 │   └── main.jsx               # Application entry point
+├── tests/
+│   ├── unit/                  # Reading data, layout, zooming, files and the contents of the examples
+│   └── browser/               # The built page in a real browser
+├── .github/workflows/
+│   ├── check.yml              # Lint, build and tests for each pull request
+│   └── deploy.yml             # Publishes the main branch
 ├── package.json
 └── README.md
 ```
+
+## Tests
+
+```bash
+npm run lint
+npm test               # unit tests, with Vitest
+npm run test:browser   # builds the page and uses it like a person would, with Playwright
+```
+
+The browser tests need a browser, which `npx playwright install chromium` downloads once. To use an installed Edge or Chrome instead, set the environment variable `PLAYWRIGHT_CHANNEL` to `msedge` or `chrome`.
+
+All of them run on GitHub for each pull request. A new file in `src/data` is tested without any further changes: every entry has to be readable, and it needs a title.
 
 ## Customization
 
