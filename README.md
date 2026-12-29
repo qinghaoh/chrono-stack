@@ -24,6 +24,7 @@ A simple, interactive web application for visualizing historical events on a tim
 ## Demo
 
 The application displays historical events as colored blocks on a timeline, with:
+
 - A time axis that stays in view, along the bottom or the left side
 - One lane per category, where events get narrower only while they overlap
 - Each event showing its name and time period when there is room for them
@@ -56,6 +57,7 @@ Category|Name:Start - End,Name:Start - End,...
 ```
 
 **Example (Warring States Rulers):**
+
 ```
 秦|孝公:-361 - -338,惠文王:-337 - -311,武王:-310 - -307
 楚|威王:-339 - -329,怀王:-328 - -299,顷襄王:-298 - -263
@@ -158,23 +160,25 @@ To switch between several selections, choose some categories and click **Save se
 
 ### Comparing and Zooming
 
-| Action | Mouse | Keyboard (chart focused) |
-|---|---|---|
-| Compare all categories at one time | Point at the chart | Arrow keys, `Page Up` / `Page Down` for 10 steps |
-| Pin or release the ruler | Click | `Esc` to clear |
-| Zoom into a range | Drag across the overview strip | |
-| Zoom in or out | `Ctrl` + wheel, or the `+` / `−` buttons | `+` / `-` |
-| Move along the time axis | Drag the chart, scroll, or drag the overview window | |
-| Show everything | Double-click the overview strip, or `Fit all` | `0` |
+| Action                             | Mouse                                               | Keyboard (chart focused)                         |
+| ---------------------------------- | --------------------------------------------------- | ------------------------------------------------ |
+| Compare all categories at one time | Point at the chart                                  | Arrow keys, `Page Up` / `Page Down` for 10 steps |
+| Pin or release the ruler           | Click                                               | `Esc` to clear                                   |
+| Zoom into a range                  | Drag across the overview strip                      |                                                  |
+| Zoom in or out                     | `Ctrl` + wheel, or the `+` / `−` buttons            | `+` / `-`                                        |
+| Move along the time axis           | Drag the chart, scroll, or drag the overview window |                                                  |
+| Show everything                    | Double-click the overview strip, or `Fit all`       | `0`                                              |
 
 ### More Examples
 
 **European Historical Periods (no categories):**
+
 ```
 Renaissance:1300 - 1600,Age of Discovery:1400 - 1600,Reformation:1517 - 1648,Enlightenment:1685 - 1815,Industrial Revolution:1760 - 1840
 ```
 
 **World Leaders:**
+
 ```
 USA|Washington:1789 - 1797,Adams:1797 - 1801,Jefferson:1801 - 1809
 France|Louis XVI:1774 - 1792,Napoleon:1804 - 1814
@@ -182,6 +186,7 @@ UK|George III:1760 - 1820,George IV:1820 - 1830
 ```
 
 **Project Teams (Month Resolution):**
+
 ```
 Frontend|React Development:2020-01 - 2020-12,Vue Migration:2021-01 - 2021-12
 Backend|API v1:2020-01 - 2020-12,API v2:2021-01 - 2022-12
@@ -289,6 +294,7 @@ Those included are compiled from Chinese Wikipedia: the lists of rulers ([周朝
 ## Browser Support
 
 Works in all modern browsers that support:
+
 - ES6+ JavaScript
 - CSS Grid and Flexbox
 - SVG
