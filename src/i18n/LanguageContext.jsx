@@ -2,7 +2,11 @@ import { createContext, useContext, useState, useEffect } from 'react';
 import { translations } from './translations';
 import { browserStorage } from '../utils/storage';
 
-const LanguageContext = createContext();
+/**
+ * `t` gets a text in the language of the page. Some are functions that put values into it.
+ * @type {import('react').Context<{ language: string, setLanguage: (language: string) => void, t: (key: string) => any }>}
+ */
+const LanguageContext = createContext(null);
 
 export function LanguageProvider({ children }) {
   const [language, setLanguage] = useState(() => {

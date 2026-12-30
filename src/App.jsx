@@ -19,7 +19,13 @@ import { useLanguage } from './i18n/LanguageContext';
 import examples from './data/examples.json';
 import './App.css';
 
+/**
+ * @import { Resolution } from './utils/timelineParser'
+ * @import { Data, Selection, Work } from './utils/work'
+ */
+
 const defaultData = examples.year[0].data;
+/** @type {Resolution[]} */
 const RESOLUTIONS = ['year', 'month', 'day'];
 const allExamples = RESOLUTIONS.flatMap(resolution => examples[resolution].map(example => ({ ...example, resolution })));
 
@@ -52,9 +58,9 @@ function App() {
   const [theme, setTheme] = useState(start.theme);
   const [data, setData] = useState(start.data); // what the chart shows
   const [chartTitle, setChartTitle] = useState(start.chartTitle); // typed for the chart, instead of the name of the data
-  const [selection, setSelection] = useState(start.selection); // see NO_SELECTION
+  const [selection, setSelection] = useState(start.selection);
   const [chartId, setChartId] = useState(0); // changes when the chart should forget everything about the last data
-  const [source, setSource] = useState(start.source); // see work.js
+  const [source, setSource] = useState(start.source);
   // After something was done to all of the work: { message: { key, args }, before, after, previous,
   // isLasting }. `before` is missing if there is nothing to go back to, and `previous` is the
   // offer to make once this one was used.
@@ -82,10 +88,13 @@ function App() {
     return source?.text === text && source.name ? withoutExtension(source.name) : null;
   };
 
-  // `change` maps the current selection to what is different in the next one
+  /** @param {(selection: Selection) => Partial<Selection>} change gives what is different in the next one */
   const changeSelection = change => setSelection(current => ({ ...current, ...change(current) }));
 
-  // The title typed for a chart stays while its data is edited, unless the data gets another title
+  /**
+   * The title typed for a chart stays while its data is edited, unless the data gets another title
+   * @param {Data} newData
+   */
   const showData = (newData) => {
     if (newData.title !== data.title) setChartTitle(null);
     if (newData !== data) changeSelection(() => ({ visible: null }));
@@ -99,8 +108,12 @@ function App() {
     || selection.visible !== null || selection.title !== null || selection.subsets.length > 0
   );
 
-  // Everything that belongs to the data
+  /**
+   * Everything that belongs to the data
+   * @type {Work}
+   */
   const work = { input, data, resolution, orientation, chartTitle, source, selection };
+  /** @param {Work} next */
   const setWork = (next) => {
     setInput(next.input);
     setData(next.data);
@@ -116,7 +129,12 @@ function App() {
     setUndo(earlier => ({ message, before: work, after, previous: earlier?.before ? earlier : null, isLasting }));
   };
 
-  // Show other data. Without work to lose, an earlier offer to undo stays.
+  /**
+   * Show other data. Without work to lose, an earlier offer to undo stays.
+   * @param {Partial<Work>} changes
+   * @param {string} messageKey
+   * @param {boolean} [isLasting]
+   */
   const replaceWork = (changes, messageKey, isLasting) => {
     const next = { ...work, chartTitle: null, selection: NO_SELECTION, ...changes };
     if (hasOwnWork()) offerUndo({ key: messageKey }, next, isLasting);
@@ -250,7 +268,7 @@ function App() {
   useEffect(() => {
     Promise.allSettled(exampleFiles.map(async ({ labelKey, load }) => ({ labelKey, data: (await load()).default, resolution: 'year' })))
       .then((results) => {
-        const loaded = results.flatMap(({ value }) => value ?? []);
+        const loaded = results.flatMap(result => (result.status === 'fulfilled' ? result.value : []));
         setLargeExamples(loaded);
         updateExample(loaded);
       });

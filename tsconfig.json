@@ -1,0 +1,15 @@
+{
+  // Only checks the JavaScript files with the types in their comments. Vite builds the site without this.
+  "compilerOptions": {
+    "checkJs": true,
+    "noEmit": true,
+    "strict": false, // most parameters have no type, which isn't an error
+    "module": "preserve",
+    "target": "esnext",
+    "lib": ["esnext", "dom", "dom.iterable"],
+    "jsx": "react-jsx",
+    "types": ["vite/client"],
+    "skipLibCheck": true
+  },
+  "include": ["src"]
+}

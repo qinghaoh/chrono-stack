@@ -32,6 +32,8 @@ The application displays historical events as colored blocks on a timeline, with
 
 ## Installation
 
+This needs [Node.js](https://nodejs.org/) 22.12 or newer.
+
 ```bash
 # Install dependencies
 npm install
@@ -254,7 +256,7 @@ meanwhile/
 │   ├── unit/                  # Reading data, layout, zooming, files and the contents of the examples
 │   └── browser/               # The built page in a real browser
 ├── .github/workflows/
-│   ├── check.yml              # Lint, build and tests for each pull request
+│   ├── check.yml              # Lint, types, build and tests for each pull request
 │   └── deploy.yml             # Publishes the main branch
 ├── package.json
 └── README.md
@@ -264,6 +266,7 @@ meanwhile/
 
 ```bash
 npm run lint
+npm run typecheck      # compares the code with the types in its comments, with TypeScript
 npm test               # unit tests, with Vitest
 npm run test:browser   # builds the page and uses it like a person would, with Playwright
 ```
@@ -287,7 +290,7 @@ Those included are compiled from Chinese Wikipedia: the lists of rulers ([周朝
 
 ### Timeline Appearance
 
-- `laneGap` in `src/components/TimelineChart.jsx`: Space between categories
+- `getLaneGap` in `src/utils/barLayout.js`: Space between categories
 - `MAX_LANE_WIDTH` in `src/utils/timelineScale.js`: Widest category in the vertical layout, before room for overlapping events
 - `.tl-vertical .tl-frame` in `src/components/Timeline.css`: Height of the vertical chart
 

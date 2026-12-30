@@ -3,6 +3,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLanguage } from '../i18n/LanguageContext';
 import { useReorderDrag } from './useReorderDrag';
 
+/** @import { Category, PlacedEvent } from '../utils/timelineParser' */
+
 const MAX_TAGS = 12; // with more categories selected, only their number is shown
 const MAX_LISTED_EVENTS = 3; // per category, when the search matches names inside it
 
@@ -14,6 +16,9 @@ const normalize = text => text.normalize('NFKC').toLowerCase().trim();
 /**
  * Why a category matches the search: { rank, detail }, best rank first, or null if it doesn't.
  * Besides the category's name, its renames and the names of its events count.
+ * @param {Category} category
+ * @param {PlacedEvent[]} events
+ * @param {string} query
  */
 function matchCategory(category, events, query) {
   if (normalize(category.label).includes(query)) return { rank: 0, detail: '' };
@@ -34,6 +39,13 @@ function matchCategory(category, events, query) {
  * Drop-down for choosing among many categories, with a search box. `onChange` gets the set
  * of category ids to show. With `onMove(id, targetId, after)`, categories can be rearranged too.
  * With a `label`, it only adds to a list of categories shown elsewhere, so there are no tags.
+ * @param {object} props
+ * @param {Category[]} props.categories
+ * @param {PlacedEvent[]} props.events
+ * @param {Set<number>} props.visibleCategories
+ * @param {string} [props.label]
+ * @param {(ids: Set<number>) => void} props.onChange
+ * @param {(id: number, targetId: number, after: boolean) => void} [props.onMove]
  */
 function CategoryPicker({ categories, events, visibleCategories, label, onChange, onMove }) {
   const { t } = useLanguage();

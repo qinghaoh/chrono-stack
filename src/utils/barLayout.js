@@ -5,13 +5,43 @@ import { fitLabel, getLaneHeight, getLaneWidthLimit } from './timelineScale';
  * Where the bars of the chart and their labels go, in pixels
  */
 
+/**
+ * @import { Category, PlacedEvent, Segment } from './timelineParser'
+ * @import { LabelLine, View } from './timelineScale'
+ */
+
+/**
+ * An event in the lane of the chart that shows its category. `key` and `colorIndex` stay the
+ * same while categories are hidden or moved.
+ * @typedef {PlacedEvent & { lane: number, key?: number, colorIndex?: number }} ChartEvent
+ */
+
+/**
+ * @typedef {object} Bar
+ * @property {ChartEvent} event
+ * @property {number} x
+ * @property {number} y
+ * @property {number} width
+ * @property {number} height
+ * @property {string | null} outline the path of its shape, or null for a simple rectangle
+ * @property {LabelLine[]} lines its label, which has no lines if nothing fits
+ * @property {number} [labelX] the center of the label
+ * @property {number} [labelY]
+ */
+
 const STACKING_LANE = 64; // below this, a name of four characters doesn't fit across the column
 const MIN_WIDENING = 6; // pixels for which a bar has to stay wider to be drawn that way
 
+/** @param {number} laneSize */
 export const getLaneGap = laneSize => (laneSize < 24 ? 2 : 6);
 
 /**
  * Turn "along the time axis / across the lanes" into x and y
+ * @param {number} along
+ * @param {number} across
+ * @param {number} length
+ * @param {number} breadth
+ * @param {boolean} vertical
  */
 export function toBox(along, across, length, breadth, vertical) {
   return vertical
@@ -22,6 +52,7 @@ export function toBox(along, across, length, breadth, vertical) {
 /**
  * Leave out stretches where a bar would widen for only a few pixels. `segments` are in
  * pixels, along the time axis and across it.
+ * @param {Segment[]} segments
  */
 function dropSlivers(segments) {
   const simplified = [];
@@ -40,8 +71,13 @@ function dropSlivers(segments) {
 /**
  * Put the label where it can say the most: in one segment of the bar, or in the part that
  * several segments in a row have in common
+ * @param {ChartEvent} event
+ * @param {Segment[]} segments
+ * @param {boolean} vertical
+ * @param {'first' | 'instead' | false} stacking
  */
 function placeLabel(event, segments, vertical, stacking) {
+  /** @type {Pick<Bar, 'lines' | 'labelX' | 'labelY'> & { score: number, area: number }} */
   let best = { lines: [], score: 0, area: 0 };
   for (let i = 0; i < segments.length; i++) {
     let { left, right } = segments[i];
@@ -68,6 +104,8 @@ function placeLabel(event, segments, vertical, stacking) {
 /**
  * The outline of a bar that is narrower where others run next to it. `segments` are in
  * pixels, along the time axis and across it.
+ * @param {Segment[]} segments
+ * @param {boolean} vertical
  */
 function getOutline(segments, vertical) {
   // The gap before a neighbor belongs to this bar, so step aside that much earlier
@@ -89,15 +127,18 @@ function getOutline(segments, vertical) {
 }
 
 /**
- * Lay out the `events` in the `view`: [{ event, x, y, width, height, outline, lines, labelX, labelY }],
- * where `outline` is null for a simple rectangle. `timeLength` is how long the time axis is, and
- * the lanes start at `lanesOffset`.
+ * Lay out the `events` in the `view`. `timeLength` is how long the time axis is, and the lanes
+ * start at `lanesOffset`.
+ * @param {ChartEvent[]} events
+ * @param {View} view
+ * @param {{ timeLength: number, laneSize: number, lanesOffset?: number, vertical: boolean }} layout
+ * @returns {Bar[]}
  */
 export function layOutBars(events, view, { timeLength, laneSize, lanesOffset = 0, vertical }) {
   const scale = timeLength / (view.max - view.min);
   const breadth = laneSize - getLaneGap(laneSize);
   if (scale <= 0 || breadth <= 0) return [];
-  const stacking = vertical && (laneSize < STACKING_LANE ? 'first' : 'instead');
+  const stacking = vertical ? (laneSize < STACKING_LANE ? 'first' : 'instead') : false;
 
   return events.flatMap((event) => {
     const segments = dropSlivers(event.segments
@@ -131,12 +172,15 @@ export function layOutBars(events, view, { timeLength, laneSize, lanesOffset = 0
 const REFERENCE = { width: 1150, height: 750, lanesWidth: 930 };
 const MAX_HEIGHT = 1000; // about one screen
 
+/** @param {Bar[]} bars */
 const countNames = bars => bars.filter(({ event, lines }) => lines.map(line => line.name ?? '').join('') === event.name).length;
 
 /**
  * The direction of the time axis that shows more names before zooming. A horizontal one makes
  * the chart taller with each category, so it has to fit in about one screen. When no names fit
  * either way, a vertical one shows them sooner.
+ * @param {PlacedEvent[]} events
+ * @param {Category[]} categories
  */
 export function suggestOrientation(events, categories) {
   const laneHeight = getLaneHeight(categories);

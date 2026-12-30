@@ -2,10 +2,17 @@ import { memo, useRef, useState } from 'react';
 import { clampView } from '../utils/timelineScale';
 import { useElementSize } from './useElementSize';
 
+/**
+ * @import { ChartEvent } from '../utils/barLayout'
+ * @import { View } from '../utils/timelineScale'
+ */
+
 const HANDLE_SIZE = 6;
 const DRAG_THRESHOLD = 3;
 
-const OverviewBars = memo(function OverviewBars({ events, laneCount, fullRange, vertical, length, breadth }) {
+/** @typedef {{ events: ChartEvent[], laneCount: number, fullRange: View, vertical: boolean, length: number, breadth: number }} BarsProps */
+
+const OverviewBars = memo(/** @param {BarsProps} props */ function OverviewBars({ events, laneCount, fullRange, vertical, length, breadth }) {
   const scale = length / (fullRange.max - fullRange.min);
   const laneSize = breadth / laneCount;
   return events.flatMap(event => event.segments.map(({ from, to, left, right }) => {
@@ -29,6 +36,15 @@ const OverviewBars = memo(function OverviewBars({ events, laneCount, fullRange, 
 /**
  * Miniature of the whole timeline. Drag across it to zoom into that range, drag the
  * window to move it, drag its edges to resize it, double-click to fit everything.
+ * @param {object} props
+ * @param {ChartEvent[]} props.events
+ * @param {number} props.laneCount
+ * @param {View} props.fullRange
+ * @param {View} props.view
+ * @param {number} [props.rulerUnit]
+ * @param {boolean} props.vertical
+ * @param {string} props.title
+ * @param {(change: (view: View) => View | null) => void} props.onViewChange
  */
 function TimelineOverview({ events, laneCount, fullRange, view, rulerUnit, vertical, title, onViewChange }) {
   const [ref, { width, height }] = useElementSize();

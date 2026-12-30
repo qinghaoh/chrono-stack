@@ -38,6 +38,8 @@ function writeTogether(current, events, added, title, resolution) {
     ?? (title ? `# ${title}\n` : '') + toCsv(events).replaceAll('\r\n', '\n');
 }
 
+/** @import { Data } from './work' */
+
 /**
  * Add the entries of `other` to the `current` data. Categories with the same name become one,
  * and entries that are already there are left out. `title` and `otherName` are the names of the
@@ -45,6 +47,9 @@ function writeTogether(current, events, added, title, resolution) {
  * - data: everything together, titled `title`. New categories come after those arranged before.
  * - visible: the ids of the categories to show, if only those in `visible` were shown so far
  * - count: how many entries were added. With 0, nothing else is returned.
+ * @param {Data} current
+ * @param {Data} other
+ * @returns {{ count: number, data?: Data, visible?: number[] | null }}
  */
 export function addData(current, other, { title, otherName, visible, resolution }) {
   const events = nameCategory(current.events, title);

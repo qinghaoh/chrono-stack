@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 
 /**
  * Track the rendered size of an element: const [ref, { width, height }] = useElementSize();
+ * @returns {[import('react').RefObject<HTMLDivElement>, { width: number, height: number }]}
  */
 export function useElementSize() {
   const ref = useRef(null);

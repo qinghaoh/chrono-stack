@@ -16,6 +16,13 @@ import SavedSubsets from './SavedSubsets';
 import { THEMES } from './themes';
 import './Timeline.css';
 
+/**
+ * @import { Resolution, TimelineEvent } from '../utils/timelineParser'
+ * @import { View } from '../utils/timelineScale'
+ * @import { Orientation, Selection } from '../utils/work'
+ * @import { Ruler } from './RulerReadout'
+ */
+
 const ZOOM_STEP = 1.5;
 
 // More categories than this are chosen from a searchable menu instead of a row of checkboxes
@@ -25,8 +32,21 @@ const MAX_CATEGORY_CHECKBOXES = 10;
  * The chart with everything that controls it. `title` is null if it has none, and
  * `defaultTitle` is the name of the data, which the user may have replaced for the chart.
  * While only some categories are shown, a title the user types belongs to that selection.
- * For `selection` see NO_SELECTION. `onSelectionChange` gets a function that maps the current
- * one to what changes in it.
+ * `onSelectionChange` gets a function that maps the current selection to what changes in it.
+ * @param {object} props
+ * @param {TimelineEvent[]} props.events
+ * @param {string | null} props.title
+ * @param {string | null} props.defaultTitle
+ * @param {(title: string | null) => void} props.onTitleChange
+ * @param {Resolution} [props.resolution]
+ * @param {Orientation} [props.orientation]
+ * @param {(orientation: Orientation) => void} props.onOrientationChange
+ * @param {keyof typeof THEMES} [props.theme]
+ * @param {(theme: keyof typeof THEMES) => void} props.onThemeChange
+ * @param {number[] | null} props.categoryOrder
+ * @param {(order: number[] | null) => void} props.onCategoryOrderChange
+ * @param {Selection} props.selection
+ * @param {(change: (selection: Selection) => Partial<Selection>) => void} props.onSelectionChange
  */
 function Timeline({
   events, title, defaultTitle, onTitleChange, resolution = 'year', orientation = 'auto', onOrientationChange, theme = 'atlas', onThemeChange,
@@ -70,8 +90,8 @@ function Timeline({
     [selection.visible, categoryList]
   );
   const { subsets, title: selectionTitle } = selection;
-  const [zoomedView, setZoomedView] = useState(null); // null = fit everything
-  const [ruler, setRuler] = useState(null); // { unit, lane, pinned }
+  const [zoomedView, setZoomedView] = useState(/** @type {View | null} */ (null)); // null = fit everything
+  const [ruler, setRuler] = useState(/** @type {Ruler | null} */ (null));
   const [renamingId, setRenamingId] = useState(null); // the subset with a text box for its name
 
   // Start over when the data is edited
