@@ -1,8 +1,19 @@
 import { yearToUnit, unitToYear } from './timelineParser';
 
 /**
- * Pure helpers for the timeline viewport: zooming, axis ticks and label fitting.
- * A "view" is the visible slice of time: { min, max } in time units.
+ * Pure helpers for the timeline viewport: zooming, axis ticks and label fitting
+ */
+
+/** @import { Category, Resolution, TimelineEvent } from './timelineParser' */
+
+/**
+ * The visible slice of time, or all of it, in time units
+ * @typedef {{ min: number, max: number }} View
+ */
+
+/**
+ * A line of a label. With `isStacked`, the name has one character on each line.
+ * @typedef {{ name?: string, noteRef?: string, date?: string, size: number, isStacked?: boolean }} LabelLine
  */
 
 // Zooming stops once this few time units fill the chart
@@ -16,10 +27,12 @@ const MAX_LANE_HEIGHT = 64;
 const EXTRA_LANE_HEIGHT = 44;
 const MIN_BAR_HEIGHT = 30;
 
+/** @param {Pick<Category, 'trackCount'>[]} lanes */
 const getTrackCount = lanes => Math.max(...lanes.map(lane => lane.trackCount));
 
 /**
  * Vertical layout: keeps two or three categories from becoming huge
+ * @param {Pick<Category, 'trackCount'>[]} lanes
  */
 export function getLaneWidthLimit(lanes) {
   return MAX_LANE_WIDTH + EXTRA_LANE_WIDTH * (getTrackCount(lanes) - 1);
@@ -28,6 +41,7 @@ export function getLaneWidthLimit(lanes) {
 /**
  * Horizontal layout: lanes share a comfortable height, and make the chart taller where
  * events overlap a lot
+ * @param {Pick<Category, 'trackCount'>[]} lanes
  */
 export function getLaneHeight(lanes) {
   const trackCount = getTrackCount(lanes);
@@ -39,6 +53,9 @@ export function getLaneHeight(lanes) {
 /**
  * Keep a view inside the full range. A null view means "fit everything".
  * Returns `full` itself when nothing is zoomed, so callers can compare by identity.
+ * @param {View | null} view
+ * @param {View} full
+ * @returns {View}
  */
 export function clampView(view, full) {
   const fullSpan = full.max - full.min;
@@ -54,6 +71,9 @@ export function clampView(view, full) {
 
 /**
  * Zoom by a factor (> 1 zooms in) while keeping `anchor` at the same place on screen
+ * @param {View} view
+ * @param {View} full
+ * @param {number} factor
  */
 export function zoomView(view, full, factor, anchor = (view.min + view.max) / 2) {
   const span = view.max - view.min;
@@ -62,6 +82,11 @@ export function zoomView(view, full, factor, anchor = (view.min + view.max) / 2)
   return clampView({ min, max: min + newSpan }, full);
 }
 
+/**
+ * @param {View} view
+ * @param {View} full
+ * @param {number} delta
+ */
 export function panView(view, full, delta) {
   if (view === full) return full;
   return clampView({ min: view.min + delta, max: view.max + delta }, full);
@@ -69,6 +94,9 @@ export function panView(view, full, delta) {
 
 /**
  * Pan by the smallest amount that makes the whole unit visible
+ * @param {View} view
+ * @param {View} full
+ * @param {number} unit
  */
 export function revealUnit(view, full, unit) {
   if (unit < view.min) return panView(view, full, unit - view.min);
@@ -76,6 +104,10 @@ export function revealUnit(view, full, unit) {
   return view;
 }
 
+/**
+ * @param {number} unit
+ * @param {View} range
+ */
 export function clampUnit(unit, range) {
   return Math.min(Math.max(unit, Math.floor(range.min)), Math.ceil(range.max) - 1);
 }
@@ -102,6 +134,10 @@ function multiplesInView(view, step, offset = 0) {
 /**
  * Axis ticks on round dates, at least `minGap` pixels apart. Each has a running index
  * that stays the same while panning, for the alternating scale bar.
+ * @param {View} view
+ * @param {number} length in pixels
+ * @param {Resolution} resolution
+ * @param {number} minGap
  */
 export function getTicks(view, length, resolution, minGap) {
   if (length <= 0) return [];
@@ -136,6 +172,8 @@ export function getTicks(view, length, resolution, minGap) {
 
 /**
  * Events that include the given time unit (both ends inclusive, as in the data)
+ * @param {Pick<TimelineEvent, 'start' | 'end'>} event
+ * @param {number} unit
  */
 export function isActiveAt(event, unit) {
   return Math.floor(event.start) <= unit && unit <= Math.floor(event.end);
@@ -197,9 +235,14 @@ function fitStackedName(name, width, height) {
 }
 
 /**
- * Pick the most detailed label that fits a bar, as lines of { name?, noteRef?, date?, size,
- * isStacked? }. Falls back from name and dates, to the name only, to nothing. With `stacking`,
- * a name may have one character on each line: 'first', or 'instead' of one that doesn't fit.
+ * Pick the most detailed label that fits a bar. Falls back from name and dates, to the name
+ * only, to nothing. With `stacking`, a name may have one character on each line: 'first', or
+ * 'instead' of one that doesn't fit.
+ * @param {Pick<TimelineEvent, 'name' | 'startStr' | 'endStr' | 'noteIndex'>} event
+ * @param {number} width
+ * @param {number} height
+ * @param {'first' | 'instead' | false} [stacking]
+ * @returns {LabelLine[]}
  */
 export function fitLabel(event, width, height, stacking) {
   const room = width - 8;

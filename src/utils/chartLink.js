@@ -9,6 +9,8 @@ import { readData, toWork } from './work';
  * format that is no longer the same needs another name than `chart`.
  */
 
+/** @import { Work } from './work' */
+
 const MAX_SIZE = 5_000_000; // bytes. A damaged or malicious link could unpack to far more.
 const EXAMPLE_PREFIX = 'example'; // of all keys of examples
 
@@ -40,6 +42,7 @@ const getLabels = events => [...new Set(events.map(event => event.category))].ma
 /**
  * The part of the address after the # for the chart as it is shown. An example is only
  * mentioned by its key, however large it is.
+ * @param {Work} work
  */
 export async function writeChartLink({ data, resolution, orientation, chartTitle, source, selection, exampleKey }) {
   const labels = getLabels(data.events);
@@ -72,6 +75,9 @@ export const findChartLink = ({ hash, search }) => (
  * Turn the parameters of a link back into the work it was made of. `loadExample` gets the text
  * of an example by its key. Fails if there is no chart to show. Links come from other people,
  * so nothing in them can be relied on.
+ * @param {URLSearchParams} params
+ * @param {(key: string) => string | undefined | Promise<string | undefined>} loadExample
+ * @returns {Promise<Work>}
  */
 export async function openChartLink(params, loadExample) {
   const chart = params.has('chart') ? JSON.parse(await unpack(params.get('chart'))) : { example: EXAMPLE_PREFIX + params.get('example') };

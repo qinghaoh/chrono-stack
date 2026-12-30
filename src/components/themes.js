@@ -1,3 +1,9 @@
+/**
+ * How the bars look. The colors of the text are used in turn, like those of the bars. Without
+ * an `outline`, bars have none.
+ * @typedef {{ colors: string[], textColors: string[], outline?: string }} Theme
+ */
+
 // Old map pigments, light and dark in turn, ordered so that neighbors stay easy to tell
 // apart, including for color-blind readers
 const ATLAS_THEME = {
@@ -48,4 +54,5 @@ const CLASSIC_THEME = {
   outline: '#9ca3af',
 };
 
+/** @satisfies {Record<string, Theme>} */
 export const THEMES = { atlas: ATLAS_THEME, colorful: COLORFUL_THEME, classic: CLASSIC_THEME };

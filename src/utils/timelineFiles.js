@@ -4,6 +4,8 @@ import { CSV_COLUMNS, writeCsv } from './csv';
  * Reading uploaded data files and writing downloads. Everything stays in the browser.
  */
 
+/** @import { Resolution, TimelineEvent } from './timelineParser' */
+
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
 
 function decode(buffer, encoding) {
@@ -18,6 +20,9 @@ function decode(buffer, encoding) {
  * Read a text file as { text, encoding }, or { error } with a translation key.
  * Excel saves plain CSV in the encoding of the system, so files that are not Unicode are
  * tried as Chinese, in the encoding that goes with the language of the page first.
+ * @param {File} file
+ * @param {string} language
+ * @returns {Promise<{ text?: string, encoding?: string, error?: string }>}
  */
 export async function readTextFile(file, language) {
   if (file.size > MAX_FILE_SIZE) return { error: 'fileTooLarge' };
@@ -47,16 +52,20 @@ export async function readTextFile(file, language) {
 
 /**
  * The finest resolution used by the dates of the events
+ * @param {TimelineEvent[]} events
+ * @returns {Resolution}
  */
 export function detectResolution(events) {
   const parts = events.flatMap(({ startStr, endStr }) => [startStr, endStr])
     .map(date => date.replace(/^-/, '').split('-').length);
-  return ['year', 'month', 'day'][parts.reduce((max, count) => Math.max(max, count), 1) - 1];
+  return /** @type {Resolution[]} */ (['year', 'month', 'day'])[parts.reduce((max, count) => Math.max(max, count), 1) - 1];
 }
 
 /**
  * Group events by category in the given order of category ids, which number the categories
  * by first appearance
+ * @param {TimelineEvent[]} events
+ * @param {number[] | null} categoryOrder
  */
 export function orderEvents(events, categoryOrder) {
   if (!categoryOrder) return events;
@@ -65,6 +74,7 @@ export function orderEvents(events, categoryOrder) {
   return [...events].sort((a, b) => places.get(a.category) - places.get(b.category));
 }
 
+/** @param {TimelineEvent[]} events */
 export function toCsv(events) {
   const rows = events.map(event => [
     event.category ?? '', event.name, event.startStr, event.endStr, event.note ?? '',
@@ -75,6 +85,8 @@ export function toCsv(events) {
 /**
  * Write events in the text format, one category per line. Commas and vertical bars
  * separate entries there, so inside names and notes they become their full-width forms.
+ * @param {TimelineEvent[]} events
+ * @param {string | null} [title]
  */
 export function toText(events, title = null) {
   let replacedCount = 0;

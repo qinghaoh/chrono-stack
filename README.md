@@ -256,7 +256,7 @@ meanwhile/
 │   ├── unit/                  # Reading data, layout, zooming, files and the contents of the examples
 │   └── browser/               # The built page in a real browser
 ├── .github/workflows/
-│   ├── check.yml              # Lint, build and tests for each pull request
+│   ├── check.yml              # Lint, types, build and tests for each pull request
 │   └── deploy.yml             # Publishes the main branch
 ├── package.json
 └── README.md
@@ -266,6 +266,7 @@ meanwhile/
 
 ```bash
 npm run lint
+npm run typecheck      # compares the code with the types in its comments, with TypeScript
 npm test               # unit tests, with Vitest
 npm run test:browser   # builds the page and uses it like a person would, with Playwright
 ```

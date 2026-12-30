@@ -14,6 +14,7 @@ export const loadWork = () => tabStorage.get(KEY) ?? browserStorage.get(KEY);
 /**
  * Save the work in this browser shortly after each change, and at the latest when the page is left.
  * A chart from a link stays in its tab, so that looking at it never replaces the user's own one.
+ * @param {import('../utils/work').Work} work
  */
 export function useSavedWork(work) {
   const savedRef = useRef(null);

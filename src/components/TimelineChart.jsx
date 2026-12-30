@@ -9,6 +9,14 @@ import { useLanguage } from '../i18n/LanguageContext';
 import { useElementSize } from './useElementSize';
 import { useReorderDrag } from './useReorderDrag';
 
+/**
+ * @import { Bar, ChartEvent } from '../utils/barLayout'
+ * @import { Category, Resolution } from '../utils/timelineParser'
+ * @import { View } from '../utils/timelineScale'
+ * @import { Ruler } from './RulerReadout'
+ * @import { Theme } from './themes'
+ */
+
 const NARROW_LANE = 40; // below this, column names no longer fit across the column
 const NAME_HEIGHT = 17; // of a category, and of each rename below it
 const RENAME_HEIGHT = 13;
@@ -19,6 +27,14 @@ const DRAG_THRESHOLD = 4; // pixels before a press counts as a drag instead of a
 
 /**
  * Category names along the edge of the chart. They stay put while the time axis moves.
+ * @param {object} props
+ * @param {Category[]} props.lanes
+ * @param {boolean} props.vertical
+ * @param {number} props.laneSize
+ * @param {number} props.laneGap
+ * @param {number} props.offset
+ * @param {(id: number) => void} props.onHideLane
+ * @param {(id: number, targetId: number, after: boolean) => void} [props.onMoveLane]
  */
 function LaneHeaders({ lanes, vertical, laneSize, laneGap, offset, onHideLane, onMoveLane }) {
   const { t } = useLanguage();
@@ -69,6 +85,7 @@ function LaneHeaders({ lanes, vertical, laneSize, laneGap, offset, onHideLane, o
   );
 }
 
+/** @param {{ bar: Bar, minSize?: number } & import('react').SVGProps<any>} props */
 function BarShape({ bar, minSize = 0, children, ...props }) {
   if (bar.outline) return <path d={bar.outline} {...props}>{children}</path>;
   return (
@@ -78,7 +95,7 @@ function BarShape({ bar, minSize = 0, children, ...props }) {
   );
 }
 
-const Bars = memo(function Bars({ bars, theme }) {
+const Bars = memo(/** @param {{ bars: Bar[], theme: Theme }} props */ function Bars({ bars, theme }) {
   return bars.map(bar => (
     <BarShape
       key={bar.event.key}
@@ -98,7 +115,7 @@ const Bars = memo(function Bars({ bars, theme }) {
 const UPRIGHT_FORMS = { '（': '︵', '）': '︶' };
 
 // Drawn separately from the bars, so that the ruler can pass between them
-const BarLabels = memo(function BarLabels({ bars, theme }) {
+const BarLabels = memo(/** @param {{ bars: Bar[], theme: Theme }} props */ function BarLabels({ bars, theme }) {
   return bars.filter(bar => bar.lines.length > 0).map(({ event, labelX, labelY, lines }) => {
     const lineHeights = lines.map(line => line.size * (line.isStacked ? STACKED_LINE_HEIGHT : 1.25));
     let top = labelY - lineHeights.reduce((sum, h) => sum + h, 0) / 2;
@@ -130,6 +147,20 @@ const BarLabels = memo(function BarLabels({ bars, theme }) {
 /**
  * The zoomable chart. Only the visible slice of time is drawn, so category names and
  * the time axis never scroll away.
+ * @param {object} props
+ * @param {ChartEvent[]} props.events
+ * @param {Category[]} props.lanes
+ * @param {View} props.fullRange
+ * @param {View} props.view
+ * @param {Ruler | null} props.ruler
+ * @param {Resolution} props.resolution
+ * @param {boolean} props.vertical
+ * @param {Theme} props.theme
+ * @param {string} props.ariaLabel
+ * @param {(change: (view: View) => View | null) => void} props.onViewChange
+ * @param {(ruler: Ruler | null) => void} props.onRulerChange
+ * @param {(id: number) => void} props.onHideLane
+ * @param {(id: number, targetId: number, after: boolean) => void} [props.onMoveLane]
  */
 function TimelineChart({
   events, lanes, fullRange, view, ruler, resolution, vertical, theme, ariaLabel, onViewChange, onRulerChange, onHideLane, onMoveLane,

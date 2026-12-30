@@ -3,12 +3,24 @@ import { useLanguage } from '../i18n/LanguageContext';
 import Icon from './Icon';
 import InlineInput from './InlineInput';
 
+/**
+ * @import { Category } from '../utils/timelineParser'
+ * @import { Subset } from '../utils/work'
+ */
+
 const MAX_LISTED = 3; // categories in the name of a subset without a title
 
 /**
- * Buttons for switching between subsets of the categories: [{ id, title, categories }],
- * where `title` is null if the user hasn't given it one. The one with `renamingId` has a
+ * Buttons for switching between subsets of the categories. The one with `renamingId` has a
  * text box for its name.
+ * @param {object} props
+ * @param {(Subset & { categories: Category[] })[]} props.subsets
+ * @param {number} [props.currentId]
+ * @param {number | null} props.renamingId
+ * @param {(categories: Category[]) => void} props.onShow
+ * @param {(id: number) => void} props.onRemove
+ * @param {(id: number | null) => void} props.onRenamingChange
+ * @param {(id: number, title: string | null) => void} props.onRename
  */
 function SavedSubsets({ subsets, currentId, renamingId, onShow, onRemove, onRenamingChange, onRename }) {
   const { t } = useLanguage();
@@ -26,7 +38,7 @@ function SavedSubsets({ subsets, currentId, renamingId, onShow, onRemove, onRena
     if (isOutsideBox(e)) e.preventDefault(); // keeps the focus in the box
   };
   const handleClickCapture = (e) => {
-    if (isOutsideBox(e)) document.activeElement.blur(); // saves the name
+    if (isOutsideBox(e)) /** @type {HTMLElement} */ (document.activeElement).blur(); // saves the name
   };
 
   return (

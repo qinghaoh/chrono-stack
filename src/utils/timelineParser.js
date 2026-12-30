@@ -6,6 +6,43 @@ import { readCsv } from './csv';
  * and dates are "2020", "2020-01" or "2020-01-15".
  */
 
+/**
+ * @typedef {'year' | 'month' | 'day'} Resolution
+ * @typedef {{ line: number, text: string, reason: 'format' | 'name' | 'dates' | 'order' }} Problem
+ */
+
+/**
+ * An entry of the data
+ * @typedef {object} TimelineEvent
+ * @property {string} name
+ * @property {string | null} category as in the data, with its renames
+ * @property {number} start in units of the resolution, such as months
+ * @property {number} end the last unit, which is included
+ * @property {string} startStr the date, such as "2020-01-15"
+ * @property {string} endStr
+ * @property {string | null} note
+ * @property {number} [noteIndex] the number of the footnote, if there is a note
+ */
+
+/**
+ * A part of an event with the same width from one time to another. `left` and `right` are
+ * fractions of the category's width.
+ * @typedef {{ from: number, to: number, left: number, right: number }} Segment
+ */
+
+/**
+ * An event with its place in its category. For `visualStart` and `visualEnd` see shareUnits.
+ * @typedef {TimelineEvent & { categoryId: number, visualStart: number, visualEnd: number, segments: Segment[] }} PlacedEvent
+ */
+
+/**
+ * @typedef {object} Category
+ * @property {number} id
+ * @property {string | null} label null for events without a category
+ * @property {{ year: number, name: string }[]} transitions its renames
+ * @property {number} trackCount how many events run side by side at most
+ */
+
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
 /**
@@ -37,6 +74,8 @@ function parseTimeValue(value, resolution) {
 
 /**
  * Format numeric time value back to string based on resolution
+ * @param {number} value
+ * @param {Resolution} resolution
  */
 export function formatTimeValue(value, resolution) {
   switch (resolution) {
@@ -65,6 +104,8 @@ export function formatTimeValue(value, resolution) {
 
 /**
  * Convert between calendar years and time units of the given resolution
+ * @param {number} year
+ * @param {Resolution} resolution
  */
 export function yearToUnit(year, resolution, monthIndex = 0) {
   if (resolution === 'month') return year * 12 + monthIndex;
@@ -72,6 +113,10 @@ export function yearToUnit(year, resolution, monthIndex = 0) {
   return year;
 }
 
+/**
+ * @param {number} unit
+ * @param {Resolution} resolution
+ */
 export function unitToYear(unit, resolution) {
   if (resolution === 'month') return Math.floor(unit / 12);
   if (resolution === 'day') return new Date(Math.floor(unit) * MS_PER_DAY).getUTCFullYear();
@@ -150,9 +195,11 @@ function normalizeDate(value) {
 }
 
 /**
- * Parse timeline data: { title, events, problems }. The title is null if there is none, and
- * entries that can't be used are returned as problems:
- * [{ line, text, reason: 'format' | 'name' | 'dates' | 'order' }]
+ * Parse timeline data. The title is null if there is none, and entries that can't be used are
+ * returned as problems.
+ * @param {string} input
+ * @param {Resolution} [resolution]
+ * @returns {{ title: string | null, events: TimelineEvent[], problems: Problem[] }}
  */
 export function parseTimelineData(input, resolution = 'year') {
   const { title, body } = splitTitle(input);
@@ -237,8 +284,7 @@ function shareUnits(events) {
 }
 
 /**
- * Place events that overlap side by side on tracks, and give each event its `segments`:
- * [{ from, to, left, right }], where left and right are fractions of the category's width.
+ * Place events that overlap side by side on tracks, and give each event its `segments`.
  * An event fills the whole width, except where others run next to it.
  * Expects events sorted by start time, all from one group of overlapping events.
  */
@@ -303,9 +349,9 @@ function layOutCategory(categoryEvents) {
 }
 
 /**
- * Lay out all events by category: { events, categories }. Events get a categoryId and
- * their place in the category. Categories are [{ id, label, transitions, trackCount }],
- * numbered by first appearance. The label is null for events without a category.
+ * Lay out all events by category. Categories are numbered by first appearance.
+ * @param {TimelineEvent[]} events
+ * @returns {{ events: PlacedEvent[], categories: Category[] }}
  */
 export function processEvents(events) {
   const eventsByCategory = new Map();
@@ -326,6 +372,7 @@ export function processEvents(events) {
 
 /**
  * Get footnotes from events (events that have notes)
+ * @param {TimelineEvent[]} events
  */
 export function getFootnotes(events) {
   return events
@@ -371,6 +418,7 @@ function parseCategoryWithTransitions(categoryStr) {
 
 /**
  * The name of a category without its renames, or null for entries without a category
+ * @param {string | null} category
  */
 export function getCategoryName(category) {
   return parseCategoryWithTransitions(category).baseName;
@@ -378,6 +426,7 @@ export function getCategoryName(category) {
 
 /**
  * Get the time range for all events (using visual positions if available)
+ * @param {(TimelineEvent & Partial<PlacedEvent>)[]} events
  */
 export function getTimeRange(events) {
   if (events.length === 0) {
