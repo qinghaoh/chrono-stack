@@ -290,7 +290,7 @@ Those included are compiled from Chinese Wikipedia: the lists of rulers ([周朝
 
 ### Timeline Appearance
 
-- `laneGap` in `src/components/TimelineChart.jsx`: Space between categories
+- `getLaneGap` in `src/utils/barLayout.js`: Space between categories
 - `MAX_LANE_WIDTH` in `src/utils/timelineScale.js`: Widest category in the vertical layout, before room for overlapping events
 - `.tl-vertical .tl-frame` in `src/components/Timeline.css`: Height of the vertical chart
 
