@@ -32,6 +32,8 @@ The application displays historical events as colored blocks on a timeline, with
 
 ## Installation
 
+This needs [Node.js](https://nodejs.org/) 22.12 or newer.
+
 ```bash
 # Install dependencies
 npm install
